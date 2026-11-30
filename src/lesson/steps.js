@@ -836,9 +836,12 @@ export const STEPS = [
       const v = c.view({ l: 1, c: 1, w: 1, o: 1, t: 62, sweep: null, right: '∠1', left: '∠2' }, linearFig);
       const sum = () => c.readout(`${S('o', '∠1')}${OP('+')}${S('a', '∠2')}${OP('=')}${S('g', '180°')}`);
       // along the two angles' edge, counting up to 180°
-      const sweep = (ms) => {
-        v.set({ sweep: { r: 40, from: 0, at: 0, label: '' } });
-        return c.tween(ms, (k) => { v.s.sweep.at = 180 * k; v.s.sweep.label = deg(180 * k); v.draw(); }, 'inOut');
+      // (the count goes once it has reached 180°: the sum under the figure says it, and the count would sit by ∠2)
+      const sweep = async (ms) => {
+        const sw = { r: 40, from: 0, at: 0, label: '' };
+        v.set({ sweep: sw });
+        await c.tween(ms, (k) => { sw.at = 180 * k; sw.label = deg(180 * k); v.draw(); }, 'inOut');
+        c.spawn(async () => { await c.wait(700); if (v.s.sweep === sw) { sw.label = ''; v.draw(); } });
       };
       c.caption('Angles of a linear pair always add up to 180°.');
       await c.cue('linear');
@@ -1217,9 +1220,13 @@ export const STEPS = [
         return row;
       });
       const focusRow = (i) => rows.forEach((r, k) => r.classList.toggle('is-focus', k === i));
-      const arc = async (a, z) => {                       // the half turn a linear pair fills, along its edge
-        v.s.sweep = { r: 38, from: a, at: a, label: '' };
-        await c.tween(1100, (e) => { v.s.sweep.at = lerp(a, z, e); v.s.sweep.label = deg(180 * e); v.draw(); }, 'inOut');
+      // the half turn a linear pair fills, along its edge, counting up to 180°; the count then goes (the working
+      // on the right says it, and the count would sit by ∠2)
+      const arc = async (a, z) => {
+        const sw = { r: 38, from: a, at: a, label: '' };
+        v.s.sweep = sw;
+        await c.tween(1100, (e) => { sw.at = lerp(a, z, e); sw.label = deg(180 * e); v.draw(); }, 'inOut');
+        c.spawn(async () => { await c.wait(700); if (v.s.sweep === sw) { sw.label = ''; v.draw(); } });
       };
       const pause = () => c.wait(900);                    // a moment to look at the working
 
