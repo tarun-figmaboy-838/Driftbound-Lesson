@@ -86,7 +86,9 @@ docs/narration.md          every line the voice says, one per line (the script f
   to start), `c.on(word, fn)` does the same without holding up the script. Next lights up only once
   the narration has finished.
 - **Tracing:** a line or an angle that is highlighted (glow, blink, flash, or a `trace` class) has a
-  pen line drawn along it once as the highlight comes on (`src/engine/figure.js`).
+  pen line drawn along it once as the highlight comes on, and an angle sweeps open behind the pen; a new
+  angle sweeps open as it comes in (`build()` in `src/engine/figure.js`; a figure made with
+  `build: false` leaves its angles alone).
 - **The narration** shows one sentence at a time; every line it can say has a recording in
   `assets/vo`, found by a hash of the exact text. Change a line's text and it needs a new recording.
 - **Assets** are one file each: pictures are WebP, the voice is AAC (.m4a). Both play in every browser

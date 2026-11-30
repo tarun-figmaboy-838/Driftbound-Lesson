@@ -39,15 +39,16 @@
 @keyframes holo-float { 50% { transform: translateY(-4px); } }
 
 /* ---------------------------------------------------------------- the projector on the floor, and its light */
-/* the projector (Figma AI art) stands at the bottom, in the middle, sunk mostly below the window's edge so it
+/* the projector (Figma AI art) stands at the bottom, under the drawing, sunk mostly below the window's edge so it
    is hardly noticed (only its top rim and glowing lens show); its lens is 43% of its width up from the
    projector's bottom. The light comes out of the lens (it is
    drawn over the projector, from the lens up, and the lens glows) and rises to the top of the lesson,
    widening and fading upwards: one simple, wide, soft cone of light. Its edges are soft and nothing in it
    runs on a slant (a hard slanted edge or pattern behind the drawing makes its level lines look tilted) */
 body:not(.is-on) .projector { opacity: 0; }        /* it comes in with the hall (main.js, intro.js) */
-/* while answers stand in the row under the lesson, the projector sinks a little further, out of their way */
-.projector { transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+/* while answers stand in the row under the lesson, the projector sinks a little further, out of their way;
+   with a panel beside the drawing it glides along the floor to stay under the drawing (main.js sets --px) */
+.projector { translate: var(--px, 0px) 0; transition: transform .5s cubic-bezier(.22, 1, .36, 1), translate .65s cubic-bezier(.22, 1, .36, 1); }
 body:has(#controls > *) .projector { transform: translateY(calc(var(--pw) * .2)); }
 .projector { --sink: calc(var(--pw) * .36); --lens: calc(var(--pw) * .43 - var(--sink)); position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .projector__img { position: absolute; left: calc(var(--sx) + var(--sw) / 2 - var(--pw) / 2); bottom: calc(-1 * var(--sink)); width: var(--pw); height: auto;

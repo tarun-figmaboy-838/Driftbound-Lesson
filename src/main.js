@@ -45,13 +45,16 @@ const dialogue = new Dialogue($('narration'), {
 });
 // the lesson's drawing, as big as its room allows (little padding round it)
 const fig = new Figure(els.fig, { pad: () => (document.documentElement.classList.contains('is-tall') ? 2 : 8) });
-// with a panel beside it, the drawing stays as near the middle of the screen as it can (in the projector's
-// light, like the hologram it is), not in the middle of the room the panel leaves it
-fig.aim = () => {
-  if (!els.stage.classList.contains('is-side') || document.documentElement.classList.contains('is-tall')) return null;
-  const s = $('screen').getBoundingClientRect();
-  return s.left + s.width / 2 - els.fig.getBoundingClientRect().left;
-};
+// the projector stands under the drawing and lights it: when a panel comes in beside the drawing, the drawing
+// takes the room left of it and the projector glides along the floor to stay under it (hq.css: --px)
+const projector = document.querySelector('.projector');
+function aimProjector() {
+  const r = els.fig.getBoundingClientRect();
+  const px = r.width > 0 && els.stage.classList.contains('is-side') ? r.left + r.width / 2 - innerWidth / 2 : 0;
+  projector?.style.setProperty('--px', `${Math.round(px)}px`);
+}
+new ResizeObserver(aimProjector).observe(els.fig);
+new MutationObserver(aimProjector).observe(els.stage, { attributes: true, attributeFilter: ['class'] });
 
 // the row under the drawing (sums and the deck's labels): a step that does not use it gives its room to the
 // drawing (readout: false). If such a step shows something there after all, the row comes back and the

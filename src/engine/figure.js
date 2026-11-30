@@ -50,6 +50,35 @@ function trace(g, from = 0) {
     ], timing);
   });
 }
+// building an angle: it sweeps open from one arm to the other, in step with the pen that traces its arc
+// (backwards for the first of a pair, so the two open like doors from the arm they share). A new angle is built
+// from nothing; an angle that is highlighted is built again over a faint copy of itself (keep: how much of it
+// stays). Each angle is drawn twice for this (wedge): as it is, and as a thick arc that can be drawn along
+// its length, which is shown only while the angle is being built
+function build(g, from = 0, keep = 0) {
+  if (reduced()) return;
+  const parts = [...g.querySelectorAll('.build')];
+  if (!parts.length) return;
+  if (!from) g._built = { t: performance.now(), keep };
+  keep = g._built?.keep ?? keep;
+  // as long as the pen takes round the arc (the arc at the angle's full radius is twice the thick arc's length)
+  const timing = { duration: Math.min(1700, 900 + (parts[0].getTotalLength?.() || 0) * 3), delay: -from, easing: 'ease-in-out', fill: 'both' };
+  parts.forEach((p) => {
+    const L = (p.getTotalLength?.() || 0) + 1;
+    p.style.strokeDasharray = `${n(L)}px ${n(L)}px`;
+    p.animate([
+      { strokeDashoffset: `${n(L)}px`, opacity: 1 },
+      { strokeDashoffset: '0px', opacity: 1, offset: 0.62 },
+      { strokeDashoffset: '0px', opacity: 0, offset: 0.62 },
+      { strokeDashoffset: '0px', opacity: 0 },
+    ], timing);
+  });
+  g.querySelectorAll('.w-body').forEach((p) => p.animate([
+    { opacity: keep }, { opacity: keep, offset: 0.62 }, { opacity: 1, offset: 0.62 }, { opacity: 1 },
+  ], timing));
+}
+const BUILD_MS = 1700;
+
 const RAD = Math.PI / 180;
 export const at = (o, deg, r) => [o[0] + r * Math.cos(deg * RAD), o[1] + r * Math.sin(deg * RAD)];
 export const angleOf = ([x, y]) => ((Math.atan2(y, x) / RAD) + 360) % 360;
@@ -65,7 +94,7 @@ class Builder {
   }
 
   P(p) { return [n(this.f.ox + p[0] * this.f.s), n(this.f.oy - p[1] * this.f.s)]; }
-  push(key, html, opts = {}) { this.items.push({ key, html, cls: opts.cls || '', attrs: opts.attrs || null, style: opts.style || '' }); }
+  push(key, html, opts = {}) { this.items.push({ key, html, cls: opts.cls || '', attrs: opts.attrs || null, style: opts.style || '', build: opts.build || 0 }); }
 
   // the tracing of a highlighted item (its outline d): a pen line and its glowing tip, on the top layer so
   // nothing drawn over the item hides it. It exists only while the item is highlighted, so it is traced as
@@ -117,9 +146,19 @@ class Builder {
     const d = sweep >= 359.8
       ? `M${n(cx - R)} ${cy}A${R} ${R} 0 1 0 ${n(cx + R)} ${cy}A${R} ${R} 0 1 0 ${n(cx - R)} ${cy}Z`
       : `M${cx} ${cy}L${pa[0]} ${pa[1]}A${R} ${R} 0 ${big} 0 ${pb[0]} ${pb[1]}Z`;
-    let html = `<path d="${d}" fill="${fill}"/>`;
-    if (edge && sweep < 359.8) html += `<path d="M${pa[0]} ${pa[1]}A${R} ${R} 0 ${big} 0 ${pb[0]} ${pb[1]}" fill="none" stroke="${edge}" stroke-width="${n(2.6 * this.k)}" stroke-linecap="round"/>`;
-    this.push(key, html, { cls, style: `--glow:${edge || '#fff'}` });
+    let html = `<path class="w-body" d="${d}" fill="${fill}"/>`;
+    if (edge && sweep < 359.8) html += `<path class="w-body" d="M${pa[0]} ${pa[1]}A${R} ${R} 0 ${big} 0 ${pb[0]} ${pb[1]}" fill="none" stroke="${edge}" stroke-width="${n(2.6 * this.k)}" stroke-linecap="round"/>`;
+    // the same angle as a thick arc (half its radius, as wide as its radius), and its edge, drawn from the arm
+    // it is built from: shown only while it is built (see build())
+    const builds = this.f.builds && sweep < 359.8;
+    if (builds) {
+      const back = BACKWARDS.test(cls), h = n(R / 2);
+      const ha = this.P(at(o, a, r / 2)), hb = this.P(at(o, b, r / 2));
+      const arc = (p, q, rr) => (back ? `M${q[0]} ${q[1]}A${rr} ${rr} 0 ${big} 1 ${p[0]} ${p[1]}` : `M${p[0]} ${p[1]}A${rr} ${rr} 0 ${big} 0 ${q[0]} ${q[1]}`);
+      html += `<path class="build" d="${arc(ha, hb, h)}" fill="none" stroke="${fill}" stroke-width="${R}"/>`;
+      if (edge) html += `<path class="build" d="${arc(pa, pb, R)}" fill="none" stroke="${edge}" stroke-width="${n(2.6 * this.k)}" stroke-linecap="round"/>`;
+    }
+    this.push(key, html, { cls, style: `--glow:${edge || '#fff'}`, build: builds ? sweep : 0 });
     // highlighted: its arc is traced (backwards for the first of a pair, so the two open like doors)
     if (sweep < 359.8 && TRACE.test(cls)) {
       const arc = BACKWARDS.test(cls) ? `M${pb[0]} ${pb[1]}A${R} ${R} 0 ${big} 1 ${pa[0]} ${pa[1]}` : `M${pa[0]} ${pa[1]}A${R} ${R} 0 ${big} 0 ${pb[0]} ${pb[1]}`;
@@ -255,8 +294,9 @@ class Builder {
 }
 
 export class Figure {
-  constructor(host, { kMin = 0.8, kMax = 1.3, kRef = 1.65, pad = 16, label = '' } = {}) {
+  constructor(host, { kMin = 0.8, kMax = 1.3, kRef = 1.65, pad = 16, label = '', build = true } = {}) {
     this.host = host;
+    this.builds = build;        // its angles sweep open as they come in or light up (build())
     this.kMin = kMin;
     this.kMax = kMax;
     this.kRef = kRef;
@@ -278,7 +318,6 @@ export class Figure {
     this.onNudge = null;        // (id, delta) => void   arrow keys on a handle
     this.dragAll = null;        // handle id that any press on the figure drags (easier on phones)
     this.dragging = null;
-    this.aim = null;            // () => where (px across its room) the drawing's middle should be, or null
     // when its room changes on purpose while it is shown (glideNext: a panel comes in beside it) the drawing
     // glides and scales to its new place; otherwise it is redrawn in place. Its room is kept steady (the
     // narration bar and the row under it keep their height), so it does not move about
@@ -327,14 +366,7 @@ export class Figure {
     const s = Math.max(0.05, Math.min((w - 2 * pad) / (x1 - x0), (h - 2 * pad) / (y1 - y0)));
     this.s = s;
     this.k = Math.min(this.kMax, Math.max(this.kMin, s / this.kRef));
-    // the drawing's middle: the middle of its room, or as near the point it aims for (aim) as its room allows
-    let cx = w / 2;
-    const aim = this.aim?.();
-    if (aim != null) {
-      const half = s * (x1 - x0) / 2;
-      cx = Math.min(w - pad - half, Math.max(pad + half, aim));
-    }
-    this.ox = cx - s * (x0 + x1) / 2;
+    this.ox = w / 2 - s * (x0 + x1) / 2;
     this.oy = h / 2 + s * (y0 + y1) / 2;
     this.svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     return true;
@@ -402,13 +434,22 @@ export class Figure {
       for (const [name, val] of Object.entries(attrs)) if (g.getAttribute(name) !== val) g.setAttribute(name, val);
       g._attrs = attrs;
       // traced once, as it lights up (not again when the figure only moves or resizes)
-      if (g._html !== it.html) {
+      const changed = g._html !== it.html;
+      if (changed) {
         g.innerHTML = it.html;
         g._html = it.html;
         const into = g._traced ? performance.now() - g._traced : Infinity;
         if (lit) trace(g);
         else if (into < 1700) trace(g, into);           // redrawn (moved, resized) while being traced: it carries on
         if (fresh && this.fn) appear(g);
+      }
+      // an angle is built as it comes in or lights up. Not one that comes in very small (the step is opening
+      // it itself) or while something is dragged (it only came back as a ray was turned)
+      if (it.build) {
+        const since = g._built ? performance.now() - g._built.t : Infinity;
+        const opened = fresh && (it.build < 10 || this.dragging);
+        if ((lit || fresh) && !opened) build(g, 0, fresh ? 0 : 0.25);
+        else if (changed && since < BUILD_MS) build(g, since);   // redrawn while being built: it carries on
       }
       prev = g;
     }

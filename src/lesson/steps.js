@@ -88,7 +88,7 @@ function crossFig(b, s) {
   });
   if (s.l) b.line('ab', [-150 * s.l, 0], [150 * s.l, 0], { color: C.aqua, start: true, end: true, cls: s.glow === 'ab' ? 'glow' : '' });
   if (s.q) b.line('pq', at(O, t + 180, 126 * s.q), at(O, t, 126 * s.q), { color: C.sun, start: true, end: !s.handle, cls: s.glow === 'pq' ? 'glow' : '' });
-  pointO(b, 292);
+  if (s.o ?? 1) pointO(b, 292);
   W.forEach(([a, z], k) => {
     const f = s.fill?.[k];
     if (s.vals?.[k]) b.text(`v${k}`, at(O, mid(a, z), s.lr || 103), s.vals[k], { size: 26, color: TXT[f] || '#fff', cls: cls(s.vcls?.[k], back(k)) });
@@ -344,6 +344,50 @@ async function reveal(c, panel, row) {
   if (Math.abs(h1 - h0) > 1) {
     await c.until(panel.animate([{ height: `${h0}px`, overflow: 'hidden' }, { height: `${h1}px`, overflow: 'hidden' }], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' }).finished.catch(() => {}));
   }
+}
+
+// ---------------------------------------------------------------- drawn again from the start
+// A step that explains draws its figure again from the start while its first sentence is said, so the student
+// sees it put together part by part before it is explained: the step sets up its figure as it will be (c.view),
+// and these take it apart at once (before anything is shown) and build it back up. Call them just after
+// c.caption(); word: the word of the sentence the angles wait for (none: they follow the lines straight away).
+// The lines draw out from O and the angles sweep open from one arm to the next, as everywhere in the lesson.
+
+// the straight line, the point O on it, the ray standing on it, then the two angles and their labels
+async function drawLinear(c, v, word = null) {
+  const end = { ...v.s };
+  v.set({ l: 0, c: 0, w: 0, o: 0, right: null, left: null });
+  await c.cue();
+  await v.to({ l: 1 }, 700, 'out');                     // the straight line
+  v.set({ o: 1 });                                       // the point on it
+  c.sound.pop();
+  await c.wait(250);
+  await v.to({ c: 1 }, 700, 'out');                     // the ray stands on it
+  if (word) await c.cue(word);
+  if (end.w) await v.to({ w: end.w }, 750, 'out');      // the two angles open
+  v.set({ right: end.right, left: end.left });
+}
+
+// one line, the other crossing it, the point O where they cross, then each angle in turn with its label
+async function drawCross(c, v, word = null) {
+  const end = { ...v.s };
+  v.set({ l: 0, q: 0, o: 0, open: [0, 0, 0, 0], names: [0, 0, 0, 0], vals: [null, null, null, null] });
+  await c.cue();
+  await v.to({ l: 1 }, 650, 'out');                     // one line
+  await v.to({ q: 1 }, 650, 'out');                     // the other, crossing it
+  v.set({ o: 1 });                                       // the point where they cross
+  c.sound.pop();
+  await c.wait(250);
+  if (word) await c.cue(word);
+  for (let k = 0; k < 4; k++) {
+    if (!end.fill?.[k]) continue;
+    c.sound.tick(k);
+    await c.tween(420, (e) => { v.s.open[k] = e; v.draw(); }, 'out');   // it opens from one line to the next
+    if (end.names?.[k]) v.s.names[k] = end.names[k];   // and gets its label
+    if (end.vals?.[k]) v.s.vals[k] = end.vals[k];
+    v.draw();
+  }
+  v.set({ open: end.open || [1, 1, 1, 1], names: end.names, vals: end.vals });
 }
 
 // ---------------------------------------------------------------- a list of answers (a dropdown)
@@ -703,6 +747,7 @@ export const STEPS = [
       c.fig.box(...LIN_BOX);
       const v = c.view({ l: 1, c: 1, w: 1, t: 65, right: null, left: null, prot: null }, linearFig);
       c.caption('Let’s measure both angles.');
+      await drawLinear(c, v, 'angles');                   // the figure is drawn again as it is said
       await c.cue('measure');
       v.s.prot = { r: 60, a0: 0, from: 0, needle: 0 };     // ∠COB: from OB (0°) round to OC
       await c.tween(1000, (k) => { v.s.prot.needle = 65 * k; v.s.right = deg(65 * k); v.draw(); }, 'inOut');
@@ -1062,6 +1107,7 @@ export const STEPS = [
       c.fig.box(...CROSS_BOX);
       const v = c.view({ l: 1, q: 1, t: 55, pq: true, fill: ['orange', 'aqua', 'orange', 'aqua'], names: [1, 1, 1, 1], vals: [null, null, null, null], prot: null }, crossFig);
       c.caption('Let’s measure the angles.');
+      await drawCross(c, v, 'angles');                    // the figure is drawn again as it is said
       await c.cue('measure');
       // the protractor on line AB: above it for ∠1 and ∠2, below it for ∠3 and ∠4; the needle swings from
       // line AB to line PQ (at 55° and 235°)
@@ -1178,6 +1224,7 @@ export const STEPS = [
       const pause = () => c.wait(900);                    // a moment to look at the working
 
       c.caption('Let’s see why it happens.');
+      await drawCross(c, v);                               // the figure is drawn again as it is said
       await c.said();
       await c.wait(300);
 
@@ -1441,7 +1488,7 @@ export const STEPS = [
         stage.appendChild(k.el);
         if (!k.v) {                                       // the card's diagram, drawn once it has a size
           await c.wait(30);
-          const f = c.mini(k.el.querySelector('.rcard__fig'), k.R.box, () => {}, { kMin: 0.5, kMax: 1.7, pad: 10 });
+          const f = c.mini(k.el.querySelector('.rcard__fig'), k.R.box, () => {}, { kMin: 0.5, kMax: 1.7, pad: 10, build: false });   // it draws itself (drawIn)
           k.v = c.view({ ...k.R.start }, k.R.draw, f);
         }
         c.sound.pop();

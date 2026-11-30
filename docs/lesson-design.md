@@ -70,7 +70,7 @@ and every drag task has a knob with arrows and also works with the arrow keys.
 | 10 | 24–27 | Which angle pair adds up to 180°? / That's correct! These two angles add up to 180°. / What if these two angles were adjacent? / These two angles are now adjacent. / Look! Their non-common arms form a straight line. / So, the angles form a linear pair. / This is the converse of the linear pair axiom. / Adjacent angles that add up to 180° form a linear pair. | Taps one of three cards. The other cards fade and the right one (110° and 70°) glides to the middle; its frame goes, the two angles stay and fill the screen, the 110° angle slides onto the 70° one and their non-common arms make a straight line; the sizes fly into 70° + 110° = 180° | yes |
 | 11 | 28 | Which pair must form a linear pair? | Taps one of three cards | yes |
 | 12 | 29–30 | What if two straight lines cross each other? / Four different angles are formed. | Watches a second line cross the first; the four angles open one by one round O, each lit up and named, then stepping back | |
-| 13 | 31–33 | Which angle is opposite ∠1? / Which angle is opposite ∠2? / These are vertically opposite angle pairs. | Picks the opposite angle from a list, twice. The figure stays in the middle of the projector's light; the questions are on the right, the second one comes in once the first is answered | yes |
+| 13 | 31–33 | Which angle is opposite ∠1? / Which angle is opposite ∠2? / These are vertically opposite angle pairs. | Picks the opposite angle from a list, twice. The figure takes the room left of the questions and the projector glides under it; the questions are on the right, the second one comes in once the first is answered | yes |
 | 14 | 34–35 | Let's measure the angles. / What do you notice? / Vertically opposite angles are equal. | Watches the protractor measure all four angles (each size takes the place of the angle's name: 55°, 125°, 55°, 125°); picks "Vertically opposite angles are equal" or "Adjacent angles are equal"; then a copy of one 55° angle turns half a turn round O and lands exactly on the other | yes |
 | 15 | 36 | Does that still happen if we rotate a line? / Yes: vertically opposite angles stay equal. | Drags the line; all four sizes update live (in the angles' places, the opposite pairs in one colour) | yes |
 | 16 | 37–41 | Let's see why it happens. / ∠1 and ∠2 form a linear pair. / ∠2 and ∠3 also form a linear pair. / As both sums are equal to 180°, they are equal to each other. / We can subtract ∠2 from both sides. / So ∠1 and ∠3 must be equal. | The figure on the left, the proof on the right, one equation per sentence, the = signs lined up: ∠1 + ∠2 = 180°, ∠2 + ∠3 = 180°, ∠1 + ∠2 = ∠2 + ∠3, ∠1 + ∠2 − ∠2 = ∠2 + ∠3 − ∠2 (the ∠2 terms are struck out), ∠1 = ∠3. Each linear pair sweeps its half turn on the figure |  |
@@ -97,7 +97,14 @@ and every drag task has a knob with arrows and also works with the arrow keys.
 - Each angle on a figure has one label: its name (∠1) or, once its size is given, its size in its place.
 - Figures are as big as the screen allows: each figure's box is just round its drawing, and a step with
   nothing to show under the figure gives that row to the figure. With a panel beside it (the questions,
-  the proof), the figure stays as near the middle of the projector's light as the panel lets it.
+  the proof), the figure takes the room left of the panel and the floor projector glides along to stay
+  under it, so the figure is always in its light.
+- Angles are built, not just shown: an angle that comes in sweeps open from one arm to the other, and
+  an angle that is highlighted sweeps open again behind the pen line that traces its arc. A pair opens
+  like doors from the arm the two angles share.
+- A step that explains draws its figure again from the start while its first sentence is said: the
+  line(s), the point O, then each angle with its label (steps 6, 14 and 16 here, as steps 1, 3, 5, 8
+  and 12 already build theirs). Steps that ask something keep their figure ready to answer on.
 - Praise: every right answer gets a short spoken line, "Great job!", "Well done!" or "Amazing work!" (in
   turn); the pair that adds up to 180° gets "That's correct!", as the deck's script has it.
 - Key words: in the narration line, the terms the lesson teaches and every angle size are gold.
