@@ -16,6 +16,10 @@
 .is-tall .view.is-side > .custom { grid-area: 2 / 1; }                     /* the projector, between Back and Next */
 .is-tall .pill { --cap: 25px; height: 50px; min-width: 84px; font-size: 19px; padding: 0 calc(var(--cap) + 2px) 3px; }
 .is-tall .back { width: 60px; }
+/* answers that are sentences stand side by side, their words on two lines, so Back and Next stay on screen */
+.is-tall .controls > span:has(.ans--long) { flex: 1 1 0; min-width: 0; display: flex; }
+.is-tall .ans--long { width: 100%; min-width: 0; padding: 0 calc(var(--cap) - 6px) 3px; font-size: 15px; line-height: 1.05; text-align: center; }
+.is-tall .ans--long .v { white-space: normal; }
 .is-tall .next { min-width: 130px; }
 /* the angle types: one angle a row, its list beside it; the types open in a row under the list's capsule,
    lined up with its right edge (smaller, so the row fits the card) */
@@ -29,7 +33,9 @@
 .is-tall .eqs .pick__menu { gap: 6px; padding: 6px; margin-top: 8px; }
 .is-tall .pick__opt.pill { --cap: 19px; height: 38px; font-size: 16px; }
 /* the answer panel on phones: compact, so the drawing above keeps most of the room */
-.is-tall .eqs { row-gap: 6px; padding: 8px 10px 8px 20px; border-radius: 18px; }
+.is-tall .eqs { padding: 8px 10px 8px 20px; border-radius: 14px; }
+.is-tall .eqs__row + .eqs__row { margin-top: 6px; }
+.is-tall .eqs__row.is-later { margin-top: 0; }
 .is-tall .eqs__row { padding: 4px 8px 6px; column-gap: 8px; border-radius: 14px; }
 .is-tall .eqs__row.is-given { padding: 0; }
 .is-tall .eqs .pick__btn { --cap: 20px; height: 40px; width: 128px; min-width: 0; font-size: 16px; }
@@ -38,6 +44,13 @@
 .is-tall .eqs__row.is-focus::before { left: -17px; border-width: 7px 0 7px 10px; margin-top: -7px; }
 .is-tall .eqs__eq { font-size: 18px; }
 .is-tall .eqs { --menu-h: 54px; }
+/* phones have no free room under the panel: it keeps the room an open list needs, so the list never runs off
+   the screen (a narrow panel's list hangs in that room) */
+.is-tall .eqs:has(.pick) { margin-bottom: var(--menu-h); }
+.is-tall .eqs:has(.pick.is-open) { margin-bottom: 0; }
+.is-tall .eqs.stack:has(.pick.is-open) { margin-bottom: var(--menu-h); }
+.is-tall .proof .eqs__l, .is-tall .proof .eqs__r, .is-tall .proof .eqs__is { font-size: 16px; }
+.is-tall .proof .eqs__why { font-size: 11px; }
 .is-tall .cards { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: minmax(0, 1fr); align-items: stretch; gap: 12px; padding: 2px 6px; }
 .is-tall .cards > span { aspect-ratio: auto; height: 100%; }
 .is-tall .cards.solved > span.kept { grid-column: 1; grid-row: 2; }

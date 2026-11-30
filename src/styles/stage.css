@@ -79,6 +79,9 @@
   background: var(--glass); box-shadow: inset 0 0 0 1.5px var(--holo-line), 0 0 22px rgba(61, 220, 242, .22);
   font: 400 clamp(20px, .9rem + .9vw, 28px)/1.1 var(--font-display); letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }
 .readout:empty { visibility: hidden; }
+/* a step that has nothing to show there gives the row's room to the figure (main.js: readout: false) */
+.stage.no-readout { grid-template-rows: auto minmax(0, 1fr); }
+.stage.no-readout > .readout { display: none; }
 /* a number on its way from one place to another (out of an angle into the sum, from an answer onto its angle) */
 .fly { position: fixed; z-index: 45; translate: -50% -50%; pointer-events: none; white-space: nowrap; color: #fff;
   font: 400 clamp(22px, 1rem + .9vw, 30px)/1 var(--font-display); letter-spacing: .02em;
@@ -91,16 +94,6 @@
 .readout .g { color: #d4ff7a; }
 .readout .op { color: rgba(255, 255, 255, .65); }
 .readout .q { font-size: 1.12em; }   /* the unknown: ? */
-/* the proof's working: one line under another; terms glide between lines, cancelled terms are struck out */
-.eqn { position: relative; display: grid; align-content: center; justify-items: center; row-gap: 4px; min-height: calc(2.2em + 4px); }
-.eqn__line { display: flex; align-items: center; gap: .32em; }
-.eqn .cut { position: relative; color: rgba(255, 255, 255, .5); }
-.eqn .cut::after { content: ''; position: absolute; left: -3px; right: -3px; top: 50%; height: 3px; border-radius: 2px; background: #ff7a6b; transform-origin: left; animation: strike .45s ease-out both; }
-@keyframes strike { from { transform: scaleX(0); } }
-/* a term on its way out (struck out or not) is lifted out of the line */
-.eqn .eqn__ghost { position: absolute; pointer-events: none; }
-.eqn .eqn__ghost.cut::after { animation: none; }   /* its strike-out is already drawn */
-.eqn.done .eqn__line { animation: eqn-done .6s ease-out both; text-shadow: 0 0 14px rgba(212, 255, 122, .55); }
-@keyframes eqn-done { 40% { transform: scale(1.12); } }
+.readout .x { font-family: var(--font-x); font-style: italic; font-weight: 700; }   /* the unknown x */
 .readout.has-label { letter-spacing: .14em; text-transform: uppercase; color: var(--holo); text-shadow: 0 0 12px rgba(127, 243, 255, .7);
   box-shadow: inset 0 0 0 1.5px var(--holo), 0 0 26px rgba(61, 220, 242, .45); }

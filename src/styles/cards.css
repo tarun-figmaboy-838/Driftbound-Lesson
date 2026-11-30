@@ -18,6 +18,7 @@
 .qcard.is-right::before, .qcard.is-right::after { border-color: #a6ec3c; }
 .qcard.is-wrong { box-shadow: inset 0 0 0 2.5px #ff7a6b, 0 0 20px rgba(255, 122, 107, .35); opacity: .5; cursor: default; }
 .qcard.is-wrong::before, .qcard.is-wrong::after { border-color: #ff7a6b; }
+.qcard.is-wrong.is-showing { opacity: 1; }   /* while its mistake is shown on it (steps.js: adjacentQ) */
 .qcard.is-off { opacity: .45; cursor: default; }
 /* the right card found: the others are gone and it sits in the middle of the row */
 .cards.solved > span:not(.kept) { visibility: hidden; }
@@ -45,61 +46,98 @@
 /* while a list is open its card is in focus: the other cards step back */
 .tcard { transition: box-shadow .25s ease, opacity .25s ease; }
 .tcard.is-dim { opacity: .38; }
+/* while the angles are drawn, their lists wait out of sight (they keep their room, so nothing moves when they come) */
+.tcards .pick { transition: opacity .45s ease, transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+.tcards.is-forming .pick { visibility: hidden; opacity: 0; transform: translateY(10px) scale(.9); }
 
-/* ---------------------------------------------------------------- find all four: the equations beside the figure */
-/* the answer panel, built like a game piece: a glass panel with an ink outline, an inner light edge, a sheen on
-   top and a drop shadow. Each line is a slot (outline, a darker lip under it, a sheen): the slot in play lifts
-   and glows gold with a pointer bouncing beside it; one answered keeps its colours with a green rim; one still
-   to come waits, greyed. The = signs (or the questions) line up, the lists after them */
-.eqs { position: relative; display: grid; grid-template-columns: max-content max-content; justify-content: center; align-content: center; row-gap: 12px;
-  width: fit-content; max-width: 100%; margin: 0 auto; padding: 20px 22px 20px 34px; border-radius: 26px;
-  background: linear-gradient(180deg, rgba(36, 74, 160, .72), rgba(14, 32, 92, .82));
-  box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 2px rgba(127, 243, 255, .38), inset 0 3px 0 rgba(255, 255, 255, .16), 0 18px 34px rgba(4, 8, 40, .5); }
-.eqs__row { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; column-gap: 14px; padding: 10px 14px 12px;
-  border-radius: 18px; background: linear-gradient(180deg, rgba(58, 104, 200, .55), rgba(22, 48, 122, .65));
-  box-shadow: 0 0 0 2.5px var(--ink), inset 0 2px 0 rgba(255, 255, 255, .18), inset 0 -4px 0 rgba(8, 18, 70, .55);
-  transition: opacity .25s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease; }
+/* ---------------------------------------------------------------- the panel beside the figure: the questions on
+   the opposite angles, finding all four, the proof */
+/* a hologram card like the question cards (glass, a light edge, corner marks), as narrow as its lines so the
+   drawing beside it keeps the room. Each line is a slot: the slot in play glows gold with a pointer bouncing
+   beside it; one answered keeps its colours with a green rim; one still to come waits, faded. The = signs line
+   up, the lists after them */
+.eqs { position: relative; display: grid; grid-template-columns: max-content max-content; justify-content: center; align-content: center;
+  width: fit-content; max-width: 100%; margin: 0 auto; padding: 16px 16px 16px 30px; border-radius: 16px;
+  background: var(--glass); box-shadow: inset 0 0 0 1.5px var(--holo-line), 0 0 22px rgba(61, 220, 242, .22); }
+.eqs::before, .eqs::after { content: ''; position: absolute; width: 16px; height: 16px; border: 0 solid var(--holo); pointer-events: none; }
+.eqs::before { left: 6px; top: 6px; border-width: 2.5px 0 0 2.5px; }
+.eqs::after { right: 6px; bottom: 6px; border-width: 0 2.5px 2.5px 0; }
+.eqs__row { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; column-gap: 12px; padding: 8px 12px;
+  border-radius: 14px; background: rgba(127, 243, 255, .07); box-shadow: inset 0 0 0 1.5px rgba(127, 243, 255, .28);
+  transition: opacity .25s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease, background .25s ease; }
+.eqs__row + .eqs__row { margin-top: 10px; }
 .eqs__line { display: contents; }
 .eqs__eq { grid-column: 1; justify-self: end; display: flex; align-items: center; gap: .3em; white-space: nowrap;
-  font: 400 clamp(22px, .85rem + .9vw, 32px)/1.1 var(--font-display); color: #fff; letter-spacing: .02em; text-shadow: 0 2px 0 var(--ink); }
+  font: 400 clamp(20px, .8rem + .8vw, 28px)/1.1 var(--font-display); color: #fff; letter-spacing: .02em; text-shadow: 0 2px 0 var(--ink); }
 .eqs .o { color: #ffc46b; }
 .eqs .a { color: var(--holo); }
 .eqs .g { color: #d4ff7a; }
 .eqs .op { color: rgba(255, 255, 255, .78); }
 .eqs__eq > .op:only-of-type { font-size: .82em; }
-/* the angle being asked about: a coloured badge, built like a button, its name in ink (white on these light
-   colours is too faint to read) */
+/* the angle being asked about: a coloured badge, its name in ink (white on these light colours is too faint) */
 .eqs .tag { display: inline-flex; align-items: center; padding: .08em .42em .14em; border-radius: 999px; color: var(--ink) !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
-  box-shadow: 0 0 0 2.5px var(--ink), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .22); }
+  box-shadow: 0 0 0 2px var(--ink), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .22); }
 .eqs .tag.o { background: linear-gradient(180deg, #ffbf5e, #f08a16); }
 .eqs .tag.a { background: linear-gradient(180deg, #8ff6ff, #23b7da); }
-/* the given line: no slot, just the fact */
-.eqs__row.is-given { background: none; box-shadow: none; padding-top: 2px; padding-bottom: 2px; }
+/* what is given: no slot, just the fact */
+.eqs__row.is-given { background: none; box-shadow: none; padding-top: 0; padding-bottom: 2px; }
 /* the slot in play */
-.eqs__row.is-focus { transform: translateY(-2px) scale(1.03); z-index: 2;
-  box-shadow: 0 0 0 2.5px var(--ink), 0 0 0 5px #ffd23f, 0 0 26px rgba(255, 197, 49, .55), inset 0 2px 0 rgba(255, 255, 255, .22), inset 0 -4px 0 rgba(8, 18, 70, .55); }
-.eqs__row.is-focus::before { content: ''; position: absolute; left: -24px; top: 50%; width: 0; height: 0; margin-top: -9px;
+.eqs__row.is-focus { transform: scale(1.03); z-index: 2; background: rgba(255, 210, 63, .1);
+  box-shadow: inset 0 0 0 2px #ffd23f, 0 0 22px rgba(255, 197, 49, .4); }
+.eqs__row.is-focus::before { content: ''; position: absolute; left: -22px; top: 50%; width: 0; height: 0; margin-top: -9px;
   border-style: solid; border-width: 9px 0 9px 13px; border-color: transparent transparent transparent #ffd23f; filter: drop-shadow(0 0 4px rgba(255, 197, 49, .8));
   animation: nudge-in .7s ease-in-out infinite alternate; }
 @keyframes nudge-in { to { transform: translateX(5px); } }
-/* a slot still to come waits, greyed like a locked slot (not faded, which turns its colours muddy); an
-   answered one stays bright */
-.eqs__row.is-dim:not(.is-right) { filter: grayscale(.9) brightness(.78); transform: scale(.97); }
-.eqs__row.is-right { box-shadow: 0 0 0 2.5px var(--ink), 0 0 0 4px rgba(141, 230, 70, .85), 0 0 18px rgba(141, 230, 70, .35), inset 0 2px 0 rgba(255, 255, 255, .18), inset 0 -4px 0 rgba(8, 18, 70, .55); }
-.eqs .pick__btn { width: 168px; min-width: 0; }   /* one width, Choose or the answer: the panel never changes size */
-/* in the answer panel the options open inside their own slot, on a line under its equation (the slot grows):
-   they never cover the next slot */
+/* a slot still to come waits, faded; an answered one stays bright with a green rim */
+.eqs__row.is-dim:not(.is-right) { opacity: .5; }
+.eqs__row.is-right { background: rgba(141, 230, 70, .08); box-shadow: inset 0 0 0 2px rgba(141, 230, 70, .85), 0 0 16px rgba(141, 230, 70, .3); }
+/* a line that has not come in yet holds no room, but still sets the panel's width (reveal() in steps.js) */
+.eqs__row.is-later { visibility: hidden; max-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+.eqs .pick__btn { width: 150px; min-width: 0; }   /* one width, Choose or the answer: the panel never changes size */
+/* in the panel the options open inside their own slot, on a line under it (the slot grows): they never cover
+   the next slot */
 .eqs .pick { display: contents; }
 .eqs .pick__btn { grid-column: 2; grid-row: 1; justify-self: start; }
-.eqs .pick__menu { position: static; grid-column: 1 / -1; grid-row: 2; justify-self: end; margin-top: 16px; transform: none; opacity: 1; visibility: visible; }
+.eqs .pick__menu { position: static; grid-column: 1 / -1; grid-row: 2; justify-self: end; margin-top: 12px; transform: none; opacity: 1; visibility: visible; }
 .eqs .pick:not(.is-open) .pick__menu { display: none; }
 .eqs .pick.is-open .pick__menu { transform: none; animation: menu-in .32s cubic-bezier(.34, 1.56, .64, 1) both; }
 .eqs .pick__menu::before { left: auto; right: 58px; translate: 0 0; }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-8px) scale(.85); } }
 /* the panel is as tall as its lines; a list that opens extends it downwards into the free room below, without
    taking room in the layout (its line's height, --menu-h, is given back below it), so nothing round it moves */
-.eqs { --menu-h: 82px; }
+.eqs { --menu-h: 78px; }
 .eqs:has(.pick.is-open) { margin-bottom: calc(-1 * var(--menu-h)); }
+
+/* a narrow panel: each line's statement over its list (the list's capsule as wide as the line; its options
+   open over the room below, like the lists on the angle cards, so the panel never changes size) */
+.eqs.stack { grid-template-columns: max-content; }
+.eqs.stack .eqs__eq { justify-self: start; }
+.eqs.stack .pick__btn { grid-column: 1; grid-row: 2; justify-self: stretch; width: auto; margin-top: 8px; }
+.eqs.stack .pick__menu { position: absolute; left: 50%; top: calc(100% + 12px); margin: 0; translate: -50% 0; }
+.eqs.stack .pick__menu::before { left: 50%; right: auto; translate: -50% 0; }
+.eqs.stack:has(.pick.is-open) { margin-bottom: 0; }
+
+/* the proof: each line an equation, the = signs lined up (the left side ends at the =, the right side starts
+   after it), its reason under it in small letters */
+.eqs.proof { grid-template-columns: max-content max-content max-content; padding-left: 30px; }
+.proof .eqs__row { row-gap: 2px; }
+.proof .eqs__l, .proof .eqs__r { display: flex; align-items: center; gap: .3em; white-space: nowrap;
+  font: 400 clamp(19px, .75rem + .75vw, 26px)/1.1 var(--font-display); letter-spacing: .02em; text-shadow: 0 2px 0 var(--ink); }
+.proof .eqs__l { grid-column: 1; justify-self: end; }
+.proof .eqs__is { grid-column: 2; font: 400 clamp(19px, .75rem + .75vw, 26px)/1.1 var(--font-display); text-shadow: 0 2px 0 var(--ink); }
+.proof .eqs__r { grid-column: 3; justify-self: start; }
+.proof .eqs__why { grid-column: 1 / -1; justify-self: start; font: 600 clamp(12px, .55rem + .3vw, 15px)/1.2 var(--font-ui); color: rgba(200, 245, 255, .75); letter-spacing: .02em; }
+.proof .eqs__row.is-right .eqs__why { color: #d4ff7a; }
+.proof .eqs__row.is-right .eqs__l, .proof .eqs__row.is-right .eqs__r { animation: proved .6s ease-out both; }
+@keyframes proved { 40% { transform: scale(1.12); } }
+/* a total that both lines share lights up */
+.eqs .lit { text-shadow: 0 2px 0 var(--ink), 0 0 14px rgba(212, 255, 122, .9); animation: lit 1s ease-in-out infinite alternate; }
+@keyframes lit { to { text-shadow: 0 2px 0 var(--ink), 0 0 4px rgba(212, 255, 122, .5); } }
+/* a term that cancels is struck out */
+.eqs .cut { position: relative; opacity: .5; transition: opacity .3s ease .2s; }
+.eqs .gone { opacity: .6; transition: opacity .4s ease .3s; }   /* a sign that goes with a cancelled term */
+.eqs .cut::after { content: ''; position: absolute; left: -3px; right: -3px; top: 50%; height: 3px; border-radius: 2px; background: #ff7a6b; transform-origin: left; animation: strike .45s ease-out both; }
+@keyframes strike { from { transform: scaleX(0); } }
 
 /* the list: a capsule that says the type chosen (Choose until then); tapped, the three types open below it
    as buttons (blue capsules) in a row; a wrong one turns red and is crossed out */

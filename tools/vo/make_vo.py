@@ -49,7 +49,7 @@ def lines():
     out = []
     out += re.findall(r"c\.caption\(\s*" + Q, src)                       # captions
     out += re.findall(r"crew\(\s*" + Q, src)                             # instructions
-    out += re.findall(r"\b(?:lockHint|cap|rule)\s*:\s*" + Q, src)        # lock hints, questions, recall
+    out += re.findall(r"\b(?:lockHint|cap|rule|praise)\s*:\s*" + Q, src)  # lock hints, questions, recall, own praise
     # wrong-answer explanations: the values inside every why: { ... } and the TYPE_WHY table
     blocks = re.findall(r"why:\s*\{(.*?)\}\s*[,}]", src, re.S)
     t = src.index('const TYPE_WHY = {')

@@ -43,15 +43,33 @@ const dialogue = new Dialogue($('narration'), {
   reduced,
   muted: () => sound.muted,
 });
-// the lesson's drawing; on phones it uses nearly the whole width (little padding round it)
-const fig = new Figure(els.fig, { pad: () => (document.documentElement.classList.contains('is-tall') ? 2 : 16) });
+// the lesson's drawing, as big as its room allows (little padding round it)
+const fig = new Figure(els.fig, { pad: () => (document.documentElement.classList.contains('is-tall') ? 2 : 8) });
+// with a panel beside it, the drawing stays as near the middle of the screen as it can (in the projector's
+// light, like the hologram it is), not in the middle of the room the panel leaves it
+fig.aim = () => {
+  if (!els.stage.classList.contains('is-side') || document.documentElement.classList.contains('is-tall')) return null;
+  const s = $('screen').getBoundingClientRect();
+  return s.left + s.width / 2 - els.fig.getBoundingClientRect().left;
+};
+
+// the row under the drawing (sums and the deck's labels): a step that does not use it gives its room to the
+// drawing (readout: false). If such a step shows something there after all, the row comes back and the
+// drawing glides to its new size
+function roomBelow() {
+  if (!els.glassIn.classList.contains('no-readout')) return;
+  fig.glideNext = true;
+  setTimeout(() => { fig.glideNext = false; }, 900);
+  els.glassIn.classList.remove('no-readout');
+}
 
 // praise when the student gets something right, in the narration line: only a word of praise ("Great job!",
 // "Well done!", "Amazing work!", in turn), no explanation after it; then the line goes back to the caption.
 const PRAISE = ['Great job!', 'Well done!', 'Amazing work!'];   // the only words of praise, in turn
 let praiseAt = 0;
-function praise() {
-  const text = PRAISE[praiseAt++ % PRAISE.length];
+// (a step can say its own words of praise instead, such as "That’s correct!")
+function praise(own) {
+  const text = own || PRAISE[praiseAt++ % PRAISE.length];
   dialogue.dropQueued();                                   // the question is answered: it need not be read now
   dialogue.play([                                         // a short hold after it: the lesson goes on
     { text, mood: 'praise', hold: 0.6 },
@@ -177,7 +195,7 @@ async function settleCard(wrap, card) {
 
 // The card's frame goes and its figure stays, growing to fill the screen: the figure is the start of
 // what comes next. Its lines and labels take the size of the main figure's.
-async function unframeCard(wrap, card, figure) {
+async function unframeCard(wrap, card, figure, fillBox = null) {
   const keep = card.closest('.cards > span');
   card.tabIndex = -1;
   wrap.classList.add('unframed');
@@ -192,6 +210,7 @@ async function unframeCard(wrap, card, figure) {
   const a = drawn();
   wrap.classList.add('fill');
   figure.kMin = 0.8; figure.kMax = 1.3;
+  if (fillBox) figure.bx = fillBox;                        // the room the next idea needs (the angles join)
   figure.render();
   const b = drawn(), box = keep.getBoundingClientRect();
   if (!reduced() && b.w > 0) {
@@ -271,6 +290,7 @@ function makeCtx(i, tk) {
     },
     readout(html) {
       const was = els.readout.innerHTML;
+      if (html) roomBelow();
       els.readout.classList.remove('has-label');
       els.readout.innerHTML = angles(html || '');
       if (!was && html) ghost(els.readout);
@@ -310,6 +330,7 @@ function makeCtx(i, tk) {
     },
     // the deck's label box ("ADJACENT ANGLES"), shown where the readout goes
     stamp(text) {
+      roomBelow();
       els.readout.classList.add('has-label');
       els.readout.textContent = text;
       ghost(els.readout);
@@ -340,6 +361,7 @@ function makeCtx(i, tk) {
         const btns = options.map((v) => {
           const b = h('<button type="button" class="pill ans"><span class="v"></span></button>');
           b.querySelector('.v').innerHTML = angles(esc(fmt(v)));
+          if (fmt(v).length > 16) b.classList.add('ans--long');   // a sentence: on phones its text takes two lines
           b.dataset.v = String(v);
           b.addEventListener('click', () => {
             if (b.disabled || tk.dead || b.classList.contains('is-right')) return;
@@ -376,8 +398,10 @@ function makeCtx(i, tk) {
     // A / B / C cards with a small figure each. On the right card the others fade away and it glides to
     // the middle; then it resolves with { wrong, view, card, unframe }. view is the card's figure;
     // unframe() lets the card's frame go and its figure grow to fill the screen, for a step whose next
-    // idea uses that same figure (it carries on from there)
-    cards({ items, answer, why = {} }) {
+    // idea uses that same figure (it carries on from there; an item's fillBox is the part of the drawing it
+    // then needs). praise: the step's own words of praise. onWrong(id, view, card): a wrong card shows its
+    // mistake on its figure while it is explained
+    cards({ items, answer, why = {}, praise: own = null, onWrong = null }) {
       return guard(new Promise((resolve) => {
         let wrong = 0;
         const wrap = h('<div class="cards"></div>');
@@ -386,7 +410,7 @@ function makeCtx(i, tk) {
           const card = h('<button type="button" class="qcard"><span class="qcard__mini"></span></button>');
           card.dataset.id = it.id;
           card.setAttribute('aria-label', `Option ${k + 1}: ${it.label}`);
-          const f = new Figure(card.querySelector('.qcard__mini'), { kMin: 0.55, kMax: 0.95, pad: 12 });
+          const f = new Figure(card.querySelector('.qcard__mini'), { kMin: 0.55, kMax: 0.95, pad: 6 });
           it.figure = f;
           later(() => f.destroy());
           f.box(...it.box);
@@ -399,8 +423,8 @@ function makeCtx(i, tk) {
               cards.forEach((o) => { if (o !== card && !o.classList.contains('is-wrong')) o.classList.add('is-off'); });
               sound.right();
               burstAt(card, { count: 20, spread: 160 });
-              praise();
-              settleCard(wrap, card).then(() => resolve({ wrong, view: views[it.id], card, unframe: () => unframeCard(wrap, card, it.figure) }));
+              praise(own);
+              settleCard(wrap, card).then(() => resolve({ wrong, view: views[it.id], card, unframe: () => unframeCard(wrap, card, it.figure, it.fillBox) }));
             } else {
               wrong++;
               card.classList.add('is-wrong');
@@ -408,6 +432,7 @@ function makeCtx(i, tk) {
               shake(card);
               sound.wrong();
               talk(why[it.id]);
+              onWrong?.(it.id, views[it.id], card);
             }
           });
           const cell = h('<div class="qcard-wrap"></div>');
@@ -462,6 +487,7 @@ async function go(i, { dir = 1 } = {}) {
     if (tk.dead) return;
   }
   resetStage();
+  g.classList.toggle('no-readout', STEPS[i].readout === false);
   const c = makeCtx(i, tk);
   document.title = `${STEPS[i].title || CHAPTERS[STEPS[i].ch].name} · Lines & Angles`;
   g.getAnimations().forEach((a) => a.cancel());

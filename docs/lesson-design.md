@@ -59,29 +59,29 @@ and every drag task has a knob with arrows and also works with the arrow keys.
 | # | Deck slides | Caption (from the deck) | What the student does | Gate |
 |---|---|---|---|---|
 | 1 | 2–3 | Do you remember how an angle is formed? / When two rays start from the same point, an angle is formed. | Watches arm OB turn away from OA: the turn is the angle | |
-| 2 | 4–6 | Which type of angle is this? / What type is it now? / And what type is this? | Picks Acute, Right or Obtuse three times; arm OB turns between questions | yes |
-| 3 | 7–12 | Complementary angles add up to 90°. / Which pair is complementary? / What if these two angles share a point and an arm? / They have the same vertex. / They also have one common arm. / The two angles do not overlap. / We call these adjacent angles. | Taps one of three cards. The other cards fade and the right one (30° and 60°) glides to the middle; its frame goes, the two angles stay and fill the screen and slide together into a square corner. Then the shared vertex rings, the shared arm lights up (the outer arms dim) and the two angles blink side by side | yes |
-| 4 | 13 | Which pair is adjacent? | Taps one of three cards | yes |
-| 5 | 14–16 | What happens if a ray starts from a point on a straight line? / We get a pair of adjacent angles. / As both angles lie on a straight line, we call them a linear pair. | Watches a straight line and ray OC draw in | |
-| 6 | 17–18 | Let's measure both angles. / What do the two angles add up to? | Watches the protractor measure 65° and 115°; picks the total (180°) | yes |
+| 2 | 4–6 | Angles can be of different types. / What type is each angle? | Watches the three angles draw in one by one; then picks Acute, Right or Obtuse for each from its list | yes |
+| 3 | 7–12 | What if three rays start from the same point? / We get two angles. / These angles start from the same vertex. / They have a common arm. / And they do not overlap. / We call them adjacent angles. / Two angles which share the same vertex and a common arm without any overlap are called adjacent angles. | Watches three rays grow from one point and the two angles fill in; the vertex rings, the common arm lights up (the outer arms step back), the two angles blink side by side; a pause after each sentence | |
+| 4 | 13 | Which of these pairs are adjacent angles? | Taps one of three cards. A wrong card shows its mistake while it is explained: the orange angle spreads over the blue one and the part they share flashes (overlap), or the gap between the angles flashes and their two inner arms light up (no common arm) | yes |
+| 5 | 14–16 | What happens if a ray starts from a point on a straight line? / We get a pair of adjacent angles. / The non-common arms of these angles lie on a straight line. / So, we call these angles a linear pair of angles. | Watches the straight line draw, a point on it light up, then ray OC come out of that point; slowly, with a pause after each sentence | |
+| 6 | 17–18 | Let's measure both angles. / What do the two angles add up to? | Watches the protractor measure 65° and 115°; picks the total (180°). A wrong total: "Not quite! Try again." | yes |
 | 7 | 19–20 | What happens if we move the ray? / The angles change, but their total stays 180°. | Drags C; the two angles change, the sum stays 180° | yes |
-| 8 | 21–22 | A linear pair always adds to 180°. / If a ray stands on a straight line, the two adjacent angles formed add up to 180°. | The angles are named ∠1 and ∠2; their edge lights up from one side of the line to the other while the size counts up to 180° (∠1 + ∠2 = 180°) | |
-| 9 | 23 | Find the missing angle in this linear pair. | Picks 118°, 128° or 138° | yes |
-| 10 | 24–27 | Supplementary angles add up to 180°. / Which pair is supplementary? / What if these two supplementary angles become adjacent? / Their outer arms lie on a straight line. / Adjacent angles that add to 180° form a linear pair. | Taps one of three cards. The other cards fade and the right one (110° and 70°) glides to the middle; its frame goes, the two angles stay and fill the screen, the 110° angle slides onto the 70° one and their outer arms make a straight line | yes |
+| 8 | 21–22 | Angles of a linear pair always add up to 180°. / If a ray stands on a straight line, the two adjacent angles formed add up to 180°. / This is called the linear pair axiom. | The angles are named ∠1 and ∠2 and their edge sweeps to 180°. As the rule is said the picture is built again from the start, slowly: the line, the point, the ray, the two angles, the sweep to 180° (∠1 + ∠2 = 180°); then the label "Linear pair axiom" | |
+| 9 | 23 | Find the missing angle in this linear pair. | Picks 118°, 128° or 138°. A wrong answer shows x + 52° = 180° under the figure while it is explained; the right one flies onto x (and into the sum) | yes |
+| 10 | 24–27 | Which angle pair adds up to 180°? / That's correct! These two angles add up to 180°. / What if these two angles were adjacent? / These two angles are now adjacent. / Look! Their non-common arms form a straight line. / So, the angles form a linear pair. / This is the converse of the linear pair axiom. / Adjacent angles that add up to 180° form a linear pair. | Taps one of three cards. The other cards fade and the right one (110° and 70°) glides to the middle; its frame goes, the two angles stay and fill the screen, the 110° angle slides onto the 70° one and their non-common arms make a straight line; the sizes fly into 70° + 110° = 180° | yes |
 | 11 | 28 | Which pair must form a linear pair? | Taps one of three cards | yes |
-| 12 | 29–30 | What happens when two straight lines cross? / Four angles are formed. | Watches a second line cross the first; the four angles light up one by one round O | |
-| 13 | 31–33 | Which angle is opposite ∠1? / Which angle is opposite ∠2? / These are vertically opposite angle pairs. | Taps the opposite angle (on the diagram or a button), twice | yes |
-| 14 | 34–35 | Let's measure the angles. / Vertically opposite angles are equal. | Watches the protractor measure all four angles (∠1 = ∠3 = 55°, ∠2 = ∠4 = 125°), then a copy of ∠1 turn half a turn round O and land exactly on ∠3 |  |
-| 15 | 36 | Does that still happen if we rotate a line? / Yes: vertically opposite angles stay equal. | Drags the line; all four angles update live, and ∠1 = ∠3 and ∠2 = ∠4 at every position | yes |
-| 16 | 37–41 | Let's see why it happens. / ∠1 and ∠2 form a linear pair. / ∠2 and ∠3 form another linear pair. / Both totals include the same ∠2. / So ∠1 and ∠3 must be equal. | Each linear pair sweeps its half turn; the working under the figure builds line by line (the two 180° totals merge, ∠2 is struck out) into ∠1 = ∠3, at the pace of the narration |  |
-| 17 | 42 | Can you find the other three angles if ∠1 is 68°? | Finds ∠3, ∠2 and ∠4 in turn | yes |
-| 18 | 43 | Recall | For each of the five cards the deck lists (angles, adjacent angles, linear pair, linear pair converse, vertically opposite angles), its shape rises in the floor projector's light in the middle as a hologram (no card) and draws itself in, the diagram animates the idea while the voice says the deck's sentence, then its card forms round it and flies to its place: the collected cards wait at the sides (two left, two right, level with the shape in the middle). When all five are explained the cards grow into the collection, the line says "You learned all about angles!" and Launch mission arrives. Tapping a card brings its shape back into the light to explain it again. Next is Launch mission and opens the game | |
+| 12 | 29–30 | What if two straight lines cross each other? / Four different angles are formed. | Watches a second line cross the first; the four angles open one by one round O, each lit up and named, then stepping back | |
+| 13 | 31–33 | Which angle is opposite ∠1? / Which angle is opposite ∠2? / These are vertically opposite angle pairs. | Picks the opposite angle from a list, twice. The figure stays in the middle of the projector's light; the questions are on the right, the second one comes in once the first is answered | yes |
+| 14 | 34–35 | Let's measure the angles. / What do you notice? / Vertically opposite angles are equal. | Watches the protractor measure all four angles (each size takes the place of the angle's name: 55°, 125°, 55°, 125°); picks "Vertically opposite angles are equal" or "Adjacent angles are equal"; then a copy of one 55° angle turns half a turn round O and lands exactly on the other | yes |
+| 15 | 36 | Does that still happen if we rotate a line? / Yes: vertically opposite angles stay equal. | Drags the line; all four sizes update live (in the angles' places, the opposite pairs in one colour) | yes |
+| 16 | 37–41 | Let's see why it happens. / ∠1 and ∠2 form a linear pair. / ∠2 and ∠3 also form a linear pair. / As both sums are equal to 180°, they are equal to each other. / We can subtract ∠2 from both sides. / So ∠1 and ∠3 must be equal. | The figure on the left, the proof on the right, one line per sentence with its reason, the = signs lined up: ∠1 + ∠2 = 180° (linear pair), ∠2 + ∠3 = 180° (linear pair), ∠1 + ∠2 = ∠2 + ∠3 (both are equal to 180°), ∠1 + ∠2 − ∠2 = ∠2 + ∠3 − ∠2 (subtract ∠2 from both sides; the ∠2 terms are struck out), ∠1 = ∠3 (proved). Each linear pair sweeps its half turn on the figure |  |
+| 17 | 42 | Can you find the other three angles if ∠1 is 68°? | The panel gives ∠1 = 68° and asks ∠2, ∠3 and ∠4 (no working given), each with its list of sizes. On the figure ∠1 shows only 68° and the others their names; each size found flies onto its angle and takes the name's place | yes |
+| 18 | 43 | Let's recall what we studied today. | For each of the five cards the deck lists (angles, adjacent angles, linear pair, linear pair converse, vertically opposite angles), its shape rises in the floor projector's light in the middle as a hologram (no card) and draws itself in, the diagram animates the idea while the voice says the lesson's sentence for it, then its card forms round it and flies to its place: the collected cards wait at the sides (two left, two right, level with the shape in the middle). When all five are explained the cards grow into the collection, the line says "You learned all about angles!" and Launch mission arrives. Tapping a card brings its shape back into the light to explain it again. Next is Launch mission and opens the game | |
 
 ## Interactions and animations
 
 - Lines and rays draw out from their starting point; arm OB turns away from OA so an angle reads as a turn.
-- The student only taps or drags where it means something: answering (buttons, cards, or the angle on
-  the diagram), and exploring (drag C: the two angles change but always make 180°; turn a line:
+- The student only taps or drags where it means something: answering (buttons, cards, or lists of
+  answers), and exploring (drag C: the two angles change but always make 180°; turn a line:
   opposite angles stay equal, all four values live). Everything else plays by itself:
   - Measuring: a holo protractor sweeps its needle across each angle while the number counts up.
   - Adjacent angles: the shared vertex rings, the shared arm lights up, the two angles blink in turn.
@@ -89,14 +89,17 @@ and every drag task has a knob with arrows and also works with the arrow keys.
     size counts up to 180°.
   - Turning: a copy of ∠1 turns half a turn round the vertex and lies exactly on ∠3.
   - Joining: the 110° angle slides onto the 70° angle; their outer arms snap into one line.
-  - The proof: each line of the working follows the one before once it has been said.
+  - The proof: each line of the working comes in under the one before as it is said, with its reason.
 - Card questions: on the right card the others fade away and it glides to the middle. When the next idea
-  uses the card's figure (the complementary pair, which then shows adjacent angles; the supplementary
-  pair, which then forms a linear pair), the card's frame goes and the figure stays: it grows to fill the
-  screen and carries on.
-- Praise: every right answer and every finished hands-on task gets a short spoken line, only ever "Great
-  job!", "Well done!" or "Amazing work!" (in turn), then a few words on what was right ("30° + 60° = 90°.",
-  "Acute: less than 90°.", "∠3 faces ∠1 across O."), as one line in the narration bar.
+  uses the card's figure (the pair that adds up to 180°, which then forms a linear pair), the card's frame
+  goes and the figure stays: it grows to fill the screen and carries on. A wrong card shows its mistake on
+  its own figure while it is explained.
+- Each angle on a figure has one label: its name (∠1) or, once its size is given, its size in its place.
+- Figures are as big as the screen allows: each figure's box is just round its drawing, and a step with
+  nothing to show under the figure gives that row to the figure. With a panel beside it (the questions,
+  the proof), the figure stays as near the middle of the projector's light as the panel lets it.
+- Praise: every right answer gets a short spoken line, "Great job!", "Well done!" or "Amazing work!" (in
+  turn); the pair that adds up to 180° gets "That's correct!", as the deck's script has it.
 - Key words: in the narration line, the terms the lesson teaches and every angle size are gold.
 - Dragging: point C and the crossing line can be dragged; the numbers update live.
 - Each step materializes on the screen from top to bottom, and the scan line sweeps across it.

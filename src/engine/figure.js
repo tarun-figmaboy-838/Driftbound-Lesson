@@ -278,6 +278,7 @@ export class Figure {
     this.onNudge = null;        // (id, delta) => void   arrow keys on a handle
     this.dragAll = null;        // handle id that any press on the figure drags (easier on phones)
     this.dragging = null;
+    this.aim = null;            // () => where (px across its room) the drawing's middle should be, or null
     // when its room changes on purpose while it is shown (glideNext: a panel comes in beside it) the drawing
     // glides and scales to its new place; otherwise it is redrawn in place. Its room is kept steady (the
     // narration bar and the row under it keep their height), so it does not move about
@@ -326,7 +327,14 @@ export class Figure {
     const s = Math.max(0.05, Math.min((w - 2 * pad) / (x1 - x0), (h - 2 * pad) / (y1 - y0)));
     this.s = s;
     this.k = Math.min(this.kMax, Math.max(this.kMin, s / this.kRef));
-    this.ox = w / 2 - s * (x0 + x1) / 2;
+    // the drawing's middle: the middle of its room, or as near the point it aims for (aim) as its room allows
+    let cx = w / 2;
+    const aim = this.aim?.();
+    if (aim != null) {
+      const half = s * (x1 - x0) / 2;
+      cx = Math.min(w - pad - half, Math.max(pad + half, aim));
+    }
+    this.ox = cx - s * (x0 + x1) / 2;
     this.oy = h / 2 + s * (y0 + y1) / 2;
     this.svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     return true;

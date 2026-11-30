@@ -1,9 +1,9 @@
 # Lines & Angles: flight training before Drone Defense
 
 The lesson students take before playing [Drone Defense](https://zathura-teal.vercel.app). It follows the
-"Lines & Angles · Class 2" deck (*Angles Learning section.pdf*) slide by slide: how an angle is formed,
-angle types, complementary pairs, adjacent angles, the linear pair axiom and its converse, vertically
-opposite angles and their proof, and the recall. On the last step, Launch mission opens the game.
+"Lines & Angles · Class 2" deck (*Angles Learning section.pdf*) slide by slide, with the review's
+corrections (*Angles Correction.pdf*): how an angle is formed, angle types, adjacent angles, the linear pair
+axiom and its converse, vertically opposite angles and their proof, and the recall. On the last step, Launch mission opens the game.
 
 It opens on a start banner (the Drone Defense title over the satellite HQ in orbit, and a play button).
 Play runs a short intro film: into the satellite, through its gate, down the corridor into the command
