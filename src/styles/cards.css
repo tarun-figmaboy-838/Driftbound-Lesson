@@ -118,16 +118,13 @@
 .eqs.stack:has(.pick.is-open) { margin-bottom: 0; }
 
 /* the proof: each line an equation, the = signs lined up (the left side ends at the =, the right side starts
-   after it), its reason under it in small letters */
+   after it) */
 .eqs.proof { grid-template-columns: max-content max-content max-content; padding-left: 30px; }
-.proof .eqs__row { row-gap: 2px; }
 .proof .eqs__l, .proof .eqs__r { display: flex; align-items: center; gap: .3em; white-space: nowrap;
   font: 400 clamp(19px, .75rem + .75vw, 26px)/1.1 var(--font-display); letter-spacing: .02em; text-shadow: 0 2px 0 var(--ink); }
 .proof .eqs__l { grid-column: 1; justify-self: end; }
 .proof .eqs__is { grid-column: 2; font: 400 clamp(19px, .75rem + .75vw, 26px)/1.1 var(--font-display); text-shadow: 0 2px 0 var(--ink); }
 .proof .eqs__r { grid-column: 3; justify-self: start; }
-.proof .eqs__why { grid-column: 1 / -1; justify-self: start; font: 600 clamp(12px, .55rem + .3vw, 15px)/1.2 var(--font-ui); color: rgba(200, 245, 255, .75); letter-spacing: .02em; }
-.proof .eqs__row.is-right .eqs__why { color: #d4ff7a; }
 .proof .eqs__row.is-right .eqs__l, .proof .eqs__row.is-right .eqs__r { animation: proved .6s ease-out both; }
 @keyframes proved { 40% { transform: scale(1.12); } }
 /* a total that both lines share lights up */
@@ -135,7 +132,7 @@
 @keyframes lit { to { text-shadow: 0 2px 0 var(--ink), 0 0 4px rgba(212, 255, 122, .5); } }
 /* a term that cancels is struck out */
 .eqs .cut { position: relative; opacity: .5; transition: opacity .3s ease .2s; }
-.eqs .gone { opacity: .6; transition: opacity .4s ease .3s; }   /* a sign that goes with a cancelled term */
+.eqs .faint { opacity: .6; transition: opacity .4s ease .3s; }   /* a sign that goes with a cancelled term */
 .eqs .cut::after { content: ''; position: absolute; left: -3px; right: -3px; top: 50%; height: 3px; border-radius: 2px; background: #ff7a6b; transform-origin: left; animation: strike .45s ease-out both; }
 @keyframes strike { from { transform: scaleX(0); } }
 

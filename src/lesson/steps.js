@@ -1147,8 +1147,7 @@ export const STEPS = [
   },
 
   // deck slides 37-41: why it happens, proved the way it is written in maths. The figure on the left, the
-  // working on the right: one line under another as it is said, the equal signs lined up, each line with its
-  // reason under it. Two linear pairs, both 180°, so ∠1 + ∠2 = ∠2 + ∠3; ∠2 is taken from both sides (it cancels,
+  // working on the right: one line under another as it is said, the equal signs lined up. Two linear pairs, both 180°, so ∠1 + ∠2 = ∠2 + ∠3; ∠2 is taken from both sides (it cancels,
   // crossed out) and ∠1 = ∠3 is left
   {
     id: 'proof', quiet: true, ch: 4, title: 'Why it works', readout: false,
@@ -1159,15 +1158,15 @@ export const STEPS = [
       const T = { 1: ['∠1', 'o'], 2: ['∠2', 'a'], 3: ['∠3', 'o'], d: ['180°', 'g'], p: ['+', 'op'], m: ['−', 'op'] };
       const side = (keys) => [...keys].map((k) => `<span class="${T[k][1]}">${angles(T[k][0])}</span>`).join('');
       const LINES = [
-        { l: '1p2', r: 'd', why: 'Linear pair' },
-        { l: '2p3', r: 'd', why: 'Linear pair' },
-        { l: '1p2', r: '2p3', why: 'Both are equal to 180°' },
-        { l: '1p2m2', r: '2p3m2', why: 'Subtract ∠2 from both sides' },
-        { l: '1', r: '3', why: 'Proved' },
+        { l: '1p2', r: 'd' },
+        { l: '2p3', r: 'd' },
+        { l: '1p2', r: '2p3' },
+        { l: '1p2m2', r: '2p3m2' },
+        { l: '1', r: '3' },
       ];
       const panel = h('<div class="eqs proof"></div>');
       const rows = LINES.map((L, i) => {
-        const row = h(`<div class="eqs__row"><span class="eqs__l">${side(L.l)}</span><span class="op eqs__is">=</span><span class="eqs__r">${side(L.r)}</span><span class="eqs__why">${angles(esc(L.why))}</span></div>`);
+        const row = h(`<div class="eqs__row"><span class="eqs__l">${side(L.l)}</span><span class="op eqs__is">=</span><span class="eqs__r">${side(L.r)}</span></div>`);
         panel.appendChild(i ? toCome(row) : row);        // the first line comes in with the panel, the rest wait
         return row;
       });
@@ -1221,7 +1220,7 @@ export const STEPS = [
       await c.cue('both');
       const [l4, r4] = [rows[3].querySelectorAll('.eqs__l > span'), rows[3].querySelectorAll('.eqs__r > span')];
       [l4[2], l4[4], r4[0], r4[4]].forEach((t, i) => setTimeout(() => t.classList.add('cut'), i < 2 ? 0 : 300));
-      [l4[1], l4[3], r4[1], r4[3]].forEach((t) => t.classList.add('gone'));
+      [l4[1], l4[3], r4[1], r4[3]].forEach((t) => t.classList.add('faint'));
       await c.said();
       await pause();
 

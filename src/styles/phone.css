@@ -50,7 +50,6 @@
 .is-tall .eqs:has(.pick.is-open) { margin-bottom: 0; }
 .is-tall .eqs.stack:has(.pick.is-open) { margin-bottom: var(--menu-h); }
 .is-tall .proof .eqs__l, .is-tall .proof .eqs__r, .is-tall .proof .eqs__is { font-size: 16px; }
-.is-tall .proof .eqs__why { font-size: 11px; }
 .is-tall .cards { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: minmax(0, 1fr); align-items: stretch; gap: 12px; padding: 2px 6px; }
 .is-tall .cards > span { aspect-ratio: auto; height: 100%; }
 .is-tall .cards.solved > span.kept { grid-column: 1; grid-row: 2; }
