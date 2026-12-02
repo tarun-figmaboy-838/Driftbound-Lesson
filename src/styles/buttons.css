@@ -24,12 +24,12 @@
 .next { min-width: 150px; text-transform: uppercase; letter-spacing: .04em; }
 .next[aria-disabled="true"] { filter: grayscale(.85) brightness(.85); opacity: .7; cursor: not-allowed; }
 .next-wrap { justify-self: end; }
-.next-wrap.ready .next { animation: ready 1.8s ease-in-out infinite; }
+.next-wrap.ready .next { filter: drop-shadow(0 0 10px rgba(127, 200, 255, .65)); animation: ready 1.8s ease-in-out infinite; }   /* glow steady, size pulsing: cheap */
 /* a Next that waited for its step (the recall's Launch mission) arrives: rises, overshoots and settles */
 .next-wrap.arrive { animation: next-arrive .75s cubic-bezier(.34, 1.56, .64, 1) both; }
 @keyframes next-arrive { from { opacity: 0; transform: translateY(18px) scale(.7); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .next-wrap.arrive { animation: none; } }
-@keyframes ready { 50% { transform: scale(1.05); filter: drop-shadow(0 0 14px rgba(127, 200, 255, .9)); } }
+@keyframes ready { 50% { transform: scale(1.05); } }
 .next-wrap.nope { animation: wiggle .5s ease; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 14px; min-width: 0; }
 .shake { animation: shake .4s ease; }

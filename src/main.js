@@ -76,6 +76,7 @@ function roomBelow() {
 // praise when the student gets something right, in the narration line: only a word of praise ("Great job!",
 // "Well done!", "Amazing work!", in turn), no explanation after it; then the line goes back to the caption.
 const PRAISE = ['Great job!', 'Well done!', 'Amazing work!'];   // the only words of praise, in turn
+vo.soon(PRAISE);                                          // said all the time: their recordings load first
 let praiseAt = 0;
 // (a step can say its own words of praise instead, such as "That’s correct!")
 function praise(own) {
@@ -629,12 +630,13 @@ else {
     };
     if (reduced()) { noFilm(); return; }
     // a slow connection: the film waits for its pictures (and the hall's), a ring turning round the play
-    // button; if they do not come within 25 s the lesson starts without the film
+    // button; if they do not come within 5 s the lesson starts without the film (the film is only the way in:
+    // a long wait for it would be the worst start)
     let ok = await Promise.race([introReady(), new Promise((r) => setTimeout(() => r(null), 150))]);
     if (ok === null) {
       banner.classList.add('is-waiting');
       $('play').setAttribute('aria-busy', 'true');
-      ok = (await Promise.all([introReady(25000), Promise.race([scene.loaded, new Promise((r) => setTimeout(r, 25000))])]))[0];
+      ok = (await Promise.all([introReady(5000), Promise.race([scene.loaded, new Promise((r) => setTimeout(r, 5000))])]))[0];
       banner.classList.remove('is-waiting');
       $('play').removeAttribute('aria-busy');
     }

@@ -9,6 +9,17 @@
   <!-- the start screen's pictures first: on a slow connection nothing else may hold them up -->
   <link rel="preload" as="image" href="assets/ui/start/banner.webp" fetchpriority="high" />
   <link rel="preload" as="image" href="assets/ui/start/title.webp" fetchpriority="high" />
+  <!-- the lesson's code, all asked for at once (not found one import after another: on a slow connection each
+       round trip costs) -->
+  <link rel="modulepreload" href="src/main.js" />
+  <link rel="modulepreload" href="src/engine/ui.js" />
+  <link rel="modulepreload" href="src/engine/figure.js" />
+  <link rel="modulepreload" href="src/engine/dialogue.js" />
+  <link rel="modulepreload" href="src/engine/voice.js" />
+  <link rel="modulepreload" href="src/engine/audio.js" />
+  <link rel="modulepreload" href="src/engine/scene.js" />
+  <link rel="modulepreload" href="src/lesson/steps.js" />
+  <link rel="modulepreload" href="src/intro/intro.js" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" />

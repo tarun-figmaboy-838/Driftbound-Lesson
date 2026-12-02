@@ -89,6 +89,12 @@ docs/narration.md          every line the voice says, one per line (the script f
   pen line drawn along it once as the highlight comes on, and an angle sweeps open behind the pen; a new
   angle sweeps open as it comes in (`build()` in `src/engine/figure.js`; a figure made with
   `build: false` leaves its angles alone).
+- **Slow connections and slow computers:** the code is asked for all at once (`modulepreload` in
+  index.html); the start screen's pictures come first, then the intro's, then the voice. The voice line
+  needed now is loaded before the rest, and the lines just after it next (`src/engine/voice.js`); on a slow
+  connection the intro waits at most 5 s for its pictures, then the lesson starts without it. Anything that
+  moves all the time is moved, not repainted (the scan line slides, glows are steady, the voice bars
+  stretch), so a screen at rest costs the computer almost nothing.
 - **The narration** shows one sentence at a time; every line it can say has a recording in
   `assets/vo`, found by a hash of the exact text. Change a line's text and it needs a new recording.
 - **Assets** are one file each: pictures are WebP, the voice is AAC (.m4a). Both play in every browser

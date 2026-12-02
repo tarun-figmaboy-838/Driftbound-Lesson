@@ -127,8 +127,7 @@
 /* the slot: a dashed socket with a ? waiting in it; a wrong choice shows in it red for a moment */
 .pair__slot { display: inline-flex; align-items: center; justify-content: center; min-width: 2.5em; height: 1.4em; padding: 0 .35em 2px; border-radius: 999px; white-space: nowrap;
   border: 2.5px dashed rgba(127, 243, 255, .75); color: rgba(255, 255, 255, .9); background: rgba(127, 243, 255, .08); }
-.eqs__row.is-focus .pair__slot { border-color: #ffd23f; animation: slot-wait 1.4s ease-in-out infinite; }
-@keyframes slot-wait { 50% { box-shadow: 0 0 14px rgba(255, 210, 63, .6); } }
+.eqs__row.is-focus .pair__slot { border-color: #ffd23f; box-shadow: 0 0 12px rgba(255, 210, 63, .45); }   /* a steady glow: cheap to draw */
 .pair__slot.is-wrong { border-style: solid; border-color: #ff7a6b; color: #ffb4a6; background: rgba(255, 106, 79, .16); animation: none; }
 .pair__slot.is-filled { border: 0; padding: 0; min-width: 0; height: auto; background: none; animation: none; }
 .pair__opts { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }

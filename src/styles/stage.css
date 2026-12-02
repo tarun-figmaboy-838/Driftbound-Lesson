@@ -35,8 +35,8 @@
 .fig-svg .it { transition: opacity .26s ease; }
 .fig-svg .dim { opacity: .5; }   /* stepped back, still readable */
 .fig-svg .dim:has(> text) { opacity: .8; }   /* a label stepped back stays clearly readable */
-.fig-svg .glow { filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 10px var(--glow)); animation: glowpulse 1.6s ease-in-out infinite; }
-@keyframes glowpulse { 50% { filter: drop-shadow(0 0 2px var(--glow)) drop-shadow(0 0 4px var(--glow)); } }
+/* a line lit up: a steady glow (a pulsing one would repaint the whole drawing every frame) */
+.fig-svg .glow { filter: drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 8px var(--glow)); }
 .fig-svg .blink { animation: blink 1.5s ease-in-out infinite; }
 .fig-svg .blink2 { animation: blink 1.5s ease-in-out .75s infinite; }
 @keyframes blink { 50% { opacity: .35; } }

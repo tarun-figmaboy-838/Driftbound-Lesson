@@ -67,11 +67,14 @@ body:has(#controls > *) .projector { transform: translateY(calc(var(--pw) * .2))
 .holo { position: absolute; inset: 0; pointer-events: none;
   -webkit-mask: radial-gradient(ellipse 62% 110% at 50% 100%, #000 30%, rgba(0, 0, 0, .45) 65%, transparent 95%);
   mask: radial-gradient(ellipse 62% 110% at 50% 100%, #000 30%, rgba(0, 0, 0, .45) 65%, transparent 95%); }
-/* a slow scan line, and a brighter sweep each time the lesson changes */
-.holo--scan { background: linear-gradient(180deg, transparent 0, rgba(127, 243, 255, .12) 48%, rgba(127, 243, 255, .3) 50%, transparent 52%) 0 -40% / 100% 30% no-repeat;
-  animation: scan 7s linear infinite; }
-@keyframes scan { to { background-position: 0 140%; } }
-.screen.scan ~ .projector .holo--scan { animation: sweep .9s cubic-bezier(.4, 0, .2, 1), scan 7s linear .9s infinite; }
-@keyframes sweep { from { background-position: 0 -40%; } to { background-position: 0 140%; } }
+/* a slow scan line, and a brighter sweep each time the lesson changes. The line is a band that slides (moved,
+   never repainted), so it costs a slow computer almost nothing */
+.holo--scan { overflow: hidden; }
+.holo--scan::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 30%; will-change: transform;
+  background: linear-gradient(180deg, transparent 0, rgba(127, 243, 255, .12) 48%, rgba(127, 243, 255, .3) 50%, transparent 52%);
+  transform: translateY(-93%); animation: scan 7s linear infinite; }
+@keyframes scan { from { transform: translateY(-93%); } to { transform: translateY(327%); } }
+.screen.scan ~ .projector .holo--scan::before { animation: sweep .9s cubic-bezier(.4, 0, .2, 1), scan 7s linear .9s infinite; }
+@keyframes sweep { from { transform: translateY(-93%); } to { transform: translateY(327%); } }
 
 .stage { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; row-gap: 14px; padding: 18px 32px 20px; }

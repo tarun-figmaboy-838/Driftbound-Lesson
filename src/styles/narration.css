@@ -56,20 +56,23 @@
   box-shadow: 0 0 0 1.5px rgba(190, 252, 255, .85), 0 0 0 4px rgba(5, 14, 44, .85), 0 6px 16px rgba(2, 8, 30, .55), 0 0 30px rgba(61, 220, 242, .6), 0 0 54px rgba(138, 92, 255, .3); }
 .caption.talking .voice::before { opacity: 1; }
 /* the waveform: small white bars with a glow; at rest a calm little wave */
-.voice i { position: relative; z-index: 1; width: 3px; height: var(--h, 4px); border-radius: 2px; background: #ffffff;
-  box-shadow: 0 0 5px rgba(255, 255, 255, .9), 0 0 10px rgba(127, 243, 255, .75); transition: height .25s ease; }
-.voice i:nth-child(1), .voice i:nth-child(7) { --h: 3px; }
-.voice i:nth-child(2), .voice i:nth-child(6) { --h: 4px; }
-.voice i:nth-child(3), .voice i:nth-child(5) { --h: 6px; }
-.voice i:nth-child(4) { --h: 7px; }
+/* each bar is 22px tall and squeezed to its height (--h, in px): it is stretched, never laid out again, so it
+   moves smoothly on a slow computer */
+.voice i { position: relative; z-index: 1; width: 3px; height: 22px; border-radius: 2px; background: #ffffff;
+  box-shadow: 0 0 5px rgba(255, 255, 255, .9), 0 0 10px rgba(127, 243, 255, .75);
+  transform: scaleY(calc(var(--h, 4) / 22)); transition: transform .25s ease; }
+.voice i:nth-child(1), .voice i:nth-child(7) { --h: 3; }
+.voice i:nth-child(2), .voice i:nth-child(6) { --h: 4; }
+.voice i:nth-child(3), .voice i:nth-child(5) { --h: 6; }
+.voice i:nth-child(4) { --h: 7; }
 .caption.talking .voice i { animation: talk .42s ease-in-out infinite alternate; }
-.caption.talking .voice i:nth-child(1), .caption.talking .voice i:nth-child(7) { --amp: 7px; animation-delay: -.3s; }
-.caption.talking .voice i:nth-child(2), .caption.talking .voice i:nth-child(6) { --amp: 12px; animation-delay: -.1s; }
-.caption.talking .voice i:nth-child(3), .caption.talking .voice i:nth-child(5) { --amp: 17px; animation-delay: -.25s; }
-.caption.talking .voice i:nth-child(4) { --amp: 21px; animation-delay: -.05s; }
-@keyframes talk { from { height: 4px; } to { height: var(--amp, 16px); } }
+.caption.talking .voice i:nth-child(1), .caption.talking .voice i:nth-child(7) { --amp: 7; animation-delay: -.3s; }
+.caption.talking .voice i:nth-child(2), .caption.talking .voice i:nth-child(6) { --amp: 12; animation-delay: -.1s; }
+.caption.talking .voice i:nth-child(3), .caption.talking .voice i:nth-child(5) { --amp: 17; animation-delay: -.25s; }
+.caption.talking .voice i:nth-child(4) { --amp: 21; animation-delay: -.05s; }
+@keyframes talk { from { transform: scaleY(calc(4 / 22)); } to { transform: scaleY(calc(var(--amp, 16) / 22)); } }
 @media (prefers-reduced-motion: reduce) { .voice::before { animation: none; } .caption.talking .voice { transform: none; } }
 /* lip sync: while the recorded voice plays, each bar's height follows the sound (--lv, 0..1) */
-.lipsync .caption .voice i { animation: none; height: calc(4px + var(--lv, 0) * 18px); transition: height 60ms linear; }
+.lipsync .caption .voice i { animation: none; transform: scaleY(calc((4 + var(--lv, 0) * 18) / 22)); transition: transform 60ms linear; }
 /* praise: the line glows green-gold while it is said */
 .caption[data-mood="praise"] h1 { color: #e6ff9a; text-shadow: 0 0 14px rgba(212, 255, 122, .55); }

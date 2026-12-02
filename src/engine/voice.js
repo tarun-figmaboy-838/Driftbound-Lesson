@@ -28,14 +28,44 @@ export class Voice {
   get ctx() { return this.sound.ctx; }
 
   // decode every line once the audio has started, a few at a time (all at once can make a browser drop
-  // some, and it would compete with the intro's animation); a line needed sooner is loaded at once
+  // some, and it would compete with the intro's animation), in the order the lesson says them (the manifest
+  // lists them so). A line needed now is loaded at once, and the rest wait while it loads, so on a slow
+  // connection it is not held up; the lines just after it are loaded next (ahead())
   preload() {
     if (!this.ctx || this.preloading) return;
     this.preloading = true;
-    const keys = Object.keys(this.lines);
-    let i = 0;
-    const next = () => { if (i < keys.length) this.load(keys[i++]).then(next); };
-    for (let n = 0; n < 3; n++) next();
+    const early = (this.early || []).filter((k) => this.lines[k]);
+    this.queue = [...early, ...Object.keys(this.lines).filter((k) => !early.includes(k))];
+    this.active = 0;
+    this.urgent = 0;
+    this.pump();
+  }
+
+  // lines said all the time (the words of praise) load first
+  soon(texts) { this.early = texts.map(hash); }
+
+  // how many lines load at once in the background: two on a slow connection (or one saving data), else three
+  get lanes() {
+    const c = navigator.connection;
+    return c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || '')) ? 2 : 3;
+  }
+
+  pump() {
+    while (this.queue?.length && this.active < this.lanes && !this.urgent) {
+      const k = this.queue.shift();
+      if (this.loading.has(k)) continue;
+      this.active++;
+      this.load(k).finally(() => { this.active--; this.pump(); });
+    }
+  }
+
+  // the lines the lesson says after this one go to the front of the queue
+  ahead(k, n = 4) {
+    if (!this.queue) return;
+    const keys = Object.keys(this.lines), i = keys.indexOf(k);
+    if (i < 0) return;
+    const next = keys.slice(i + 1, i + 1 + n).filter((x) => !this.loading.has(x));
+    this.queue = [...next, ...this.queue.filter((x) => !next.includes(x))];
   }
 
   // one line as audio
@@ -77,6 +107,11 @@ export class Voice {
     const ctx = this.ctx, k = hash(text), line = this.lines[k];
     if (!ctx || !line) return false;
     const want = this.want = {};
+    if (!this.loading.has(k)) {                           // needed now and not loaded yet: it goes first
+      this.urgent = (this.urgent || 0) + 1;
+      this.load(k).finally(() => { this.urgent--; this.pump(); });
+    }
+    this.ahead(k);
     this.load(k).then(async (buf) => {
       if (this.want !== want) return;                     // cut off before it started
       if (!buf) { onend?.(); return; }                    // this browser can't play the file
