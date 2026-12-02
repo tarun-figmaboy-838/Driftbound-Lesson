@@ -136,6 +136,8 @@
 .pair__opt:disabled { opacity: .55; }
 .eqs__row.pair.is-right .pair__opts { display: none; }
 .eqs__row.pair.is-later { padding: 0; }                    /* a question still to come holds no room at all */
+.eqs.pairs .eqs__row.pair:not(.is-focus) .pair__opts { display: none; }   /* only the line in play shows its choices */
+.eqs__row.pair.is-given { padding: 0 0 4px; }
 
 /* the proof: each line an equation, the = signs lined up (the left side ends at the =, the right side starts
    after it) */

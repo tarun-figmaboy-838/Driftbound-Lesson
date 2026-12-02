@@ -74,7 +74,7 @@ and every drag task has a knob with arrows and also works with the arrow keys.
 | 14 | 34–35 | Let's measure the angles. / What do you notice? / Vertically opposite angles are equal. | Watches the protractor measure all four angles, its needle always turning right to left from one angle to the next (each size takes the place of the angle's name: 55°, 125°, 55°, 125°); picks "Vertically opposite angles are equal" or "Adjacent angles are equal"; then a copy of one 55° angle turns half a turn round O and lands exactly on the other | yes |
 | 15 | 36 | Does that still happen if we rotate a line? / Yes: vertically opposite angles stay equal. | Drags the line; all four sizes update live (in the angles' places, the opposite pairs in one colour) | yes |
 | 16 | 37–41 | Let's see why it happens. / ∠1 and ∠2 form a linear pair. / ∠2 and ∠3 also form a linear pair. / As both sums are equal to 180°, they are equal to each other. / We can subtract ∠2 from both sides. / So ∠1 and ∠3 must be equal. | The figure on the left, the proof on the right, one equation per sentence, the = signs lined up: ∠1 + ∠2 = 180°, ∠2 + ∠3 = 180°, ∠1 + ∠2 = ∠2 + ∠3, ∠1 + ∠2 − ∠2 = ∠2 + ∠3 − ∠2 (the ∠2 terms are struck out), ∠1 = ∠3. Each linear pair sweeps its half turn on the figure |  |
-| 17 | 42 | Can you find the other three angles if ∠1 is 68°? | The panel gives ∠1 = 68° and asks ∠2, ∠3 and ∠4 (no working given), each with its list of sizes. On the figure ∠1 shows only 68° and the others their names; each size found flies onto its angle and takes the name's place | yes |
+| 17 | 42 | Can you find the other three angles if ∠1 is 68°? | The panel gives ∠1 = 68° and asks ∠2 = ?, ∠3 = ? and ∠4 = ? (no working given), as on the opposite-angles screen: the sizes it could be stand under the line in play, always in view, and a tap drops one into the ? slot. On the figure ∠1 shows only 68° and the others their names; each size found flies onto its angle and takes the name's place | yes |
 | 18 | 43 | Let's recall what we studied today. | For each of the five cards the deck lists (angles, adjacent angles, linear pair, linear pair converse, vertically opposite angles), its shape rises in the floor projector's light in the middle as a hologram (no card) and draws itself in, the diagram animates the idea while the voice says the lesson's sentence for it, then its card forms round it and flies to its place: the collected cards wait at the sides (two left, two right, level with the shape in the middle). When all five are explained the cards grow into the collection, the line says "You learned all about angles!" and Launch mission arrives. Tapping a card brings its shape back into the light to explain it again. Next is Launch mission and opens the game | |
 
 ## Interactions and animations
@@ -101,10 +101,13 @@ and every drag task has a knob with arrows and also works with the arrow keys.
   outside the protractor and then settle by their arcs.
 - Labels are always a readable size: at least 20px on phones and on the answer cards. A label that would be
   too small to read (a recall card shrunk to a thumbnail) is left out until its shape is shown big again.
-- The narration is read on one line: a long sentence is set a little smaller so it fits. One too long for a
-  small window or a phone is split where its sense splits: after a comma, or before a word that starts a new
-  part of it ("and", "without", "are", "than"...), never after a word that needs the next one ("a", "the",
-  "of"...), with lines as even as can be (dialogue.js: lineStarts).
+- The narration is read on one line: a long sentence is set a little smaller so it fits. One too long even
+  then (a small window) is shown in parts, one line at a time, and the line moves on to the next part as the
+  voice reaches it. On a phone the bar holds three lines: a sentence takes the lines it needs at full size,
+  and only one longer than that is shown in parts. Parts and lines are split where the sense splits: after a
+  comma, or before a word that starts a new part ("and", "without", "are", "than"...), never after a word
+  that needs the next one ("a", "the", "of", "is"...), with lines as even as can be (dialogue.js: fit,
+  lineStarts).
 - Figures are as big as the screen allows: each figure's box is just round its drawing, and a step with
   nothing to show under the figure gives that row to the figure. With a panel beside it (the questions,
   the proof), the figure takes the room left of the panel and the floor projector glides along to stay

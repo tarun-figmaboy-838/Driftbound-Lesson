@@ -61,6 +61,9 @@ export class Dialogue {
     this.muted = muted;
     this.base = '';            // what the line shows when nothing else is being said
     this.breaks = new Set();   // a sentence on more than one line: the words its lines start with (fit())
+    this.parts = [0];          // a sentence too long for the bar: the words each part of it starts with (fit())
+    this.partEls = [];         // the parts, one shown at a time
+    this.part = 0;             // the part shown
     this.lineWords = 0;        // how many words of the sentence are already in the line (its pieces join)
     this.queue = [];
     this.cur = null;
@@ -139,6 +142,7 @@ export class Dialogue {
     this.hush();
     this.base = '';
     this.text.replaceChildren();
+    this.partEls = [];
     this.root.dataset.mood = '';
     this.talkClass();
     this.wake();
@@ -205,28 +209,46 @@ export class Dialogue {
   }
 
   // lay a piece out in the line, its words hidden until they are said
-  // a sentence is read on one line: one too long for the bar at its full size is set a little smaller, so it
-  // fits on one line. Only one that is too long even then (a small window) takes two lines, at the biggest size
-  // that fits two in the bar's room. On a phone the sentence keeps its full size and takes the lines it needs
-  // (set smaller only if it would not fit the bar). Worked out for the whole sentence (this piece and the pieces
-  // queued to join it) before it starts, so the size never changes half way through
+  // A sentence is read on one line: one too long for the bar at its full size is set a little smaller, so it fits.
+  // One too long even then is shown in parts, one line at a time, split where its sense splits (lineStarts): the
+  // line moves on to the next part as the voice reaches it. On a phone the bar holds a few lines: the sentence
+  // keeps its full size and takes the lines it needs, and only one longer than the bar holds is shown in parts.
+  // Worked out for the whole sentence (this piece and the pieces queued to join it) before it starts, so it never
+  // changes half way through
   fit(p) {
     const t = this.text, bar = t.parentNode;
+    this.breaks = new Set();
+    this.parts = [0];
     if (!bar) return;
     let whole = p.text;
     for (const q of this.queue) { if (!q.join) break; whole += ` ${q.text}`; }
     const cs = getComputedStyle(bar);
     const room = parseFloat(cs.minHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const keep = [...t.childNodes];
-    const sizes = ['', 'fit1', 'fit2'];
     const set = (k) => { t.classList.remove('fit1', 'fit2'); if (k) t.classList.add(k); };
     const lines = () => Math.round(t.scrollHeight / parseFloat(getComputedStyle(t).lineHeight));
     t.textContent = whole;
     const phone = document.documentElement.classList.contains('is-tall');
-    const one = phone ? null : sizes.find((k) => { set(k); return lines() <= 1; });
-    if (one == null) set(sizes.find((k) => { set(k); return !(room > 0 && t.scrollHeight > room + 1); }) ?? 'fit2');
-    const most = Math.max(1, Math.floor((room + 1) / parseFloat(getComputedStyle(t).lineHeight)));   // lines the bar holds
-    this.breaks = new Set(lines() > 1 ? this.lineStarts(whole, most) : []);
+    const one = phone ? null : ['', 'fit1', 'fit2'].find((k) => { set(k); return lines() <= 1; });
+    if (one == null) {
+      set('');                                              // full size, in lines (a phone) or in parts
+      const most = phone ? Math.max(1, Math.floor((room + 1) / parseFloat(getComputedStyle(t).lineHeight))) : 1;
+      if (lines() > 1) {
+        const starts = this.lineStarts(whole, most).sort((a, b) => a - b);   // the words its lines start with
+        const count = starts.length + 1;
+        if (count <= most) this.breaks = new Set(starts);   // all its lines fit the bar at once
+        else {                                              // in parts of as even a number of lines as can be
+          const parts = Math.ceil(count / most), per = count / parts;
+          for (let i = 1; i < parts; i++) this.parts.push(starts[Math.round(i * per) - 1]);
+          // then each part's own lines, split where its own sense splits
+          const words = whole.split(/\s+/).filter(Boolean);
+          this.parts.forEach((a, i) => {
+            const b = this.parts[i + 1] ?? words.length;
+            this.lineStarts(words.slice(a, b).join(' '), most).forEach((s) => this.breaks.add(a + s));
+          });
+        }
+      }
+    }
     t.replaceChildren(...keep);
   }
 
@@ -244,7 +266,7 @@ export class Dialogue {
     // a new part starts at these words; a line never ends on a word that needs the next one (a, the, each, of...)
     // and rather not on a describing word (straight, common...)
     const PART = /^(and|but|or|so|then|that|which|who|what|how|without|with|are|is|than|form|forms|must|can|will|would|only|of|to|as|if|when|where|because|they|from|on|in|at|for|across)$/i;
-    const NEEDS = /^(a|an|the|no|not|each|every|this|these|those|its|their|our|your|we|you|other|of|to|for|from|with|at|by|in|on|about|across|between|into|and|or|but|if|how|what|which|that)$/i;
+    const NEEDS = /^(a|an|the|no|not|is|are|was|were|be|each|every|this|these|those|its|their|our|your|we|you|other|of|to|for|from|with|at|by|in|on|about|across|between|into|and|or|but|if|how|what|which|that)$/i;
     const LEANS = /^(all|two|three|four|same|common|perfect|straight|non-common|vertically|linear|adjacent|opposite)$/i;
     const bare = (w) => w.toLowerCase().replace(/[^a-z-]/g, '');
     const breakCost = (j) => {
@@ -275,31 +297,51 @@ export class Dialogue {
     return easy.length + 1 <= most ? easy : plan(100);     // ...if the bar holds it; else as few lines as can be
   }
 
-  // the word spans of a piece, with a line break before each word a new line starts with (from: how many words
-  // of the sentence come before this piece)
-  lay(nodes, from) {
+  // the part a word (counting from 0) is in
+  partOf(k) { let i = 0; while (i + 1 < this.parts.length && this.parts[i + 1] <= k) i++; return i; }
+
+  // puts a piece's words into the line, each into its part, with a line break before a word a new line starts
+  // with (from: how many words of the sentence come before the piece; nodes may start with the space before it)
+  place(nodes, from) {
     let k = from;
-    return nodes.map((nd) => {
-      if (nd.nodeType === 1) k++;
-      return nd.nodeType === 3 && this.breaks.has(k) ? document.createElement('br') : nd;
-    });
+    for (const nd of nodes) {
+      if (nd.nodeType === 1) { this.partEls[this.partOf(k)]?.append(nd); k++; continue; }
+      if (k === 0 || this.parts.includes(k)) continue;      // a part starts with its first word, no space
+      this.partEls[this.partOf(k)]?.append(this.breaks.has(k) ? document.createElement('br') : nd);
+    }
+  }
+
+  // a new sentence takes the line: its parts, the first one shown
+  lineUp() {
+    this.partEls = this.parts.map(() => { const el = document.createElement('span'); el.className = 'part'; return el; });
+    this.text.replaceChildren(...this.partEls);
+    this.showPart(0);
+  }
+
+  // shows one part of the sentence (the voice has reached it); it comes in softly
+  showPart(i) {
+    this.part = i;
+    this.partEls.forEach((el, j) => { el.hidden = j !== i; });
+    if (i && !this.reduced()) this.partEls[i]?.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   }
 
   begin(p) {
     this.cur = p;
     const { nodes, words } = wordSpans(p.text);
-    if (p.join && this.text.childNodes.length) {       // goes on with the sentence before it: joins the line
-      const gap = this.breaks.has(this.lineWords) ? document.createElement('br') : document.createTextNode(' ');
-      this.text.append(gap, ...this.lay(nodes, this.lineWords));
+    let from = 0;
+    if (p.join && this.partEls.length) {               // goes on with the sentence before it: joins the line
+      from = this.lineWords;
+      this.place([document.createTextNode(' '), ...nodes], from);
       this.lineWords += words.length;
       if (p.kind === 'line') this.base = `${this.base} ${p.text}`.trim();
     } else {                                           // a new sentence takes the line
       this.fit(p);
+      this.lineUp();
+      this.place(nodes, 0);
       this.lineWords = words.length;
-      this.text.replaceChildren(...this.lay(nodes, 0));
       if (p.kind !== 'hint') this.base = p.text;
     }
-    Object.assign(p, { words, k: 0, t: 0, age: 0, waited: 0, started: false, heard: false, timing: null, ended: false, voiced: false });
+    Object.assign(p, { words, from, k: 0, t: 0, age: 0, waited: 0, started: false, heard: false, timing: null, ended: false, voiced: false });
     this.root.dataset.mood = p.kind === 'hint' ? (p.mood === 'praise' ? 'praise' : 'hint') : '';
     if (this.sr) this.sr.textContent = p.text;
     if (this.reduced()) this.reveal(p, Infinity);
@@ -354,6 +396,10 @@ export class Dialogue {
       el.classList.add('on');
       if (this.reduced()) el.classList.add('now');
       p.k++; n++;
+    }
+    if (n) {                                           // the voice has reached the next part: it takes the line
+      const part = this.partOf((p.from || 0) + p.k - 1);
+      if (part !== this.part) this.showPart(part);
     }
     this.cueUp(p, p.k);
     if (n) {
@@ -424,7 +470,10 @@ export class Dialogue {
       if (p.hold > 0) return true;
       if (p.more && this.queue[0]?.kind === 'hint') { this.done(p); return true; }   // the next piece takes over
       if (this.queue.length) { this.done(p); return true; }  // a new line is waiting: it takes the line (no flash of the old one)
-      this.text.replaceChildren(...wordSpans(this.base, 'w on now').nodes);
+      this.fit({ text: this.base });                 // the caption comes back, laid out as before, its last part shown
+      this.lineUp();
+      this.place(wordSpans(this.base, 'w on now').nodes, 0);
+      this.showPart(this.partEls.length - 1);
       this.root.dataset.mood = '';
       if (!this.reduced()) this.text.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'none' }], { duration: 420, easing: 'ease-out' });
     }

@@ -1354,14 +1354,15 @@ export const STEPS = [
         { k: 3, name: '∠4', cls: 'a', fill: 'aqua', opts: [68, 112, 132], ans: 112,
           why: { 68: '∠4 is opposite ∠2, not ∠1.', 132: ['68° + 132° = 200°.', '∠1 and ∠4 make a linear pair: 180°.'] } },
       ];
-      // what is known, then one line for each angle to find, its list of sizes after the = sign
-      const panel = h(`<div class="eqs"><div class="eqs__row is-given"><div class="eqs__line"><span class="eqs__eq"><span class="tag o">${angles('∠1')}</span><span class="op">=</span><span class="o">68°</span></span></div></div></div>`);
-      let finish, open = null;
+      // what is known, then one line for each angle to find, written as maths, ∠2 = [?], as on the opposite-angles
+      // screen: the sizes it could be stand under the line in focus, always in view; a tap drops one into the slot
+      const panel = h(`<div class="eqs pairs"><div class="eqs__row pair is-given"><div class="pair__eq"><span class="tag o">${angles('∠1')}</span><span class="op">=</span><span class="o">68°</span></div></div></div>`);
+      let finish;
       const done = new Promise((r) => { finish = r; });
-      // one angle is in focus: the one whose list is open, or else the first one not found yet. Its line and its
-      // angle light up (its name blinks); the angles already known stay clear, the others step back
+      // one angle is in focus: the first one not found yet. Its line and its angle light up (its name blinks); the
+      // angles already known stay clear, the others step back
       const focus = () => {
-        const R = open || ROWS.find((r) => !r.found);
+        const R = ROWS.find((r) => !r.found);
         ROWS.forEach((r) => {
           r.row.classList.toggle('is-focus', r === R);
           r.row.classList.toggle('is-dim', !!R && r !== R);
@@ -1373,36 +1374,53 @@ export const STEPS = [
         v.s.uses = [0, ...ROWS.filter((r) => r.found).map((r) => r.k)];
         v.draw();
       };
-      const group = pickGroup(c);
       ROWS.forEach((R) => {
-        let list;
-        R.row = h(`<div class="eqs__row"><div class="eqs__line"><span class="eqs__eq"><span class="tag ${R.cls}">${angles(R.name)}</span><span class="op">=</span></span></div></div>`);
-        R.row.querySelector('.eqs__line').appendChild((list = group.list({
-          label: R.name, options: R.opts, answer: R.ans, fmt: deg, why: R.why,
-          onOpen: () => { open = R; focus(); },
-          onClose: () => { if (open === R) open = null; focus(); },
-          onRight: () => {
+        R.row = h(`<div class="eqs__row pair">
+          <div class="pair__eq" role="group" aria-label="${esc(R.name)} equals which size?"><span class="tag ${R.cls}">${angles(R.name)}</span><span class="op">=</span><span class="pair__slot" aria-live="polite">?</span></div>
+          <div class="pair__opts">${R.opts.map((o, i) => `<button type="button" class="pill pill--blue pick__opt pair__opt" data-v="${o}" style="--i:${i}"><span class="v">${deg(o)}</span></button>`).join('')}</div>
+        </div>`);
+        const slot = R.row.querySelector('.pair__slot');
+        let busy = false;
+        R.row.querySelectorAll('.pair__opt').forEach((b) => b.addEventListener('click', async () => {
+          if (busy || R.found || b.disabled || !c.alive || R !== ROWS.find((r) => !r.found)) return;
+          busy = true;
+          const val = Number(b.dataset.v);
+          c.sound.tap();
+          await c.fly(b, slot, deg(val), { cls: R.cls, ms: 420 });   // the choice drops into the ? slot
+          if (!c.alive) return;
+          if (val === R.ans) {                               // right: it locks in, then flies onto its angle
             R.found = true;
-            if (open === R) open = null;
+            slot.innerHTML = `<span class="${R.cls}">${deg(val)}</span>`;
+            slot.classList.add('is-filled');
             R.row.classList.add('is-right');
             R.row.classList.remove('is-focus');
-            // one thing at a time: the size flies from its list onto the angle and takes its name's place, and
-            // is praised; then the next angle comes into focus
+            c.sound.right();
+            c.burst(slot);
+            c.praise();
             const to = c.fig.root.querySelector(`[data-k="n${R.k}"] text`)?.getBoundingClientRect();
             v.s.fill[R.k] = R.fill;
             v.s.vcls = [];
             v.draw();
-            c.spawn(async () => {
-              await c.fly(list.btn, to, deg(R.ans), { cls: R.fill === 'orange' ? 'o' : 'a' });
-              v.s.vals[R.k] = deg(R.ans);
-              v.draw();
-              c.sound.pop();
-              await c.said();
-              if (!open) focus();
-              if (ROWS.every((r) => r.found)) finish();
-            });
-          },
-        })).el);
+            await c.fly(slot, to, deg(R.ans), { cls: R.fill === 'orange' ? 'o' : 'a' });   // and takes its name's place
+            v.s.vals[R.k] = deg(R.ans);
+            v.draw();
+            c.sound.pop();
+            await c.said();
+            focus();
+            if (ROWS.every((r) => r.found)) finish();
+          } else {                                           // wrong: it shakes red and is explained
+            b.disabled = true;
+            b.classList.add('is-wrong');
+            slot.textContent = deg(val);
+            slot.classList.remove('shake'); void slot.offsetWidth; slot.classList.add('shake', 'is-wrong');
+            c.sound.wrong();
+            c.talk(R.why[val]);
+            await c.wait(1100);
+            slot.classList.remove('is-wrong');
+            slot.textContent = '?';
+          }
+          busy = false;
+        }));
         panel.appendChild(R.row);
       });
       await c.cue('three');                                 // the panel comes in as the question asks for the other three
