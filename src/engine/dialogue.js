@@ -60,6 +60,8 @@ export class Dialogue {
     this.reduced = reduced;
     this.muted = muted;
     this.base = '';            // what the line shows when nothing else is being said
+    this.breaks = new Set();   // a sentence on more than one line: the words its lines start with (fit())
+    this.lineWords = 0;        // how many words of the sentence are already in the line (its pieces join)
     this.queue = [];
     this.cur = null;
     this.raf = 0;
@@ -223,18 +225,78 @@ export class Dialogue {
     const phone = document.documentElement.classList.contains('is-tall');
     const one = phone ? null : sizes.find((k) => { set(k); return lines() <= 1; });
     if (one == null) set(sizes.find((k) => { set(k); return !(room > 0 && t.scrollHeight > room + 1); }) ?? 'fit2');
+    const most = Math.max(1, Math.floor((room + 1) / parseFloat(getComputedStyle(t).lineHeight)));   // lines the bar holds
+    this.breaks = new Set(lines() > 1 ? this.lineStarts(whole, most) : []);
     t.replaceChildren(...keep);
+  }
+
+  // A sentence that takes more than one line is split where its sense splits, not wherever the line runs out:
+  // after a comma or a colon, or before a word that starts a new part of it ("and", "without", "are", "that"...).
+  // The way with the best places to break and the most even lines wins; it may take a line more than it must to
+  // avoid a bad break, if the bar holds that many (most). Gives the words (counting from 0) that start a new line
+  lineStarts(whole, most = Infinity) {
+    const t = this.text, cs = getComputedStyle(t);
+    const ctx = (this.ruler ||= document.createElement('canvas').getContext('2d'));
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const fs = parseFloat(cs.fontSize), room = t.clientWidth * 0.97;
+    const words = whole.split(/\s+/).filter(Boolean), n = words.length;
+    const width = (i, j) => { const s = words.slice(i, j).join(' '); return ctx.measureText(s).width + s.length * 0.005 * fs; };
+    // a new part starts at these words; a line never ends on a word that needs the next one (a, the, each, of...)
+    // and rather not on a describing word (straight, common...)
+    const PART = /^(and|but|or|so|then|that|which|who|what|how|without|with|are|is|than|form|forms|must|can|will|would|only|of|to|as|if|when|where|because|they|from|on|in|at|for|across)$/i;
+    const NEEDS = /^(a|an|the|no|not|each|every|this|these|those|its|their|our|your|we|you|other|of|to|for|from|with|at|by|in|on|about|across|between|into|and|or|but|if|how|what|which|that)$/i;
+    const LEANS = /^(all|two|three|four|same|common|perfect|straight|non-common|vertically|linear|adjacent|opposite)$/i;
+    const bare = (w) => w.toLowerCase().replace(/[^a-z-]/g, '');
+    const breakCost = (j) => {
+      const before = bare(words[j - 1]);
+      if (/[,;:.?!]$/.test(words[j - 1])) return 0;
+      if (NEEDS.test(before)) return 40;
+      if (LEANS.test(before)) return 12;
+      return PART.test(bare(words[j])) ? 1 : 6;
+    };
+    const plan = (perLine) => {                             // perLine: what each line costs
+      const best = [[0, -1]];                               // best[j]: [cost, where its last line starts] for words 0..j-1
+      for (let j = 1; j <= n; j++) {
+        for (let i = 0; i < j; i++) {
+          if (!best[i]) continue;
+          const w = width(i, j);
+          if (w > room && j - i > 1) continue;              // too long for one line (a single long word still goes)
+          const slack = Math.max(0, room - w) / room;
+          const short = w < room * (j === n ? 0.25 : 0.3) ? (j === n ? 6 : 8) : 0;   // a line of a word or two looks lost
+          const cost = best[i][0] + perLine + short + (j === n ? 0 : slack * slack * 4 + breakCost(j));
+          if (!best[j] || cost < best[j][0]) best[j] = [cost, i];
+        }
+      }
+      const starts = [];
+      for (let j = n; j > 0 && best[j]; j = best[j][1]) if (best[j][1] > 0) starts.push(best[j][1]);
+      return starts;
+    };
+    const easy = plan(25);                                  // a line more is worth a good break...
+    return easy.length + 1 <= most ? easy : plan(100);     // ...if the bar holds it; else as few lines as can be
+  }
+
+  // the word spans of a piece, with a line break before each word a new line starts with (from: how many words
+  // of the sentence come before this piece)
+  lay(nodes, from) {
+    let k = from;
+    return nodes.map((nd) => {
+      if (nd.nodeType === 1) k++;
+      return nd.nodeType === 3 && this.breaks.has(k) ? document.createElement('br') : nd;
+    });
   }
 
   begin(p) {
     this.cur = p;
     const { nodes, words } = wordSpans(p.text);
     if (p.join && this.text.childNodes.length) {       // goes on with the sentence before it: joins the line
-      this.text.append(document.createTextNode(' '), ...nodes);
+      const gap = this.breaks.has(this.lineWords) ? document.createElement('br') : document.createTextNode(' ');
+      this.text.append(gap, ...this.lay(nodes, this.lineWords));
+      this.lineWords += words.length;
       if (p.kind === 'line') this.base = `${this.base} ${p.text}`.trim();
     } else {                                           // a new sentence takes the line
       this.fit(p);
-      this.text.replaceChildren(...nodes);
+      this.lineWords = words.length;
+      this.text.replaceChildren(...this.lay(nodes, 0));
       if (p.kind !== 'hint') this.base = p.text;
     }
     Object.assign(p, { words, k: 0, t: 0, age: 0, waited: 0, started: false, heard: false, timing: null, ended: false, voiced: false });

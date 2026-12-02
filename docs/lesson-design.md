@@ -101,8 +101,10 @@ and every drag task has a knob with arrows and also works with the arrow keys.
   outside the protractor and then settle by their arcs.
 - Labels are always a readable size: at least 20px on phones and on the answer cards. A label that would be
   too small to read (a recall card shrunk to a thumbnail) is left out until its shape is shown big again.
-- The narration is read on one line: a long sentence is set a little smaller so it fits. Only one too long
-  for a small window takes a second line, running on from the full width of the bar.
+- The narration is read on one line: a long sentence is set a little smaller so it fits. One too long for a
+  small window or a phone is split where its sense splits: after a comma, or before a word that starts a new
+  part of it ("and", "without", "are", "than"...), never after a word that needs the next one ("a", "the",
+  "of"...), with lines as even as can be (dialogue.js: lineStarts).
 - Figures are as big as the screen allows: each figure's box is just round its drawing, and a step with
   nothing to show under the figure gives that row to the figure. With a panel beside it (the questions,
   the proof), the figure takes the room left of the panel and the floor projector glides along to stay
