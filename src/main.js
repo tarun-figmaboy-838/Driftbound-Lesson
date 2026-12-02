@@ -44,7 +44,11 @@ const dialogue = new Dialogue($('narration'), {
   muted: () => sound.muted,
 });
 // the lesson's drawing, as big as its room allows (little padding round it)
-const fig = new Figure(els.fig, { pad: () => (document.documentElement.classList.contains('is-tall') ? 2 : 8) });
+// (on phones its labels are kept a readable size, though the drawing is small)
+const fig = new Figure(els.fig, {
+  pad: () => (document.documentElement.classList.contains('is-tall') ? 2 : 8),
+  textMin: () => (document.documentElement.classList.contains('is-tall') ? 20 : 0),
+});
 // the projector stands under the drawing and lights it: when a panel comes in beside the drawing, the drawing
 // takes the room left of it and the projector glides along the floor to stay under it (hq.css: --px)
 const projector = document.querySelector('.projector');
@@ -100,9 +104,17 @@ function overlays(b, s) {
   }
   const Sw = s.sweep;
   if (Sw && Sw.at > Sw.from) {
-    // the angles' own edge lights up as it turns across them (r: their radius), the size counting up beside it
-    b.arc('sw', Sw.o || [0, 0], Sw.from, Sw.at, Sw.r, { color: Sw.color || '#fff3b0', w: 3.5, cls: 'glow' });
-    if (Sw.label) b.text('sw-v', at(Sw.o || [0, 0], (Sw.from + Sw.at) / 2, Sw.r + (Sw.lr || 19)), Sw.label, { size: 22, color: '#fff3b0' });
+    // the angles' own edges light up as it turns across them (r: their radius), the size counting up beside it.
+    // Two angles (split: where the first ends) light up each in its own colour (colors), cut clean a few pixels
+    // short of the arm they share: two angles adding up, never one big angle, and never touching
+    const o = Sw.o || [0, 0], cut = Sw.split ?? Infinity;
+    const gap = Sw.split != null ? (8 / (Sw.r * b.f.s)) * 180 / Math.PI : 0;
+    const [c1, c2] = Sw.colors || [Sw.color || '#fff3b0', Sw.color || '#fff3b0'];
+    const lit = { w: 3.5, cls: 'glow', ink: false, linecap: 'butt' };
+    b.arc('sw', o, Sw.from, Math.min(Sw.at, cut - gap), Sw.r, { color: c1, ...lit });
+    if (Sw.at > cut + gap) b.arc('sw2', o, cut + gap, Sw.at, Sw.r, { color: c2, ...lit });
+    // (the count sits a little further out than the angles' names, so it never covers one)
+    if (Sw.label) b.angleText('sw-v', o, Sw.from, Sw.at, Sw.r + 24, Sw.label, { size: 22, color: '#fff3b0' });
   }
   const G = s.spin;
   if (G) {
@@ -413,7 +425,7 @@ function makeCtx(i, tk) {
           const card = h('<button type="button" class="qcard"><span class="qcard__mini"></span></button>');
           card.dataset.id = it.id;
           card.setAttribute('aria-label', `Option ${k + 1}: ${it.label}`);
-          const f = new Figure(card.querySelector('.qcard__mini'), { kMin: 0.55, kMax: 0.95, pad: 6 });
+          const f = new Figure(card.querySelector('.qcard__mini'), { kMin: 0.55, kMax: 0.95, pad: 6, textMin: 20 });   // its sizes readable
           it.figure = f;
           later(() => f.destroy());
           f.box(...it.box);

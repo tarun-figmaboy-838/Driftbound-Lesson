@@ -8,6 +8,7 @@
 .is-tall .stage { padding: 14px 8px 12px; row-gap: 10px; }
 .is-tall .caption { column-gap: 12px; padding: 6px 66px 6px 6px; }
 .is-tall .caption { min-height: calc(18px * 3.75 + 12px); }   /* three lines' height kept on phones */
+.is-tall .caption h1 { text-wrap: balance; }                 /* lines of even length: a phone's sentence takes two or three */
 .is-tall .mute { top: calc(var(--sy) + 14px + (18px * 3.75 + 12px - 40px) / 2); left: calc(var(--sx) + var(--sw) - 8px - 40px - 20px); width: 40px; height: 40px; }
 .is-tall .voice { width: 44px; height: 44px; gap: 2px; }
 .is-tall { --pw: 124px; }
@@ -50,6 +51,11 @@
 .is-tall .eqs:has(.pick.is-open) { margin-bottom: 0; }
 .is-tall .eqs.stack:has(.pick.is-open) { margin-bottom: var(--menu-h); }
 .is-tall .proof .eqs__l, .is-tall .proof .eqs__r, .is-tall .proof .eqs__is { font-size: 16px; }
+.is-tall .eqs.pairs { padding: 10px 12px 10px 24px; }
+.is-tall .eqs__row.pair { padding: 8px 10px 10px; }
+.is-tall .pair__eq { font-size: 20px; gap: 10px; }
+.is-tall .pair__opts { margin-top: 10px; gap: 8px; }
+.is-tall .pair__opt.pill { --cap: 18px; height: 38px; min-width: 62px; font-size: 16px; }
 .is-tall .cards { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: minmax(0, 1fr); align-items: stretch; gap: 12px; padding: 2px 6px; }
 .is-tall .cards > span { aspect-ratio: auto; height: 100%; }
 .is-tall .cards.solved > span.kept { grid-column: 1; grid-row: 2; }

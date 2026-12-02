@@ -203,9 +203,11 @@ export class Dialogue {
   }
 
   // lay a piece out in the line, its words hidden until they are said
-  // a sentence too long for the bar's room (it would need a line more, and push the lesson below down) is set a
-  // little smaller, so it fits: worked out for the whole sentence (this piece and the pieces queued to join it)
-  // before it starts, so the size never changes half way through
+  // a sentence is read on one line: one too long for the bar at its full size is set a little smaller, so it
+  // fits on one line. Only one that is too long even then (a small window) takes two lines, at the biggest size
+  // that fits two in the bar's room. On a phone the sentence keeps its full size and takes the lines it needs
+  // (set smaller only if it would not fit the bar). Worked out for the whole sentence (this piece and the pieces
+  // queued to join it) before it starts, so the size never changes half way through
   fit(p) {
     const t = this.text, bar = t.parentNode;
     if (!bar) return;
@@ -214,12 +216,13 @@ export class Dialogue {
     const cs = getComputedStyle(bar);
     const room = parseFloat(cs.minHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const keep = [...t.childNodes];
-    t.classList.remove('fit1', 'fit2');
+    const sizes = ['', 'fit1', 'fit2'];
+    const set = (k) => { t.classList.remove('fit1', 'fit2'); if (k) t.classList.add(k); };
+    const lines = () => Math.round(t.scrollHeight / parseFloat(getComputedStyle(t).lineHeight));
     t.textContent = whole;
-    if (room > 0 && t.scrollHeight > room + 1) {
-      t.classList.add('fit1');
-      if (t.scrollHeight > room + 1) t.classList.replace('fit1', 'fit2');
-    }
+    const phone = document.documentElement.classList.contains('is-tall');
+    const one = phone ? null : sizes.find((k) => { set(k); return lines() <= 1; });
+    if (one == null) set(sizes.find((k) => { set(k); return !(room > 0 && t.scrollHeight > room + 1); }) ?? 'fit2');
     t.replaceChildren(...keep);
   }
 

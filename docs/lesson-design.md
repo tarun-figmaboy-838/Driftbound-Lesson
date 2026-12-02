@@ -59,19 +59,19 @@ and every drag task has a knob with arrows and also works with the arrow keys.
 | # | Deck slides | Caption (from the deck) | What the student does | Gate |
 |---|---|---|---|---|
 | 1 | 2–3 | Do you remember how an angle is formed? / When two rays start from the same point, an angle is formed. | Watches arm OB turn away from OA: the turn is the angle | |
-| 2 | 4–6 | Angles can be of different types. / What type is each angle? | Watches the three angles draw in one by one; then picks Acute, Right or Obtuse for each from its list | yes |
+| 2 | 4–6 | Angles can be of different types. / What type is each angle? | Watches the three angles draw in one by one; then picks Acute, Right or Obtuse for each from its list. Once found, the right angle is marked by its square alone (the arc gives way to it) | yes |
 | 3 | 7–12 | What if three rays start from the same point? / We get two angles. / These angles start from the same vertex. / They have a common arm. / And they do not overlap. / We call them adjacent angles. / Two angles which share the same vertex and a common arm without any overlap are called adjacent angles. | Watches three rays grow from one point and the two angles fill in; the vertex rings, the common arm lights up (the outer arms step back), the two angles blink side by side; a pause after each sentence | |
 | 4 | 13 | Which of these pairs are adjacent angles? | Taps one of three cards. A wrong card shows its mistake while it is explained: the orange angle spreads over the blue one and the part they share flashes (overlap), or the gap between the angles flashes and their two inner arms light up (no common arm) | yes |
 | 5 | 14–16 | What happens if a ray starts from a point on a straight line? / We get a pair of adjacent angles. / The non-common arms of these angles lie on a straight line. / So, we call these angles a linear pair of angles. | Watches the straight line draw, a point on it light up, then ray OC come out of that point; slowly, with a pause after each sentence | |
-| 6 | 17–18 | Let's measure both angles. / What do the two angles add up to? | Watches the protractor measure 65° and 115°; picks the total (180°). A wrong total: "Not quite! Try again." | yes |
+| 6 | 17–18 | Let's measure both angles. / What do the two angles add up to? | Watches the protractor measure 65° and 115°, its needle always turning the same way, right to left, one angle after the next; picks the total (180°). A wrong total: "Not quite! Try again." | yes |
 | 7 | 19–20 | What happens if we move the ray? / The angles change, but their total stays 180°. | Drags C; the two angles change, the sum stays 180° | yes |
 | 8 | 21–22 | Angles of a linear pair always add up to 180°. / If a ray stands on a straight line, the two adjacent angles formed add up to 180°. / This is called the linear pair axiom. | The angles are named ∠1 and ∠2 and their edge sweeps to 180°. As the rule is said the picture is built again from the start, slowly: the line, the point, the ray, the two angles, the sweep to 180° (∠1 + ∠2 = 180°); then the label "Linear pair axiom" | |
 | 9 | 23 | Find the missing angle in this linear pair. | Picks 118°, 128° or 138°. A wrong answer shows x + 52° = 180° under the figure while it is explained; the right one flies onto x (and into the sum) | yes |
 | 10 | 24–27 | Which angle pair adds up to 180°? / That's correct! These two angles add up to 180°. / What if these two angles were adjacent? / These two angles are now adjacent. / Look! Their non-common arms form a straight line. / So, the angles form a linear pair. / This is the converse of the linear pair axiom. / Adjacent angles that add up to 180° form a linear pair. | Taps one of three cards. The other cards fade and the right one (110° and 70°) glides to the middle; its frame goes, the two angles stay and fill the screen, the 110° angle slides onto the 70° one and their non-common arms make a straight line; the sizes fly into 70° + 110° = 180° | yes |
 | 11 | 28 | Which pair must form a linear pair? | Taps one of three cards | yes |
 | 12 | 29–30 | What if two straight lines cross each other? / Four different angles are formed. | Watches a second line cross the first; the four angles open one by one round O, each lit up and named, then stepping back | |
-| 13 | 31–33 | Which angle is opposite ∠1? / Which angle is opposite ∠2? / These are vertically opposite angle pairs. | Picks the opposite angle from a list, twice. The figure takes the room left of the questions and the projector glides under it; the questions are on the right, the second one comes in once the first is answered | yes |
-| 14 | 34–35 | Let's measure the angles. / What do you notice? / Vertically opposite angles are equal. | Watches the protractor measure all four angles (each size takes the place of the angle's name: 55°, 125°, 55°, 125°); picks "Vertically opposite angles are equal" or "Adjacent angles are equal"; then a copy of one 55° angle turns half a turn round O and lands exactly on the other | yes |
+| 13 | 31–33 | Which angle is opposite ∠1? / Which angle is opposite ∠2? / These are vertically opposite angle pairs. | Picks the opposite angle, twice. Each question is written as a pair, [∠1] ✕ [?]: the ✕ is two crossing lines with the two opposite angles marked (what "vertically opposite" means, no words), and the angles it could be stand under it, always in view. A tap drops the choice into the ? slot: a wrong one shakes red, and on the figure that angle turns red and the arm it shares with the lit angle lights up while it is explained; the right one locks in green and the opposite angle lights up in the same colour. The figure takes the room left of the panel and the projector glides under it; the second question comes in once the first is answered | yes |
+| 14 | 34–35 | Let's measure the angles. / What do you notice? / Vertically opposite angles are equal. | Watches the protractor measure all four angles, its needle always turning right to left from one angle to the next (each size takes the place of the angle's name: 55°, 125°, 55°, 125°); picks "Vertically opposite angles are equal" or "Adjacent angles are equal"; then a copy of one 55° angle turns half a turn round O and lands exactly on the other | yes |
 | 15 | 36 | Does that still happen if we rotate a line? / Yes: vertically opposite angles stay equal. | Drags the line; all four sizes update live (in the angles' places, the opposite pairs in one colour) | yes |
 | 16 | 37–41 | Let's see why it happens. / ∠1 and ∠2 form a linear pair. / ∠2 and ∠3 also form a linear pair. / As both sums are equal to 180°, they are equal to each other. / We can subtract ∠2 from both sides. / So ∠1 and ∠3 must be equal. | The figure on the left, the proof on the right, one equation per sentence, the = signs lined up: ∠1 + ∠2 = 180°, ∠2 + ∠3 = 180°, ∠1 + ∠2 = ∠2 + ∠3, ∠1 + ∠2 − ∠2 = ∠2 + ∠3 − ∠2 (the ∠2 terms are struck out), ∠1 = ∠3. Each linear pair sweeps its half turn on the figure |  |
 | 17 | 42 | Can you find the other three angles if ∠1 is 68°? | The panel gives ∠1 = 68° and asks ∠2, ∠3 and ∠4 (no working given), each with its list of sizes. On the figure ∠1 shows only 68° and the others their names; each size found flies onto its angle and takes the name's place | yes |
@@ -83,7 +83,8 @@ and every drag task has a knob with arrows and also works with the arrow keys.
 - The student only taps or drags where it means something: answering (buttons, cards, or lists of
   answers), and exploring (drag C: the two angles change but always make 180°; turn a line:
   opposite angles stay equal, all four values live). Everything else plays by itself:
-  - Measuring: a holo protractor sweeps its needle across each angle while the number counts up.
+  - Measuring: a holo protractor sweeps its needle across each angle while the number counts up; the needle
+    always turns the same way, right to left, one angle after the next, as a real protractor is read.
   - Adjacent angles: the shared vertex rings, the shared arm lights up, the two angles blink in turn.
   - The half turn: the edge of a linear pair lights up from one side of the line to the other while the
     size counts up to 180°.
@@ -95,6 +96,13 @@ and every drag task has a knob with arrows and also works with the arrow keys.
   goes and the figure stays: it grows to fill the screen and carries on. A wrong card shows its mistake on
   its own figure while it is explained.
 - Each angle on a figure has one label: its name (∠1) or, once its size is given, its size in its place.
+  The label sits just outside the angle's arc, in the middle of the angle, as close as its own size lets it
+  be (a thin angle pushes it out until it clears both arms); while a protractor measures, the sizes wait
+  outside the protractor and then settle by their arcs.
+- Labels are always a readable size: at least 20px on phones and on the answer cards. A label that would be
+  too small to read (a recall card shrunk to a thumbnail) is left out until its shape is shown big again.
+- The narration is read on one line: a long sentence is set a little smaller so it fits. Only one too long
+  for a small window takes a second line, running on from the full width of the bar.
 - Figures are as big as the screen allows: each figure's box is just round its drawing, and a step with
   nothing to show under the figure gives that row to the figure. With a panel beside it (the questions,
   the proof), the figure takes the room left of the panel and the floor projector glides along to stay

@@ -20,14 +20,13 @@ export const CHAPTERS = [
 const O = [0, 0];
 const RAD = Math.PI / 180;
 const C = { aqua: '#3ddcf2', sun: '#ffc531', orange: '#ff9f1c', coral: '#ff6a4f', white: '#ffffff' };
-const FILL = { orange: 'rgba(255, 159, 28, .5)', aqua: 'rgba(61, 220, 242, .34)', dim: 'rgba(160, 185, 255, .17)', white: 'rgba(255, 255, 255, .2)', sun: 'rgba(255, 224, 102, .5)' };
-const EDGE = { orange: C.orange, aqua: C.aqua, dim: null, white: '#ffffff', sun: '#ffe066' };
-const TXT = { orange: '#ffc46b', aqua: '#a8f6ff', dim: '#ffffff', white: '#ffffff', sun: '#fff3b0' };
+const FILL = { orange: 'rgba(255, 159, 28, .5)', aqua: 'rgba(61, 220, 242, .46)', dim: 'rgba(160, 185, 255, .17)', white: 'rgba(255, 255, 255, .2)', sun: 'rgba(255, 224, 102, .5)', coral: 'rgba(255, 106, 79, .45)' };
+const EDGE = { orange: C.orange, aqua: C.aqua, dim: null, white: '#ffffff', sun: '#ffe066', coral: C.coral };
+const TXT = { orange: '#ffc46b', aqua: '#a8f6ff', dim: '#ffffff', white: '#ffffff', sun: '#fff3b0', coral: '#ffb4a6' };
 const crew = (text, mood) => ({ who: 'crew', text, mood });
 const deg = (v) => `${Math.round(v)}°`;
 const mid = (a, b) => (a + b) / 2;
 const upper = (a, lo = 15, hi = 165) => (a > 180 ? (a > 270 ? lo : hi) : clamp(a, lo, hi));   // keep a ray above line AB
-const labelR = (sweep, r = 70) => r + Math.max(0, 34 - sweep) * 1.1;                           // thin angles: label further out
 const S = (cls, v) => `<span class="${cls}">${v}</span>`;
 const OP = (v) => `<span class="op">${v}</span>`;
 
@@ -43,8 +42,8 @@ function pointO(b, oDir = 270) {
   b.label('no', O, 'O', oDir, 26);
 }
 // a value or a name in an angle: a number (26), the unknown x (30; the sum under the figure writes it ?) or a
-// name like ∠1 (22)
-const tagOpts = (v, color) => (v === 'x' ? { size: 30, color, font: 'x' } : v.startsWith('∠') ? { size: 22, color, font: 'name' } : { size: 26, color });
+// name like ∠1 (24). Each sits just outside its angle's arc (angleText)
+const tagOpts = (v, color) => (v === 'x' ? { size: 30, color, font: 'x' } : v.startsWith('∠') ? { size: 24, color, font: 'name' } : { size: 26, color });
 
 // ray OC standing on a straight line (deck slides 14-23): the right angle (orange) and the left one (aqua).
 // s.o: 0 leaves point O out until it is named; s.ring rings it. The box is just round the drawing, so the
@@ -53,6 +52,7 @@ const LIN_BOX = [-158, -30, 158, 130];
 const LIN_DRAG_BOX = [-158, -30, 158, 140];
 function linearFig(b, s) {
   const t = s.t;
+  const R = lerp(40, 62, s.lift ?? (s.prot ? 1 : 0));   // the labels' arc: the angles', or outside the protractor
   if (s.w) {
     b.wedge('wr', O, 0, t * s.w, 40, { fill: FILL.orange, edge: C.orange, cls: s.blink ? 'blink' : '' });
     b.wedge('wl', O, 180 - (180 - t) * s.w, 180, 40, { fill: FILL.aqua, edge: C.aqua, cls: s.blink ? 'blink2' : '' });
@@ -62,8 +62,8 @@ function linearFig(b, s) {
   if (s.o ?? 1) pointO(b);
   if (s.ring) b.pulse('ring', O);
   if (s.c > 0.95) b.label('nc', at(O, t, 122), 'C', t, s.handle ? 36 : 25);
-  if (s.right != null) b.text('vr', at(O, t / 2, labelR(t)), s.right, tagOpts(s.right, TXT.orange));
-  if (s.left != null) b.text('vl', at(O, (t + 180) / 2, labelR(180 - t)), s.left, tagOpts(s.left, TXT.aqua));
+  if (s.right != null) b.angleText('vr', O, 0, t, R, s.right, tagOpts(s.right, TXT.orange));
+  if (s.left != null) b.angleText('vl', O, t, 180, R, s.left, tagOpts(s.left, TXT.aqua));
   if (s.handle) b.handle('hc', 'c', at(O, t, 122), { label: 'Point C. Drag it, or use the arrow keys, to move ray OC.', now: t, min: 15, max: 165, hint: s.hint });
 }
 
@@ -73,8 +73,8 @@ function linearFig(b, s) {
 const CROSS_BOX = [-158, -116, 158, 116];
 const CROSS_VAL_BOX = [-158, -124, 158, 124];
 const CROSS_TURN_BOX = [-158, -134, 158, 134];
-// Each angle has one label: its name (∠1), or, once its size is known, its size in its place (s.vals). The
-// sizes sit further out than the names (out of the protractor's way), unless s.lr puts both at one distance
+// Each angle has one label: its name (∠1), or, once its size is known, its size in its place (s.vals), just
+// outside the angle's arc; while the protractor is on, outside the protractor (s.lift eases them back in)
 function crossFig(b, s) {
   const t = s.t;
   const W = [[0, t], [t, 180], [180, 180 + t], [180 + t, 360]];
@@ -91,10 +91,13 @@ function crossFig(b, s) {
   if (s.o ?? 1) pointO(b, 292);
   W.forEach(([a, z], k) => {
     const f = s.fill?.[k];
-    if (s.vals?.[k]) b.text(`v${k}`, at(O, mid(a, z), s.lr || 103), s.vals[k], { size: 26, color: TXT[f] || '#fff', cls: cls(s.vcls?.[k], back(k)) });
-    else if (s.names?.[k]) b.text(`n${k}`, at(O, mid(a, z), s.lr || 64), `∠${k + 1}`, { font: 'name', size: 21, color: TXT[f] || '#fff', cls: cls(s.vcls?.[k], back(k)) });
+    const R = lerp(38, 62, s.lift ?? (s.prot ? 1 : 0));
+    if (s.vals?.[k]) b.angleText(`v${k}`, O, a, z, R, s.vals[k], { size: 26, color: TXT[f] || '#fff', cls: cls(s.vcls?.[k], back(k)) });
+    else if (s.names?.[k]) b.angleText(`n${k}`, O, a, z, R, `∠${k + 1}`, { font: 'name', size: 24, color: TXT[f] || '#fff', cls: cls(s.vcls?.[k], back(k)) });
     if (s.taps) b.tap(`t${k}`, `∠${k + 1}`, { o: O, a: a + 3, b: z - 3, r: 96 }, `Angle ${k + 1}`);
   });
+  // s.arm: an arm two angles share (its direction), lit up in red while a wrong answer is explained
+  if (s.arm != null) b.ray('arm', O, s.arm, s.arm % 180 === 0 ? 150 : 126, { color: C.coral, cls: 'glow' });
   if (s.handle) b.handle('hp', 'p', at(O, t, 126), { label: 'The end of the line. Drag it, or use the arrow keys, to rotate the line.', now: t, min: 20, max: 160, hint: s.hint });
 }
 
@@ -119,8 +122,8 @@ function joinFig(a1, a2) {
     b.ray('q1', qv, a2, len, { color: C.sun });
     b.dot('pv', pv, { r: 6 });
     if (j < 0.98) b.dot('qv', qv, { r: 6 });
-    b.text('vp', at(pv, pr + a1 / 2, 70), `${a1}°`, { size: 26, color: TXT.aqua });
-    b.text('vq', at(qv, a2 / 2, labelR(a2)), `${a2}°`, { size: 26, color: TXT.orange });
+    b.angleText('vp', pv, pr, pr + a1, 40, `${a1}°`, { size: 26, color: TXT.aqua });
+    b.angleText('vq', qv, 0, a2, 40, `${a2}°`, { size: 26, color: TXT.orange });
     if (s.names) {
       b.label('no', O, 'O', 270, 26); b.label('nc', at(O, a2, 128), 'C', a2, 25);
     }
@@ -144,7 +147,6 @@ function pairMini(b, a1, a2, s = {}) {
   const outer = s.arm ? 'dim' : '', shared = s.arm ? 'glow' : '';
   b.wedge('w1', o, 0, a1, R, { fill: FILL.orange, edge: C.orange, cls: s.blink ? 'blink' : '' });
   b.wedge('w2', v2, rot, rot + a2, R, { fill: FILL.aqua, edge: C.aqua, cls: s.blink ? 'blink2' : '' });
-  if (s.sq) b.square('sq', o, 0, 9);            // the right-angle mark of the two together, under the rays
   b.ray('a1', o, 0, L, { color: C.aqua, w: 4.5, cls: outer });
   b.ray('b1', o, a1, L, { color: C.sun, w: 4.5, cls: shared });
   b.ray('a2', v2, rot, L, { color: C.sun, w: 4.5, cls: shared });
@@ -152,12 +154,9 @@ function pairMini(b, a1, a2, s = {}) {
   b.dot('o1', o, { r: 4.5 });
   if (s.ring) b.pulse('ring', o);
   if (j < 0.98) b.dot('o2', v2, { r: 4.5 });
-  if (j < 0.4) {
-    b.text('v1', [o[0] + 10, o[1] - 19], `${a1}°`, { size: 20, color: TXT.orange });
-    b.text('v2', [v2[0] + 10, -19], `${a2}°`, { size: 20, color: TXT.aqua });
-  } else if (j > 0.92) {
-    b.text('v1', at(o, a1 / 2, R + 17), `${a1}°`, { size: 18, color: TXT.orange });
-    b.text('v2', at(o, a1 + a2 / 2, R + 17), `${a2}°`, { size: 18, color: TXT.aqua });
+  if (j < 0.4 || j > 0.92) {                          // (not while the two are moving together)
+    b.angleText('v1', o, 0, a1, R, `${a1}°`, { size: 20, color: TXT.orange });
+    b.angleText('v2', v2, rot, rot + a2, R, `${a2}°`, { size: 20, color: TXT.aqua });
   }
 }
 
@@ -191,8 +190,8 @@ function lineMini(b, { t = 65, other = 180, right = '', left = '' } = {}) {
   else { b.ray('oa', O, 0, 62, { color: C.aqua, w: 4.5 }); b.ray('ob', O, other, 62, { color: C.aqua, w: 4.5 }); }
   b.ray('oc', O, t, 56, { color: C.sun, w: 4.5 });
   b.dot('o', O, { r: 4.5 });
-  if (right) b.text('vr', at(O, t / 2, 42), right, { size: 17, color: TXT.orange });
-  if (left) b.text('vl', at(O, mid(t, other), 42), left, { size: 17, color: TXT.aqua });
+  if (right) b.angleText('vr', O, 0, t, 24, right, { size: 17, color: TXT.orange });
+  if (left) b.angleText('vl', O, t, other, 24, left, { size: 17, color: TXT.aqua });
 }
 
 // ---------------------------------------------------------------- the recall (deck slide 43)
@@ -257,8 +256,11 @@ const RECALL = [
       b.full('ab', O, 0, 72, { color: C.aqua, w: 4.5 });
       b.ray('oc', O, 65, 66, { color: C.sun, w: 4.5 });
       if (s.sw > 1) {
-        b.arc('sw', O, 0, s.sw, 46, { color: '#fff3b0', w: 4, cls: 'glow' });
-        b.text('swv', at(O, s.sw / 2, 62), deg(s.sw), { size: 17, color: '#fff3b0' });
+        // the two angles' edges light up in turn, each in its own colour: two angles making 180° together
+        const g = (6 / (46 * b.f.s)) * 180 / Math.PI, lit = { w: 4, cls: 'glow', ink: false, linecap: 'butt' };   // a clean gap at the arm
+        b.arc('sw', O, 0, Math.min(s.sw, 65 - g), 46, { color: TXT.orange, ...lit });
+        if (s.sw > 65 + g) b.arc('sw2', O, 65 + g, s.sw, 46, { color: TXT.aqua, ...lit });
+        b.angleText('swv', O, 0, s.sw, 46, deg(s.sw), { size: 17, color: '#fff3b0' });
       }
       b.dot('o', O, { r: 5 });
     },
@@ -289,8 +291,8 @@ const RECALL = [
       b.ray('q1', qv, 70, len, { color: C.sun, w: 4.5 });
       b.dot('pv', pv, { r: 4.5 });
       if (j < 0.98) b.dot('qv', qv, { r: 4.5 });
-      b.text('vp', at(pv, pr + 55, 40), '110°', { size: 15, color: TXT.aqua });
-      b.text('vq', at(qv, 35, 42), '70°', { size: 15, color: TXT.orange });
+      b.angleText('vp', pv, pr, pr + 110, 22, '110°', { size: 15, color: TXT.aqua });
+      b.angleText('vq', qv, 0, 70, 22, '70°', { size: 15, color: TXT.orange });
     },
     async play(v, c) {                       // 110° and 70° slide together: the outer arms make a straight line
       v.set({ j: 0, line: 0 });
@@ -312,8 +314,8 @@ const RECALL = [
       b.full('pq', O, 50, 66, { color: C.sun, w: 4.5 });
       if (s.sp >= 0) b.wedge('gc', O, s.sp, s.sp + 50, 34, { fill: 'rgba(255, 243, 176, .38)', edge: '#fff3b0' });
       if (s.eq) {
-        b.text('e1', at(O, 25, 46), '50°', { size: 15, color: TXT.orange });
-        b.text('e3', at(O, 205, 46), '50°', { size: 15, color: TXT.orange });
+        b.angleText('e1', O, 0, 50, 24, '50°', { size: 15, color: TXT.orange });
+        b.angleText('e3', O, 180, 230, 24, '50°', { size: 15, color: TXT.orange });
       }
       b.dot('o', O, { r: 4.5 });
     },
@@ -461,12 +463,13 @@ function pickGroup(c) {
 
 // one angle for the angle types step: arm OA (aqua) along the bottom, arm OB (sun) at d degrees. It is drawn
 // in (s.a: arm OA grows from O, s.b: arm OB grows along it, s.t: arm OB turns up to d degrees, opening the
-// angle). Once its type is found (s.lit) the angle is traced, and a right angle gets its square mark (s.sq)
+// angle). Once its type is found (s.lit) the angle is traced; a right angle is then marked by its square alone
+// (s.sq: the arc gives way to it, one mark for one angle)
 const TYPE_BOX = [-44, -14, 66, 62];
 function typeFig(b, d, s) {
   const a = s.a ?? 1, bb = s.b ?? 1, turn = d * (s.t ?? 1);
-  if (turn > 0.5) b.wedge('w', O, 0, turn, 24, { fill: FILL.orange, edge: C.orange, cls: s.lit ? 'trace' : '' });
-  if (s.sq) b.square('sq', O, 0, 11);           // the right-angle mark, under the arms
+  if (s.sq) b.square('sq', O, 0, 17, { color: C.orange, fill: FILL.orange, cls: 'flash' });   // the right-angle mark, under the arms
+  else if (turn > 0.5) b.wedge('w', O, 0, turn, 24, { fill: FILL.orange, edge: C.orange, cls: s.lit ? 'trace' : '' });
   if (a) b.ray('oa', O, 0, 60 * a, { color: C.aqua });
   if (bb) b.ray('ob', O, turn, 60 * bb, { color: C.sun });
   if (s.o ?? 1) b.dot('o', O, { r: 6 });
@@ -749,15 +752,18 @@ export const STEPS = [
       c.caption('Let’s measure both angles.');
       await drawLinear(c, v, 'angles');                   // the figure is drawn again as it is said
       await c.cue('measure');
+      // as with a real protractor, the needle always turns the same way, right to left: from OB round to OC
+      // (∠COB), then on from OC round to OA (∠AOC), counting each angle from 0
       v.s.prot = { r: 60, a0: 0, from: 0, needle: 0 };     // ∠COB: from OB (0°) round to OC
       await c.tween(1000, (k) => { v.s.prot.needle = 65 * k; v.s.right = deg(65 * k); v.draw(); }, 'inOut');
       c.sound.pop();
       await c.wait(250);
-      v.s.prot = { r: 60, a0: 0, from: 180, needle: 180 }; // ∠AOC: from OA (180°) back to OC
-      await c.tween(1100, (k) => { v.s.prot.needle = 180 - 115 * k; v.s.left = deg(115 * k); v.draw(); }, 'inOut');
+      v.s.prot = { r: 60, a0: 0, from: 65, needle: 65 };   // ∠AOC: on from OC round to OA (180°)
+      await c.tween(1100, (k) => { v.s.prot.needle = 65 + 115 * k; v.s.left = deg(115 * k); v.draw(); }, 'inOut');
       c.sound.pop();
       await c.wait(300);
-      v.set({ prot: null });
+      v.set({ prot: null, lift: 1 });                     // the protractor goes; the sizes settle by their arcs
+      await v.to({ lift: 0 }, 500, 'out');
       await c.said();
       c.caption('What do the two angles add up to?');
       await c.cue('add');
@@ -838,7 +844,7 @@ export const STEPS = [
       // along the two angles' edge, counting up to 180°
       // (the count goes once it has reached 180°: the sum under the figure says it, and the count would sit by ∠2)
       const sweep = async (ms) => {
-        const sw = { r: 40, from: 0, at: 0, label: '' };
+        const sw = { r: 40, from: 0, at: 0, label: '', split: v.s.t, colors: [TXT.orange, TXT.aqua] };   // ∠1, then ∠2
         v.set({ sweep: sw });
         await c.tween(ms, (k) => { sw.at = 180 * k; sw.label = deg(180 * k); v.draw(); }, 'inOut');
         c.spawn(async () => { await c.wait(700); if (v.s.sweep === sw) { sw.label = ''; v.draw(); } });
@@ -1028,30 +1034,45 @@ export const STEPS = [
     },
   },
 
-  // deck slides 31-33: which angle is opposite? The figure in the middle (in the projector's light), the
-  // questions on the right, one at a time, each with its list of angles: the second comes in once the first is
-  // answered. The question in focus is asked aloud and its angle lights up; a right answer lights the opposite
-  // angle in the same colour
+  // deck slides 31-33: which angle is opposite? The figure in the projector's light, the questions on the right,
+  // one at a time. Each question is written as a pair, [∠1] ✕ [?]: the ✕ is two crossing lines with two opposite
+  // angles marked, which is what "vertically opposite" means, so it needs no words. Under it, the angles it could
+  // be, always in view. A tap drops the choice into the ? slot: a wrong one shakes red, and on the figure the angle
+  // turns red and the arm it shares with the lit angle lights up while it is explained; the right one locks in
+  // green and on the figure the opposite angle lights up in the same colour. The second question comes in once
+  // the first is answered
   {
     id: 'opposite', ch: 4, gate: true, title: 'Opposite angles', lockHint: 'Find the opposite angle to go on.', readout: false,
     async run(c) {
       c.fig.box(...CROSS_BOX);
-      const v = c.view({ l: 1, q: 1, t: 55, pq: true, fill: ['dim', 'dim', 'dim', 'dim'], names: [1, 1, 1, 1], wcls: [] }, crossFig);
-      // k: the angle asked about, to: the one opposite it
+      const v = c.view({ l: 1, q: 1, t: 55, pq: true, fill: ['dim', 'dim', 'dim', 'dim'], names: [1, 1, 1, 1], wcls: [], arm: null }, crossFig);
+      // k: the angle asked about, to: the one opposite it; arms: for each angle next to it, the arm they share
       const ROWS = [
-        { k: 0, to: 2, name: '∠1', cls: 'o', fill: 'orange', cap: 'Which angle is opposite ∠1?', opts: ['∠2', '∠3', '∠4'], ans: '∠3',
+        { k: 0, to: 2, name: '∠1', cls: 'o', fill: 'orange', cap: 'Which angle is opposite ∠1?', opts: ['∠2', '∠3', '∠4'], ans: '∠3', arms: { '∠2': 55, '∠4': 0 },
           why: { '∠2': ['∠2 is next to ∠1: they share an arm.', 'Opposite angles only share the vertex.'], '∠4': ['∠4 is next to ∠1: they share an arm.', 'Look straight across the vertex.'] } },
-        { k: 1, to: 3, name: '∠2', cls: 'a', fill: 'aqua', cap: 'Which angle is opposite ∠2?', opts: ['∠1', '∠3', '∠4'], ans: '∠4',
+        { k: 1, to: 3, name: '∠2', cls: 'a', fill: 'aqua', cap: 'Which angle is opposite ∠2?', opts: ['∠1', '∠3', '∠4'], ans: '∠4', arms: { '∠1': 55, '∠3': 180 },
           why: { '∠1': ['∠1 is next to ∠2: they share an arm.', 'Look straight across O.'], '∠3': ['∠3 is next to ∠2: they share an arm.', 'Look straight across O.'] } },
       ];
-      const panel = h('<div class="eqs stack"></div>');   // each question over its list: a narrow panel
-      const asked = new Set();
-      let open = null, finish;
+      // the ✕: the two lines crossing, drawn as a textbook draws them, with the two opposite angles the question
+      // is about each marked by an arc in its colour (and a light fill under it)
+      const cross = (R) => {
+        const col = R.cls === 'o' ? '#ffb347' : '#5fe6f7';
+        const arcs = R.k === 0
+          ? ['M32.5 22A10.5 10.5 0 0 0 28 13.4', 'M11.5 22A10.5 10.5 0 0 0 16 30.6']   // ∠1 and ∠3
+          : ['M28 13.4A10.5 10.5 0 0 0 11.5 22', 'M16 30.6A10.5 10.5 0 0 0 32.5 22'];  // ∠2 and ∠4
+        const fill = arcs.map((d) => `<path d="M22 22L${d.slice(1)}Z" fill="${col}" fill-opacity=".3"/>`).join('');
+        const marks = arcs.map((d) => `<path class="pair__arc" d="${d}" stroke="${col}"/>`).join('');
+        return `<svg class="pair__x" viewBox="0 0 44 44" aria-hidden="true">${fill}`
+          + `<path class="pair__line" d="M3 22H41"/><path class="pair__line" d="M12.3 35.9L31.7 8.1"/>${marks}<circle cx="22" cy="22" r="2.2"/></svg>`;
+      };
+      const panel = h('<div class="eqs pairs"></div>');
+      let finish;
       const done = new Promise((r) => { finish = r; });
-      // the question in focus: the one whose list is open, or else the first not answered. Its row is lit, the
-      // other steps back; its angle lights up in its colour (answered pairs keep theirs), and it is asked aloud
+      const asked = new Set();
+      // the question in focus: the first not answered. Its row is lit; on the figure its angle lights up in its
+      // colour (answered pairs keep theirs), and it is asked aloud
       const focus = () => {
-        const R = open || ROWS.find((r) => !r.found);
+        const R = ROWS.find((r) => !r.found);
         ROWS.forEach((r) => {
           r.row.classList.toggle('is-focus', r === R);
           v.s.fill[r.k] = r === R || r.found ? r.fill : 'dim';
@@ -1061,36 +1082,69 @@ export const STEPS = [
         v.draw();
         if (R && !asked.has(R)) { asked.add(R); c.caption(R.cap); }
       };
-      const group = pickGroup(c);
       ROWS.forEach((R) => {
-        R.row = h(`<div class="eqs__row"><div class="eqs__line"><span class="eqs__eq"><span class="tag ${R.cls}">${angles(R.name)}</span><span class="op">is opposite</span></span></div></div>`);
-        R.row.querySelector('.eqs__line').appendChild(group.list({
-          label: `${R.name} is opposite`, options: R.opts, answer: R.ans, why: R.why,
-          onOpen: () => { open = R; focus(); },
-          onClose: () => { if (open === R) open = null; focus(); },
-          onRight: () => {
+        R.row = h(`<div class="eqs__row pair">
+          <div class="pair__eq" role="group" aria-label="${esc(R.name)} is vertically opposite which angle?">
+            <span class="tag ${R.cls}">${angles(R.name)}</span>${cross(R)}<span class="pair__slot" aria-live="polite">?</span>
+          </div>
+          <div class="pair__opts">${R.opts.map((o, i) => `<button type="button" class="pill pill--blue pick__opt pair__opt" data-v="${esc(o)}" style="--i:${i}"><span class="v">${angles(esc(o))}</span></button>`).join('')}</div>
+        </div>`);
+        const slot = R.row.querySelector('.pair__slot');
+        let busy = false;
+        R.row.querySelectorAll('.pair__opt').forEach((b) => b.addEventListener('click', async () => {
+          if (busy || R.found || b.disabled || !c.alive) return;
+          busy = true;
+          const val = b.dataset.v;
+          c.sound.tap();
+          await c.fly(b, slot, val, { cls: R.cls, ms: 420 });            // the choice drops into the ? slot
+          if (!c.alive) return;
+          if (val === R.ans) {                                          // right: it locks in, the opposite angle lights up
             R.found = true;
-            if (open === R) open = null;
+            slot.innerHTML = `<span class="tag ${R.cls}">${angles(esc(val))}</span>`;
+            slot.classList.add('is-filled');
             R.row.classList.add('is-right');
             R.row.classList.remove('is-focus');
-            v.s.fill[R.to] = R.fill;                         // the opposite angle lights up in the same colour, traced
+            c.sound.right();
+            c.burst(slot);
+            c.praise();
+            v.s.fill[R.to] = R.fill;
             v.s.wcls[R.to] = 'trace';
             v.draw();
             // one thing at a time: the answer and its praise, then the next question comes in and into focus
-            c.spawn(async () => {
-              await c.said();
-              const nextRow = ROWS.find((r) => !r.found);
-              if (nextRow?.row.classList.contains('is-later')) await reveal(c, panel, nextRow.row);
-              if (!open) focus();
-              if (ROWS.every((r) => r.found)) finish();
-            });
-          },
-        }).el);
-        panel.appendChild(R === ROWS[0] ? R.row : toCome(R.row));   // the questions after the first wait their turn
+            await c.said();
+            const next = ROWS.find((r) => !r.found);
+            if (next?.row.classList.contains('is-later')) await reveal(c, panel, next.row);
+            focus();
+            if (ROWS.every((r) => r.found)) finish();
+          } else {                                                      // wrong: it shakes red and is explained
+            b.disabled = true;
+            b.classList.add('is-wrong');
+            slot.innerHTML = angles(esc(val));
+            slot.classList.remove('shake'); void slot.offsetWidth; slot.classList.add('shake', 'is-wrong');
+            c.sound.wrong();
+            c.talk(R.why[val]);
+            const k = Number(val.replace('∠', '')) - 1, was = v.s.fill[k];
+            v.s.fill[k] = 'coral';                                      // on the figure: the angle turns red, the shared arm lights up
+            v.s.wcls[k] = 'flash';
+            v.s.arm = R.arms[val];
+            v.draw();
+            await c.wait(1100);
+            slot.classList.remove('is-wrong');
+            slot.textContent = '?';
+            busy = false;
+            await c.wait(1700);
+            if (v.s.arm === R.arms[val]) v.s.arm = null;
+            if (v.s.fill[k] === 'coral') v.s.fill[k] = was;
+            v.s.wcls[k] = '';
+            v.draw();
+          }
+          busy = false;
+        }));
+        panel.appendChild(R === ROWS[0] ? R.row : toCome(R.row));   // the second question waits its turn
       });
       asked.add(ROWS[0]);
       c.caption(ROWS[0].cap);
-      await c.cue();                                       // the questions come in as the first is asked
+      await c.cue();                                                    // the questions come in as the first is asked
       c.side(panel);
       focus();
       await c.until(done);
@@ -1112,9 +1166,10 @@ export const STEPS = [
       c.caption('Let’s measure the angles.');
       await drawCross(c, v, 'angles');                    // the figure is drawn again as it is said
       await c.cue('measure');
-      // the protractor on line AB: above it for ∠1 and ∠2, below it for ∠3 and ∠4; the needle swings from
-      // line AB to line PQ (at 55° and 235°)
-      const MEAS = [[0, 0, 0, 55], [1, 0, 180, 55], [2, 180, 180, 235], [3, 180, 360, 235]];
+      // the protractor on line AB: above it for ∠1 and ∠2, below it for ∠3 and ∠4. As with a real protractor
+      // the needle always turns the same way, right to left, one angle after the next: from AB to PQ (∠1), on
+      // to AB (∠2), on to PQ (∠3) and back to where it started (∠4), counting each angle from 0
+      const MEAS = [[0, 0, 0, 55], [1, 0, 55, 180], [2, 180, 180, 235], [3, 180, 235, 360]];
       for (const [k, a0, from, to] of MEAS) {
         v.s.prot = { r: 60, a0, from, needle: from };
         await c.tween(800, (e) => { v.s.prot.needle = lerp(from, to, e); v.s.vals[k] = deg(Math.abs(to - from) * e); v.draw(); }, 'inOut');
@@ -1122,7 +1177,8 @@ export const STEPS = [
         await c.wait(200);
       }
       await c.wait(300);
-      v.set({ prot: null });
+      v.set({ prot: null, lift: 1 });                     // the protractor goes; the sizes settle by their arcs
+      await v.to({ lift: 0 }, 500, 'out');
       await c.said();
       await c.wait(600);
       c.caption('What do you notice?');
@@ -1220,10 +1276,11 @@ export const STEPS = [
         return row;
       });
       const focusRow = (i) => rows.forEach((r, k) => r.classList.toggle('is-focus', k === i));
-      // the half turn a linear pair fills, along its edge, counting up to 180°; the count then goes (the working
-      // on the right says it, and the count would sit by ∠2)
-      const arc = async (a, z) => {
-        const sw = { r: 38, from: a, at: a, label: '' };
+      // the half turn a linear pair fills, along its two angles' edges, each in its own colour (split: where the
+      // first ends), counting up to 180°; the count then goes (the working on the right says it, and the count
+      // would sit by ∠2)
+      const arc = async (a, z, split, colors) => {
+        const sw = { r: 38, from: a, at: a, label: '', split, colors };
         v.s.sweep = sw;
         await c.tween(1100, (e) => { sw.at = lerp(a, z, e); sw.label = deg(180 * e); v.draw(); }, 'inOut');
         c.spawn(async () => { await c.wait(700); if (v.s.sweep === sw) { sw.label = ''; v.draw(); } });
@@ -1240,7 +1297,7 @@ export const STEPS = [
       v.set({ fill: ['orange', 'aqua', null, null], wcls: ['trace-rev', 'trace', '', ''], glow: 'ab' });   // a pair like doors
       c.side(panel);
       focusRow(0);
-      await arc(0, 180);
+      await arc(0, 180, 55, [TXT.orange, TXT.aqua]);          // ∠1, then ∠2
       await c.said();
       await pause();
 
@@ -1248,7 +1305,7 @@ export const STEPS = [
       await c.cue();
       v.set({ fill: [null, 'aqua', 'orange', null], wcls: ['', 'trace-rev', 'trace', ''], glow: 'pq', sweep: null });
       focusRow(1);
-      await Promise.all([reveal(c, panel, rows[1]), arc(55, 235)]);
+      await Promise.all([reveal(c, panel, rows[1]), arc(55, 235, 180, [TXT.aqua, TXT.orange])]);
       await c.said();
       await pause();
 
@@ -1299,7 +1356,7 @@ export const STEPS = [
     id: 'findThree', ch: 4, gate: true, title: 'Find all four', lockHint: 'Choose a value for each angle to go on.', readout: false,
     async run(c) {
       c.fig.box(...CROSS_VAL_BOX);
-      const v = c.view({ l: 1, q: 1, t: 68, pq: true, lr: 66, fill: ['orange', 'dim', 'dim', 'dim'], names: [0, 1, 1, 1], vals: ['68°', null, null, null], vcls: [], wcls: [], focus: null, uses: [] }, crossFig);
+      const v = c.view({ l: 1, q: 1, t: 68, pq: true, fill: ['orange', 'dim', 'dim', 'dim'], names: [0, 1, 1, 1], vals: ['68°', null, null, null], vcls: [], wcls: [], focus: null, uses: [] }, crossFig);
       c.caption('Can you find the other three angles if ∠1 is 68°?');
       // k is the angle in the figure
       const ROWS = [

@@ -167,11 +167,14 @@ class Builder {
   }
 
   // the little square that marks a right angle (a = direction of the first arm)
-  square(key, o, a, size = 16, { color = '#ffffff', cls = '' } = {}) {
+  // (fill: the square filled in, as an angle's sector is, for a right angle marked by its square alone)
+  square(key, o, a, size = 16, { color = '#ffffff', cls = '', fill = null } = {}) {
     const p1 = this.P(at(o, a, size)), p2 = this.P(at(at(o, a, size), a + 90, size)), p3 = this.P(at(o, a + 90, size));
     const d = `M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}L${p3[0]} ${p3[1]}`;
+    const [ox, oy] = this.P(o);
+    const inside = fill ? `<path d="M${ox} ${oy}L${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}L${p3[0]} ${p3[1]}Z" fill="${fill}"/>` : '';
     // a thin light line with a faint dark edge (drawn under the rays, so a ray inside the corner crosses it cleanly)
-    this.push(key, `<path class="ink" d="${d}" stroke-width="${n(3.6 * this.k)}" stroke-linejoin="round" opacity=".55"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${n(2 * this.k)}" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`, { cls });
+    this.push(key, `${inside}<path class="ink" d="${d}" stroke-width="${n(3.6 * this.k)}" stroke-linejoin="round" opacity=".55"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${n(2.4 * this.k)}" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>`, { cls, style: `--glow:${color}` });
   }
 
   dot(key, p, { r = 6, color = '#ffffff', cls = '' } = {}) {
@@ -187,22 +190,48 @@ class Builder {
   }
 
   // text with an ink outline; dx, dy are pixel nudges (scaled by k)
+  // A label is never drawn smaller than its figure's textMin (px), so it can be read; one that would still be too
+  // small to read (a card shrunk to a thumbnail) is left out until its figure is shown bigger again
   text(key, p, str, { size = 20, color = '#ffffff', font = 'num', dx = 0, dy = 0, anchor = 'middle', cls = '' } = {}) {
     const [x, y] = this.P(p);
-    const fs = size * this.k;
-    const at = `x="${n(x + dx * this.k)}" y="${n(y + dy * this.k)}" font-size="${n(fs)}" text-anchor="${anchor}" dominant-baseline="central"`;
-    let svg = `<text class="t t-${font}" ${at} fill="${color}" stroke-width="${n(Math.max(2.5, fs * 0.24))}">${esc(str)}</text>`;
+    const fs = Math.max(size * this.k, this.f.textMin());
+    const kt = fs / size;                                  // (its offset from its point grows with it)
+    if (fs < 12) return;
+    const at = `x="${n(x + dx * kt)}" y="${n(y + dy * kt)}" font-size="${n(fs)}" text-anchor="${anchor}" dominant-baseline="central"`;
+    // a thin space after the angle sign, so it and the number after it read as two (∠ 2), not one blob
+    const shown = String(str).replace(/∠/g, '∠\u2009');
+    let svg = `<text class="t t-${font}" ${at} fill="${color}" stroke-width="${n(Math.max(2.5, fs * 0.24))}">${esc(shown)}</text>`;
     // the borrowed angle sign is thin: draw it once more on top, stroked in its own colour
-    if (String(str).includes('∠')) {
+    if (shown.includes('∠')) {
       // (each piece repeats the centring: Safari does not hand dominant-baseline down to a tspan)
-      const parts = String(str).split('∠').map((p) => `<tspan dominant-baseline="central" fill="transparent">${esc(p)}</tspan>`);
+      const parts = shown.split('∠').map((p) => `<tspan dominant-baseline="central" fill="transparent">${esc(p)}</tspan>`);
       svg += `<text class="t-${font} t-ang" ${at}>${parts.join(`<tspan dominant-baseline="central" fill="${color}" stroke="${color}" stroke-width="${n(fs * 0.07)}">∠</tspan>`)}</text>`;
     }
     this.push(key, svg, { cls });
   }
 
-  // an arc stroke from a to b (anticlockwise) at radius r: traced turns, measured angles
-  arc(key, o, a, b, r, { color = '#fff3b0', w = 5, cls = '' } = {}) {
+  // an angle's label (its name or its size): in the middle of the angle from a to b, just outside its arc (radius
+  // r), as close to the arc as the label's own size lets it be, so it reads as that arc's label. A thin angle
+  // pushes it out until it clears both arms
+  angleText(key, o, a, b, r, str, opts = {}) {
+    const s = String(str), fs = Math.max((opts.size ?? 20) * this.k, this.f.textMin());
+    const u = fs / this.f.s;                                // its size in the figure's units
+    // about how wide and tall it is, in ems: the angle sign and the space after it, digits, the degree sign, and
+    // its dark outline all round
+    const em = [...s].reduce((sum, ch) => sum + (ch === '∠' ? 1.15 : ch === '°' ? 0.4 : 0.62), 0) + 0.24;
+    const w = em * u, hh = 1.04 * u;
+    const m = (a + b) / 2, half = Math.sin(Math.min(Math.abs(b - a), 180) / 2 * RAD);
+    const cm = Math.abs(Math.cos(m * RAD)), sm = Math.abs(Math.sin(m * RAD));
+    const along = cm * w / 2 + sm * hh / 2, across = sm * w / 2 + cm * hh / 2;   // its half size along the middle line, and across it
+    const gap = 9 / this.f.s;                               // a few pixels of room
+    let d = r + gap + along;
+    if (half > 0.01) d = Math.max(d, (across + gap) / half);
+    this.text(key, at(o, m, d), s, opts);
+  }
+
+  // an arc stroke from a to b (anticlockwise) at radius r: traced turns, measured angles. (ink: false leaves out
+  // its dark edge and linecap: 'butt' cuts its ends square, for a light laid over an angle's own edge)
+  arc(key, o, a, b, r, { color = '#fff3b0', w = 5, cls = '', ink = true, linecap = 'round' } = {}) {
     const sweep = b - a;
     if (sweep <= 0.3) return;
     const R = n(r * this.f.s), pa = this.P(at(o, a, r)), pb = this.P(at(o, b, r));
@@ -210,7 +239,8 @@ class Builder {
       ? `M${pa[0]} ${pa[1]}A${R} ${R} 0 1 0 ${this.P(at(o, a + 180, r)).join(' ')}A${R} ${R} 0 1 0 ${pa[0]} ${pa[1]}`
       : `M${pa[0]} ${pa[1]}A${R} ${R} 0 ${sweep > 180 ? 1 : 0} 0 ${pb[0]} ${pb[1]}`;
     const W = w * this.k;
-    this.push(key, `<path class="ink" d="${d}" stroke-width="${n(W * 1.9)}"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${n(W)}" stroke-linecap="round"/>`, { cls, style: `--glow:${color}` });
+    const edge = ink ? `<path class="ink" d="${d}" stroke-width="${n(W * 1.9)}"/>` : '';
+    this.push(key, `${edge}<path d="${d}" fill="none" stroke="${color}" stroke-width="${n(W)}" stroke-linecap="${linecap}"/>`, { cls, style: `--glow:${color}` });
   }
 
   // a holo protractor: a half ring from a0 to a0 + 180 with a tick every 10°
@@ -294,8 +324,9 @@ class Builder {
 }
 
 export class Figure {
-  constructor(host, { kMin = 0.8, kMax = 1.3, kRef = 1.65, pad = 16, label = '', build = true } = {}) {
+  constructor(host, { kMin = 0.8, kMax = 1.3, kRef = 1.65, pad = 16, label = '', build = true, textMin = 0 } = {}) {
     this.host = host;
+    this.textMin = typeof textMin === 'function' ? textMin : () => textMin;   // px: its labels' smallest size (text())
     this.builds = build;        // its angles sweep open as they come in or light up (build())
     this.kMin = kMin;
     this.kMax = kMax;

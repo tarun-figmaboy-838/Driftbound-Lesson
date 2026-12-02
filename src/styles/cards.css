@@ -117,6 +117,31 @@
 .eqs.stack .pick__menu::before { left: 50%; right: auto; translate: -50% 0; }
 .eqs.stack:has(.pick.is-open) { margin-bottom: 0; }
 
+/* the opposite-angle questions (steps.js: opposite): each written as a pair, [∠1] ✕ [?], the ✕ two crossing
+   lines with the two opposite angles marked (what "vertically opposite" means: no words needed), and under it
+   the angles it could be, always in view; a choice drops into the ? slot. An answered pair keeps its slot
+   filled in, green, and its choices go */
+.eqs.pairs { grid-template-columns: max-content; padding: 18px 20px 18px 34px; }
+.eqs__row.pair { display: flex; flex-direction: column; align-items: center; padding: 12px 16px 14px; }
+.pair__eq { display: flex; align-items: center; justify-content: center; gap: 14px;
+  font: 400 clamp(22px, .9rem + .9vw, 30px)/1 var(--font-display); color: #fff; letter-spacing: .02em; text-shadow: 0 2px 0 var(--ink); }
+.pair__x { width: 2.3em; height: 2.3em; flex: none; overflow: visible; filter: drop-shadow(0 2px 0 var(--ink)); }
+.pair__x .pair__line { fill: none; stroke: rgba(236, 249, 255, .95); stroke-width: 2.4; stroke-linecap: round; }
+.pair__x .pair__arc { fill: none; stroke-width: 2.8; stroke-linecap: round; }
+.pair__x circle { fill: #fff; }
+/* the slot: a dashed socket with a ? waiting in it; a wrong choice shows in it red for a moment */
+.pair__slot { display: inline-flex; align-items: center; justify-content: center; min-width: 2.5em; height: 1.4em; padding: 0 .35em 2px; border-radius: 999px; white-space: nowrap;
+  border: 2.5px dashed rgba(127, 243, 255, .75); color: rgba(255, 255, 255, .9); background: rgba(127, 243, 255, .08); }
+.eqs__row.is-focus .pair__slot { border-color: #ffd23f; animation: slot-wait 1.4s ease-in-out infinite; }
+@keyframes slot-wait { 50% { box-shadow: 0 0 14px rgba(255, 210, 63, .6); } }
+.pair__slot.is-wrong { border-style: solid; border-color: #ff7a6b; color: #ffb4a6; background: rgba(255, 106, 79, .16); animation: none; }
+.pair__slot.is-filled { border: 0; padding: 0; min-width: 0; height: auto; background: none; animation: none; }
+.pair__opts { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.pair__opt.pill { --cap: 22px; height: 46px; min-width: 76px; padding: 0 calc(var(--cap) + 2px) 3px; font-size: 19px; }
+.pair__opt:disabled { opacity: .55; }
+.eqs__row.pair.is-right .pair__opts { display: none; }
+.eqs__row.pair.is-later { padding: 0; }                    /* a question still to come holds no room at all */
+
 /* the proof: each line an equation, the = signs lined up (the left side ends at the =, the right side starts
    after it) */
 .eqs.proof { grid-template-columns: max-content max-content max-content; padding-left: 30px; }
