@@ -1035,9 +1035,8 @@ export const STEPS = [
   },
 
   // deck slides 31-33: which angle is opposite? The figure in the projector's light, the questions on the right,
-  // one at a time. Each question is written as a pair, [∠1] ✕ [?]: the ✕ is two crossing lines with two opposite
-  // angles marked, which is what "vertically opposite" means, so it needs no words. Under it, the angles it could
-  // be, always in view. A tap drops the choice into the ? slot: a wrong one shakes red, and on the figure the angle
+  // one at a time. Each question is written as maths, [∠1] = [?] (an angle equals the one opposite it), with the
+  // angles it could be under it, always in view. A tap drops the choice into the ? slot: a wrong one shakes red, and on the figure the angle
   // turns red and the arm it shares with the lit angle lights up while it is explained; the right one locks in
   // green and on the figure the opposite angle lights up in the same colour. The second question comes in once
   // the first is answered
@@ -1053,18 +1052,6 @@ export const STEPS = [
         { k: 1, to: 3, name: '∠2', cls: 'a', fill: 'aqua', cap: 'Which angle is opposite ∠2?', opts: ['∠1', '∠3', '∠4'], ans: '∠4', arms: { '∠1': 55, '∠3': 180 },
           why: { '∠1': ['∠1 is next to ∠2: they share an arm.', 'Look straight across O.'], '∠3': ['∠3 is next to ∠2: they share an arm.', 'Look straight across O.'] } },
       ];
-      // the ✕: the two lines crossing, drawn as a textbook draws them, with the two opposite angles the question
-      // is about each marked by an arc in its colour (and a light fill under it)
-      const cross = (R) => {
-        const col = R.cls === 'o' ? '#ffb347' : '#5fe6f7';
-        const arcs = R.k === 0
-          ? ['M32.5 22A10.5 10.5 0 0 0 28 13.4', 'M11.5 22A10.5 10.5 0 0 0 16 30.6']   // ∠1 and ∠3
-          : ['M28 13.4A10.5 10.5 0 0 0 11.5 22', 'M16 30.6A10.5 10.5 0 0 0 32.5 22'];  // ∠2 and ∠4
-        const fill = arcs.map((d) => `<path d="M22 22L${d.slice(1)}Z" fill="${col}" fill-opacity=".3"/>`).join('');
-        const marks = arcs.map((d) => `<path class="pair__arc" d="${d}" stroke="${col}"/>`).join('');
-        return `<svg class="pair__x" viewBox="0 0 44 44" aria-hidden="true">${fill}`
-          + `<path class="pair__line" d="M3 22H41"/><path class="pair__line" d="M12.3 35.9L31.7 8.1"/>${marks}<circle cx="22" cy="22" r="2.2"/></svg>`;
-      };
       const panel = h('<div class="eqs pairs"></div>');
       let finish;
       const done = new Promise((r) => { finish = r; });
@@ -1085,7 +1072,7 @@ export const STEPS = [
       ROWS.forEach((R) => {
         R.row = h(`<div class="eqs__row pair">
           <div class="pair__eq" role="group" aria-label="${esc(R.name)} is vertically opposite which angle?">
-            <span class="tag ${R.cls}">${angles(R.name)}</span>${cross(R)}<span class="pair__slot" aria-live="polite">?</span>
+            <span class="tag ${R.cls}">${angles(R.name)}</span><span class="op">=</span><span class="pair__slot" aria-live="polite">?</span>
           </div>
           <div class="pair__opts">${R.opts.map((o, i) => `<button type="button" class="pill pill--blue pick__opt pair__opt" data-v="${esc(o)}" style="--i:${i}"><span class="v">${angles(esc(o))}</span></button>`).join('')}</div>
         </div>`);

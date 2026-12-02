@@ -34,6 +34,7 @@
 .fig-svg .t-tag { font-family: var(--font-display); letter-spacing: .06em; fill: #ffffff; }
 .fig-svg .it { transition: opacity .26s ease; }
 .fig-svg .dim { opacity: .5; }   /* stepped back, still readable */
+.fig-svg .dim:has(> text) { opacity: .8; }   /* a label stepped back stays clearly readable */
 .fig-svg .glow { filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 10px var(--glow)); animation: glowpulse 1.6s ease-in-out infinite; }
 @keyframes glowpulse { 50% { filter: drop-shadow(0 0 2px var(--glow)) drop-shadow(0 0 4px var(--glow)); } }
 .fig-svg .blink { animation: blink 1.5s ease-in-out infinite; }
@@ -76,7 +77,8 @@
 .fig-svg .dashy path:last-child { stroke-dasharray: 2 9; }
 
 /* ---------------------------------------------------------------- readout and the deck's label box (HUD, bottom of the screen) */
-.readout { justify-self: center; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: .32em; max-width: 100%; min-height: 50px;
+.readout { translate: var(--fx, 0px) 0; transition: translate .65s cubic-bezier(.22, 1, .36, 1);   /* under the drawing (main.js) */
+  justify-self: center; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: .32em; max-width: 100%; min-height: 50px;
   padding: 6px 26px 7px; border-radius: 12px; white-space: nowrap;
   background: var(--glass); box-shadow: inset 0 0 0 1.5px var(--holo-line), 0 0 22px rgba(61, 220, 242, .22);
   font: 400 clamp(20px, .9rem + .9vw, 28px)/1.1 var(--font-display); letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }

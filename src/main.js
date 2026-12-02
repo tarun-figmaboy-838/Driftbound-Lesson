@@ -52,10 +52,13 @@ const fig = new Figure(els.fig, {
 // the projector stands under the drawing and lights it: when a panel comes in beside the drawing, the drawing
 // takes the room left of it and the projector glides along the floor to stay under it (hq.css: --px)
 const projector = document.querySelector('.projector');
+// and the row under the drawing (a sum, a name tag) stays under the drawing too (stage.css: --fx)
 function aimProjector() {
   const r = els.fig.getBoundingClientRect();
-  const px = r.width > 0 && els.stage.classList.contains('is-side') ? r.left + r.width / 2 - innerWidth / 2 : 0;
-  projector?.style.setProperty('--px', `${Math.round(px)}px`);
+  const side = r.width > 0 && els.stage.classList.contains('is-side');
+  const mid = r.left + r.width / 2, row = els.readout.parentElement.getBoundingClientRect();
+  projector?.style.setProperty('--px', `${Math.round(side ? mid - innerWidth / 2 : 0)}px`);
+  els.readout.style.setProperty('--fx', `${Math.round(side ? mid - (row.left + row.width / 2) : 0)}px`);
 }
 new ResizeObserver(aimProjector).observe(els.fig);
 new MutationObserver(aimProjector).observe(els.stage, { attributes: true, attributeFilter: ['class'] });
