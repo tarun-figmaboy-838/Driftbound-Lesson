@@ -73,9 +73,8 @@ function roomBelow() {
   els.glassIn.classList.remove('no-readout');
 }
 
-// the sum and the name tag stand side by side under the drawing (one above the other on a narrow phone): when
-// one of them comes in or goes, the other glides over to its new place instead of jumping there, and if the
-// row grows or shrinks the drawing glides to its new size
+// under the drawing the sum stands on top and the name tag under it: when one of them comes in or goes, the
+// other glides to its new place instead of jumping there, and the drawing glides to its new size
 function under(change) {
   const pair = [els.readout, els.tag];
   const was = pair.map((el) => (el.offsetParent ? el.getBoundingClientRect() : null));
@@ -351,7 +350,7 @@ function makeCtx(i, tk) {
       const was = els.readout.innerHTML;
       if (html) roomBelow();
       const show = () => { els.readout.innerHTML = angles(html || ''); };
-      if (!was !== !html) under(show);                     // it comes in or goes: the name tag beside it moves over
+      if (!was !== !html) under(show);                     // it comes in or goes: the name tag under it moves along
       else show();
       if (!was && html) ghost(els.readout);
     },
@@ -388,7 +387,7 @@ function makeCtx(i, tk) {
       el.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'ease-out' });
       burstAt(el, { count: 12, spread: 90 });
     },
-    // the deck's label box ("ADJACENT ANGLES"): under the drawing, beside the sum, which stays; or in its own
+    // the deck's label box ("ADJACENT ANGLES"): under the drawing, under the sum, which stays; or in its own
     // place (el: a .nametag a step keeps under a panel)
     stamp(text, el = null) {
       const box = el || els.tag;

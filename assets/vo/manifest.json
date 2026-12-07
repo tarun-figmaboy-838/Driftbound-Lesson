@@ -14,6 +14,7 @@
   "0d0efa4c",
   "0ea047b4",
   "0ee9fe4a",
+  "0fe7eb11",
   "100b7c62",
   "12e3d16c",
   "14a1c8fb",
@@ -50,7 +51,6 @@
   "6a12203e",
   "6a7336aa",
   "6adcb033",
-  "6c926c2a",
   "71a551d9",
   "7210b1cb",
   "75a38a54",
@@ -986,6 +986,22 @@
     2.04
    ]
   },
+  "0fe7eb11": {
+   "text": "Adjacent angles that add to 180° form a linear pair.",
+   "seconds": 5.43,
+   "words": [
+    0.35,
+    0.98,
+    1.469,
+    1.623,
+    1.85,
+    1.969,
+    3.611,
+    3.945,
+    4.04,
+    4.421
+   ]
+  },
   "3c0fa94f": {
    "text": "Tap the opposite angle to go on.",
    "seconds": 2.86,
@@ -1032,15 +1048,6 @@
     1.207,
     1.302,
     1.492
-   ]
-  },
-  "6c926c2a": {
-   "text": "Opposite pairs match.",
-   "seconds": 2.19,
-   "words": [
-    0.421,
-    0.802,
-    1.159
    ]
   },
   "97fcf9fe": {

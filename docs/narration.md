@@ -65,6 +65,7 @@ Which pair must form a linear pair?
 but they aren’t adjacent: no shared vertex, no shared arm.
 They’re adjacent, but 65° + 95° = 160°,
 so the outer arms don’t make a straight line.
+Adjacent angles that add to 180° form a linear pair.
 Tap the pair that must form a linear pair.
 What if two straight lines cross each other?
 Four different angles are formed.
@@ -84,7 +85,6 @@ Let’s measure the angles.
 What do you notice?
 55° and 125° are adjacent, but they are not equal.
 Vertically opposite angles are equal.
-Opposite pairs match.
 Pick what you notice to go on.
 Does that still happen if we rotate a line?
 Drag the line.

@@ -203,10 +203,12 @@ function adjMini(b, o, s = {}) {
 // a ray on a line (other = 180) or on a tilted arm (deck slide 28). mark: the two angles open again like doors
 // from their common arm and stay marked; line: the straight line is traced and lit up
 const LINM_BOX = [-72, -16, 72, 62];
-function lineMini(b, { t = 65, other = 180, right = '', left = '' } = {}) {
-  b.wedge('wr', O, 0, t, 24, { fill: FILL.orange, edge: C.orange });
-  b.wedge('wl', O, t, other, 24, { fill: FILL.aqua, edge: C.aqua });
-  if (other === 180) b.full('ab', O, 0, 64, { color: C.aqua, w: 4.5 });
+// (mark: the two angles open again like doors and stay marked; line: the straight line they stand on is traced
+// and lit up)
+function lineMini(b, { t = 65, other = 180, right = '', left = '', mark = false, line = false } = {}) {
+  b.wedge('wr', O, 0, t, 24, { fill: mark ? MARK.orange : FILL.orange, edge: C.orange, ew: mark ? 4.6 : 2.6, cls: mark ? 'glow trace-rev' : '' });
+  b.wedge('wl', O, t, other, 24, { fill: mark ? MARK.aqua : FILL.aqua, edge: C.aqua, ew: mark ? 4.6 : 2.6, cls: mark ? 'glow' : '' });
+  if (other === 180) b.full('ab', O, 0, 64, { color: C.aqua, w: 4.5, cls: line ? 'glow' : '' });
   else { b.ray('oa', O, 0, 62, { color: C.aqua, w: 4.5 }); b.ray('ob', O, other, 62, { color: C.aqua, w: 4.5 }); }
   b.ray('oc', O, t, 56, { color: C.sun, w: 4.5 });
   b.dot('o', O, { r: 4.5 });
@@ -1041,7 +1043,7 @@ export const STEPS = [
       await pause();
       // the rule first, then its name
       c.caption('Adjacent angles that add up to 180° form a linear pair.');
-      c.on('linear', () => c.repop());                     // "a linear pair": the name tag beside the sum pops again
+      c.on('linear', () => c.repop());                     // "a linear pair": the name tag under the sum pops again
       await c.cue('add');
       c.readout(`${S('a', '110°')}${OP('+')}${S('o', '70°')}${OP('=')}${S('g', '180°')}`);
       // the two angles' sizes jump out of the figure into their places in the sum, each to the place on its own
@@ -1058,6 +1060,7 @@ export const STEPS = [
       await c.said();
       await pause();
       c.caption('This is the converse of the linear pair axiom.');
+      c.on('linear', () => c.repop());                     // and again as "linear pair" is said once more
     },
   },
 
@@ -1066,9 +1069,9 @@ export const STEPS = [
     id: 'linearQ', ch: 3, gate: true, title: 'Which is a linear pair?', lockHint: 'Tap the pair that must form a linear pair.', readout: false,
     async run(c) {
       c.caption('Which pair must form a linear pair?');
-      await c.cards({
+      const res = await c.cards({
         items: [
-          { id: 'A', label: 'adjacent angles of 115° and 65° on one line', box: LINM_BOX, draw: (b) => lineMini(b, { t: 65, other: 180, right: '65°', left: '115°' }) },
+          { id: 'A', label: 'adjacent angles of 115° and 65° on one line', box: LINM_BOX, state: { mark: false, line: false }, draw: (b, s) => lineMini(b, { t: 65, other: 180, right: '65°', left: '115°', mark: s.mark, line: s.line }) },
           { id: 'B', label: 'separate angles of 65° and 115°', box: PAIR_BOX, draw: (b) => pairMini(b, 65, 115) },
           { id: 'C', label: 'adjacent angles of 65° and 95°', box: LINM_BOX, draw: (b) => lineMini(b, { t: 65, other: 160, right: '65°', left: '95°' }) },
         ],
@@ -1077,7 +1080,16 @@ export const STEPS = [
           B: ['65° + 115° = 180°,', 'but they aren’t adjacent: no shared vertex, no shared arm.'],
           C: ['They’re adjacent, but 65° + 95° = 160°,', 'so the outer arms don’t make a straight line.'],
         },
+        praise: 'Adjacent angles that add to 180° form a linear pair.',
       });
+      // why, as the praise says it: the two angles open again like doors and stay marked ("Adjacent angles"), and
+      // the straight line they stand on is traced and lit up ("form a linear pair")
+      const HINT = { hint: true };
+      await c.cue('Adjacent', HINT);
+      res.view.set({ mark: true });
+      await c.cue('linear', HINT);
+      res.view.set({ line: true });
+      await c.said();
     },
   },
 
@@ -1291,7 +1303,7 @@ export const STEPS = [
       c.caption('What do you notice?');
       const SAME = 'Vertically opposite angles are equal', NEXT = 'Adjacent angles are equal';
       await c.choose({
-        options: [SAME, NEXT], answer: SAME, praise: 'Opposite pairs match.',
+        options: [SAME, NEXT], answer: SAME,
         why: { [NEXT]: ['Not quite!', '55° and 125° are adjacent, but they are not equal.'] },
       });
       c.caption('Vertically opposite angles are equal.');
