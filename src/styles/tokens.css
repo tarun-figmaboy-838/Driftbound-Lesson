@@ -21,4 +21,7 @@
   --font-x: "Cambria Math", Cambria, Georgia, "Times New Roman", serif;
   --font-display: "Lilita One", "Noto Sans Math", "Fredoka", system-ui, sans-serif;
   --font-ui: "Fredoka", "Noto Sans Math", "Nunito", system-ui, sans-serif;
+  /* angles' names and sizes, and the maths written with them (on the figures, in the sums and the panels): Fredoka
+     at weight 600, rounded and open, so a name like ∠1 reads at a glance (the display font is too heavy for it) */
+  --font-math: "Fredoka", "Noto Sans Math", system-ui, sans-serif;
 }

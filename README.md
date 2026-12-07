@@ -86,8 +86,8 @@ docs/narration.md          every line the voice says, one per line (the script f
   to start), `c.on(word, fn)` does the same without holding up the script. Next lights up only once
   the narration has finished.
 - **Tracing:** a line or an angle that is highlighted (glow, blink, flash, or a `trace` class) has a
-  pen line drawn along it once as the highlight comes on, and an angle sweeps open behind the pen; a new
-  angle sweeps open as it comes in (`build()` in `src/engine/figure.js`; a figure made with
+  pen line drawn along it once as the highlight comes on (through a line's arrowheads, which light up as
+  the pen reaches them), and an angle sweeps open behind the pen; a new angle sweeps open as it comes in (`build()` in `src/engine/figure.js`; a figure made with
   `build: false` leaves its angles alone).
 - **Slow connections and slow computers:** the code is asked for all at once (`modulepreload` in
   index.html); the start screen's pictures come first, then the intro's, then the voice. The voice line

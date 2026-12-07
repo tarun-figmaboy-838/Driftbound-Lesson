@@ -12,6 +12,9 @@ This one is exactly a square corner.
 This one opens wider than a square corner.
 A right angle is exactly 90°.
 This one opens wider than that.
+Bigger than 90°.
+Smaller than 90°.
+Exactly 90°.
 Choose a type for each angle to go on.
 What if three rays start from the same point?
 We get two angles.
@@ -24,6 +27,7 @@ Which of these pairs are adjacent angles?
 They share a vertex and an arm,
 but the orange angle covers the blue one: they overlap.
 Same vertex, but no common arm: there’s a gap between the two angles.
+Common arm, no overlap.
 Tap the adjacent pair to go on.
 What happens if a ray starts from a point on a straight line?
 We get a pair of adjacent angles.
@@ -33,6 +37,7 @@ Let’s measure both angles.
 What do the two angles add up to?
 Not quite! Try again.
 Add the two angles and pick the total.
+A straight line!
 What happens if we move the ray?
 Drag point C.
 The angles change, but their total stays 180°.
@@ -44,43 +49,47 @@ This is called the linear pair axiom.
 Find the missing angle in this linear pair.
 Not quite!
 A linear pair always adds to 180°.
+Adds up to 180°.
 Pick the missing angle to go on.
 Which angle pair adds up to 180°?
 85° + 85° = 170°.
 We need a pair that adds up to 180°.
 100° + 70° = 170°.
-That’s correct!
 These two angles add up to 180°.
 What if these two angles were adjacent?
 These two angles are now adjacent.
 Look! Their non-common arms form a straight line.
 So, the angles form a linear pair.
-This is the converse of the linear pair axiom.
 Adjacent angles that add up to 180° form a linear pair.
+This is the converse of the linear pair axiom.
 Tap the pair that adds up to 180°.
 Which pair must form a linear pair?
 65° + 115° = 180°,
 but they aren’t adjacent: no shared vertex, no shared arm.
 They’re adjacent, but 65° + 95° = 160°,
 so the outer arms don’t make a straight line.
+Adjacent, on one line.
 Tap the pair that must form a linear pair.
 What if two straight lines cross each other?
 Four different angles are formed.
 Which angle is opposite ∠1?
+Tap it on the diagram.
 ∠2 is next to ∠1: they share an arm.
 Opposite angles only share the vertex.
 ∠4 is next to ∠1: they share an arm.
 Look straight across the vertex.
+Straight across O.
 Which angle is opposite ∠2?
 ∠1 is next to ∠2: they share an arm.
 Look straight across O.
 ∠3 is next to ∠2: they share an arm.
 These are vertically opposite angle pairs.
-Find the opposite angle to go on.
+Tap the opposite angle to go on.
 Let’s measure the angles.
 What do you notice?
 55° and 125° are adjacent, but they are not equal.
 Vertically opposite angles are equal.
+Opposite pairs match.
 Pick what you notice to go on.
 Does that still happen if we rotate a line?
 Drag the line.
@@ -105,9 +114,12 @@ But ∠3 is opposite ∠1.
 ∠4 is opposite ∠2, not ∠1.
 68° + 132° = 200°.
 ∠1 and ∠4 make a linear pair: 180°.
+Linear pair: 180°.
+Opposite ∠1.
+Opposite ∠2.
 Choose a value for each angle to go on.
 Let’s recall what we studied today.
-You learned all about angles!
+Amazing work! You know all about angles now!
 Great job!
 Well done!
 Amazing work!

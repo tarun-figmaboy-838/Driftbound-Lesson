@@ -31,6 +31,19 @@ function appear(g) {
 function trace(g, from = 0) {
   if (reduced()) return;
   if (!from) g._traced = performance.now();
+  // an arrowhead on the line lights up as the pen reaches it (data-at: how far along the line it is, 0 or 1),
+  // with a small pop, and fades with the rest of the tracing
+  g.querySelectorAll('.trace-head').forEach((p) => {
+    const at = 0.62 * Number(p.dataset.at || 0);
+    p.animate([
+      { opacity: 0, transform: 'scale(1)', offset: 0 },
+      ...(at > 0.05 ? [{ opacity: 0, transform: 'scale(1)', offset: at - 0.05 }] : []),
+      { opacity: 1, transform: 'scale(1.3)', offset: at },
+      { opacity: 1, transform: 'scale(1)', offset: Math.min(0.8, at + 0.12) },
+      { opacity: 1, transform: 'scale(1)', offset: 0.8 },
+      { opacity: 0, transform: 'scale(1)', offset: 1 },
+    ], { duration: Math.min(1700, 900 + (g.querySelector('.trace-light')?.getTotalLength?.() || 0) * 1.5), delay: -from, easing: 'ease-in-out', fill: 'both' });
+  });
   g.querySelectorAll('.trace-light').forEach((p) => {
     const L = p.getTotalLength?.() || 0;
     if (L < 4) return;
@@ -99,9 +112,11 @@ class Builder {
   // the tracing of a highlighted item (its outline d): a pen line and its glowing tip, on the top layer so
   // nothing drawn over the item hides it. It exists only while the item is highlighted, so it is traced as
   // the highlight comes on
-  light(key, d, w, color) {
+  // (heads: a line's arrowheads, each with how far along the line it is, 0 or 1, so each lights as the pen reaches it)
+  light(key, d, w, color, heads = []) {
     this.lights.push({ key: `${key}~trace`, cls: 'trace', attrs: null, style: `--glow:${color}`,
-      html: `<path class="trace-light" d="${d}" stroke-width="${n(w)}"/><path class="trace-light tip" d="${d}" stroke-width="${n(w * 2.6)}"/>` });
+      html: heads.map(([hd, at]) => `<path class="trace-head" d="${hd}" data-at="${at}"/>`).join('')
+        + `<path class="trace-light" d="${d}" stroke-width="${n(w)}"/><path class="trace-light tip" d="${d}" stroke-width="${n(w * 2.6)}"/>` });
   }
 
   // a straight stroke from p to q with a navy outline under it; arrowheads optional
@@ -115,10 +130,14 @@ class Builder {
       const bx = tx - dx * H, by = ty - dy * H, w2 = H * 0.58;
       return `M${n(tx)} ${n(ty)}L${n(bx - dy * w2)} ${n(by + dx * w2)}L${n(bx + dy * w2)} ${n(by - dx * w2)}Z`;
     };
-    const heads = [];
+    const heads = [], lit = [];
     let a = [x1, y1], b = [x2, y2];
-    if (end && L > H * 1.6) { heads.push(head(x2, y2, ux, uy)); b = [x2 - ux * H * 0.7, y2 - uy * H * 0.7]; }
-    if (start && L > H * 1.6) { heads.push(head(x1, y1, -ux, -uy)); a = [x1 + ux * H * 0.7, y1 + uy * H * 0.7]; }
+    // the pen runs from tip to tip, through the arrowheads (it stops half a pen-width short, so its round end
+    // ends on the point), and each arrowhead lights up as the pen reaches it
+    const pen = W * 0.55;
+    let ta = [x1, y1], tb = [x2, y2];
+    if (end && L > H * 1.6) { heads.push(head(x2, y2, ux, uy)); lit.push([heads.at(-1), 1]); b = [x2 - ux * H * 0.7, y2 - uy * H * 0.7]; tb = [x2 - ux * pen, y2 - uy * pen]; }
+    if (start && L > H * 1.6) { heads.push(head(x1, y1, -ux, -uy)); lit.push([heads.at(-1), 0]); a = [x1 + ux * H * 0.7, y1 + uy * H * 0.7]; ta = [x1 + ux * pen, y1 + uy * pen]; }
     const d = `M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}`;
     let html = '';
     if (!dash) {
@@ -129,7 +148,8 @@ class Builder {
     html += `<path d="${d}" stroke="${color}" stroke-width="${n(W)}" fill="none" stroke-linecap="round"${da}/>`;
     html += heads.map((hd) => `<path d="${hd}" fill="${color}" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
     this.push(key, html, { cls, style: `--glow:${color}` });
-    if (!dash && TRACE.test(cls)) this.light(key, d, W * 1.1, color);   // highlighted: traced end to end
+    // highlighted: traced end to end, arrowheads too
+    if (!dash && TRACE.test(cls)) this.light(key, `M${n(ta[0])} ${n(ta[1])}L${n(tb[0])} ${n(tb[1])}`, W * 1.1, color, lit);
   }
 
   ray(key, o, deg, len, opts = {}) { this.line(key, o, at(o, deg, len), { end: true, ...opts }); }
@@ -200,12 +220,14 @@ class Builder {
     const at = `x="${n(x + dx * kt)}" y="${n(y + dy * kt)}" font-size="${n(fs)}" text-anchor="${anchor}" dominant-baseline="central"`;
     // a thin space after the angle sign, so it and the number after it read as two (∠ 2), not one blob
     const shown = String(str).replace(/∠/g, '∠\u2009');
-    let svg = `<text class="t t-${font}" ${at} fill="${color}" stroke-width="${n(Math.max(2.5, fs * 0.24))}">${esc(shown)}</text>`;
-    // the borrowed angle sign is thin: draw it once more on top, stroked in its own colour
+    // a thin dark edge round it (enough to read it over the lines and the light, not so much it looks heavy)
+    let svg = `<text class="t t-${font}" ${at} fill="${color}" stroke-width="${n(Math.max(2.2, fs * 0.16))}">${esc(shown)}</text>`;
+    // the borrowed angle sign is thinner than the digit beside it: draw it once more on top, lightly stroked in
+    // its own colour, so the two match
     if (shown.includes('∠')) {
       // (each piece repeats the centring: Safari does not hand dominant-baseline down to a tspan)
       const parts = shown.split('∠').map((p) => `<tspan dominant-baseline="central" fill="transparent">${esc(p)}</tspan>`);
-      svg += `<text class="t-${font} t-ang" ${at}>${parts.join(`<tspan dominant-baseline="central" fill="${color}" stroke="${color}" stroke-width="${n(fs * 0.07)}">∠</tspan>`)}</text>`;
+      svg += `<text class="t-${font} t-ang" ${at}>${parts.join(`<tspan dominant-baseline="central" fill="${color}" stroke="${color}" stroke-width="${n(fs * 0.03)}">∠</tspan>`)}</text>`;
     }
     this.push(key, svg, { cls });
   }
@@ -272,11 +294,16 @@ class Builder {
       + `<text class="t-tag" x="${n(x)}" y="${n(y + fs * 0.04)}" font-size="${n(fs)}" text-anchor="middle" dominant-baseline="central">${esc(str)}</text>`, { cls: 'tagpop' });
   }
 
-  // an angle the student can tap, the sector {o, a, b, r}. Its outline glows on hover and keyboard focus.
-  tap(key, id, { o, a, b, r }, label) {
-    const R = n(r * this.f.s), [cx, cy] = this.P(o), pa = this.P(at(o, a, r)), pb = this.P(at(o, b, r));
-    const d = `M${cx} ${cy}L${pa[0]} ${pa[1]}A${R} ${R} 0 ${b - a > 180 ? 1 : 0} 0 ${pb[0]} ${pb[1]}Z`;
-    this.push(key, `<path class="glow-t" d="${d}"/><path class="hit" d="${d}"/>`, { cls: 'tap', attrs: { tabindex: '0', role: 'button', 'aria-label': label, 'data-tap': id } });
+  // an angle the student can tap, the sector {o, a, b, r} (r: as far out as a tap counts, rg: the angle's own size).
+  // A soft light covers the angle on hover and keyboard focus (cls 'is-hint': it lights up twice by itself, to show
+  // the angles can be tapped)
+  tap(key, id, { o, a, b, r, rg = r }, label, { cls = '' } = {}) {
+    const [cx, cy] = this.P(o);
+    const sector = (rr) => {
+      const R = n(rr * this.f.s), pa = this.P(at(o, a, rr)), pb = this.P(at(o, b, rr));
+      return `M${cx} ${cy}L${pa[0]} ${pa[1]}A${R} ${R} 0 ${b - a > 180 ? 1 : 0} 0 ${pb[0]} ${pb[1]}Z`;
+    };
+    this.push(key, `<path class="glow-t" d="${sector(rg)}"/><path class="hit" d="${sector(r)}"/>`, { cls: `tap ${cls}`.trim(), attrs: { tabindex: '0', role: 'button', 'aria-label': label, 'data-tap': id } });
   }
 
   // the hint hand (Figma AI art): rests on the hinted target (the first one) and presses it, with a

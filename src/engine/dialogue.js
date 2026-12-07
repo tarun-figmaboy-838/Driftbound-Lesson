@@ -110,8 +110,9 @@ export class Dialogue {
   // resolves when the voice says `word`: in the line being said, or the first line waiting to be said that
   // has it. With no word, when the last line waiting to be said starts. This is how the figure keeps time
   // with the narration: a part of the picture comes in the moment the voice names it. Resolves at once if
-  // no such line is coming (and when the line is skipped, cut off or cleared).
-  cue(word = '') {
+  // no such line is coming (and when the line is skipped, cut off or cleared). hint: the word is looked for in
+  // what is said to the student instead (a wrong answer explained: the figure shows the mistake as it is said)
+  cue(word = '', { hint = false } = {}) {
     const ps = [this.cur, ...this.queue].filter(Boolean);
     let p = null, n = 0;
     if (!word) {
@@ -119,7 +120,7 @@ export class Dialogue {
       if (p === this.cur && p.k > 0) p = null;             // already started
     } else {
       for (const q of ps) {
-        if (q.kind === 'hint') continue;                   // praise and hints are not what the figure follows
+        if ((q.kind === 'hint') !== hint) continue;        // praise and hints are not what the figure follows, unless asked
         n = wordIndex(q.text, word, q === this.cur ? q.k : 0);
         if (n >= 0) { p = q; break; }
       }

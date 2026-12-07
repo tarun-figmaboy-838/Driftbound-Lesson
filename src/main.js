@@ -73,17 +73,18 @@ function roomBelow() {
   els.glassIn.classList.remove('no-readout');
 }
 
-// praise when the student gets something right, in the narration line: only a word of praise ("Great job!",
-// "Well done!", "Amazing work!", in turn), no explanation after it; then the line goes back to the caption.
+// praise when the student gets something right, in the narration line: a word of praise ("Great job!",
+// "Well done!", "Amazing work!", in turn), then why it is right in a few words ("Exactly 90°."), on the same
+// line, so the student knows what made it right; then the line goes back to the caption.
 const PRAISE = ['Great job!', 'Well done!', 'Amazing work!'];   // the only words of praise, in turn
 vo.soon(PRAISE);                                          // said all the time: their recordings load first
 let praiseAt = 0;
-// (a step can say its own words of praise instead, such as "That’s correct!")
-function praise(own) {
-  const text = own || PRAISE[praiseAt++ % PRAISE.length];
+function praise(why) {
+  const word = PRAISE[praiseAt++ % PRAISE.length];
   dialogue.dropQueued();                                   // the question is answered: it need not be read now
   dialogue.play([                                         // a short hold after it: the lesson goes on
-    { text, mood: 'praise', hold: 0.6 },
+    { text: word, mood: 'praise', hold: why ? 0.15 : 0.6 },
+    why && { text: why, mood: 'praise', join: true, hold: 0.8 },
   ]);
 }
 
@@ -94,8 +95,8 @@ let token = null;
 let maxCh = 0;
 let syncDev = () => {};                  // ?dev=1: keeps the jump list on the step being shown
 
-// Overlays any figure can switch on through its state: a protractor measuring an angle (s.prot), a
-// glowing arc sweeping round (s.sweep) and a ghost copy of an angle turning round the vertex (s.spin).
+// Overlays any figure can switch on through its state: a protractor measuring an angle (s.prot) and a ghost copy
+// of an angle turning round the vertex (s.spin).
 function overlays(b, s) {
   const P = s.prot;
   if (P) {
@@ -105,20 +106,6 @@ function overlays(b, s) {
       b.arc('pr-arc', o, Math.min(P.from, P.needle), Math.max(P.from, P.needle), P.r * 0.6, { color: '#fff3b0', w: 4.5 });
       b.line('pr-needle', o, at(o, P.needle, P.r * 1.08), { color: '#ffffff', w: 3 });
     }
-  }
-  const Sw = s.sweep;
-  if (Sw && Sw.at > Sw.from) {
-    // the angles' own edges light up as it turns across them (r: their radius), the size counting up beside it.
-    // Two angles (split: where the first ends) light up each in its own colour (colors), cut clean a few pixels
-    // short of the arm they share: two angles adding up, never one big angle, and never touching
-    const o = Sw.o || [0, 0], cut = Sw.split ?? Infinity;
-    const gap = Sw.split != null ? (8 / (Sw.r * b.f.s)) * 180 / Math.PI : 0;
-    const [c1, c2] = Sw.colors || [Sw.color || '#fff3b0', Sw.color || '#fff3b0'];
-    const lit = { w: 3.5, cls: 'glow', ink: false, linecap: 'butt' };
-    b.arc('sw', o, Sw.from, Math.min(Sw.at, cut - gap), Sw.r, { color: c1, ...lit });
-    if (Sw.at > cut + gap) b.arc('sw2', o, cut + gap, Sw.at, Sw.r, { color: c2, ...lit });
-    // (the count sits a little further out than the angles' names, so it never covers one)
-    if (Sw.label) b.angleText('sw-v', o, Sw.from, Sw.at, Sw.r + 24, Sw.label, { size: 22, color: '#fff3b0' });
   }
   const G = s.spin;
   if (G) {
@@ -164,7 +151,24 @@ function resetStage() {
   els.readout.classList.remove('has-label');
   els.controls.replaceChildren();
   setCaption('');
+  sidePad();
 }
+
+// a panel beside the drawing: the two are one picture, centred on the screen with a little room between them,
+// so the panel sits by the drawing, not out at the edge. The drawing is as big as its height allows; the
+// room left over goes to the two sides alike (--side-pad). Phones have the panel under the drawing instead
+function sidePad() {
+  const v = els.stage;
+  if (!v.classList.contains('is-side') || document.documentElement.classList.contains('is-tall')) { v.style.removeProperty('--side-pad'); return; }
+  const [x0, y0, x1, y1] = fig.bx, pad = typeof fig.pad === 'function' ? fig.pad() : fig.pad;
+  const gap = parseFloat(getComputedStyle(v).columnGap) || 0;
+  const drawing = ((v.clientHeight - 2 * pad) / (y1 - y0)) * (x1 - x0) + 2 * pad;   // the drawing's width at full height
+  const spare = v.clientWidth - els.custom.offsetWidth - gap - drawing;
+  v.style.setProperty('--side-pad', `${Math.max(0, Math.floor(spare / 2))}px`);
+}
+const sideRO = new ResizeObserver(() => sidePad());
+sideRO.observe(els.stage);
+sideRO.observe(els.custom);
 
 // the ghost entrance (see the CSS): see-through and blurred, drifting up, then solid
 function ghost(el) {
@@ -248,9 +252,9 @@ function makeCtx(i, tk) {
   const later = (fn) => tk.cleanups.push(fn);
   const guard = (p) => new Promise((res, rej) => { p.then((v) => (tk.dead ? rej(CANCEL) : res(v)), rej); });
   const talk = (msg) => {
-    if (!msg || tk.dead) return;
+    if (!msg || tk.dead) return Promise.resolve();
     const lines = Array.isArray(msg) ? msg : [msg];
-    dialogue.play(lines.map((l) => (typeof l === 'string' ? { text: l, mood: 'hint' } : l)));
+    return dialogue.play(lines.map((l) => (typeof l === 'string' ? { text: l, mood: 'hint' } : l)));
   };
 
   const c = {
@@ -262,8 +266,9 @@ function makeCtx(i, tk) {
     say: (lines) => guard(dialogue.play(Array.isArray(lines) ? lines : [lines])),
     said: (max = 12000) => guard(dialogue.settled(max)),     // resolves once the narration has been said
     // resolves when the voice says `word` (no word: when the last caption starts), so a part of the figure,
-    // a label or a stamp comes in the moment the narration names it, never before
-    cue: (word) => guard(dialogue.cue(word)),
+    // a label or a stamp comes in the moment the narration names it, never before. { hint: true }: a word of
+    // what is said to the student (a wrong answer explained), so the figure shows the mistake as it is said
+    cue: (word, opts) => guard(dialogue.cue(word, opts)),
     // run fn when the voice says `word`, without holding up the script (for parts that overlap)
     on(word, fn) { c.spawn(async () => { await c.cue(word); await fn(); }); },
     talk,
@@ -283,11 +288,15 @@ function makeCtx(i, tk) {
         later(() => cancelAnimationFrame(raf));
       }));
     },
-    // a drawing with its own state; to() tweens numbers in the state and redraws every frame
-    view(state, draw, f = fig) {
+    // a drawing with its own state; to() tweens numbers in the state and redraws every frame. { still: true }:
+    // it is there at once, as the step before left it (its angles do not sweep open again)
+    view(state, draw, f = fig, { still = false } = {}) {
       const s = { ...state };
       const paint = () => f.draw((b) => { draw(b, s); overlays(b, s); });
+      const builds = f.builds;
+      if (still) f.builds = false;
       paint();
+      f.builds = builds;
       return {
         s,
         draw: paint,
@@ -347,14 +356,16 @@ function makeCtx(i, tk) {
       el.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'ease-out' });
       burstAt(el, { count: 12, spread: 90 });
     },
-    // the deck's label box ("ADJACENT ANGLES"), shown where the readout goes
-    stamp(text) {
-      roomBelow();
-      els.readout.classList.add('has-label');
-      els.readout.textContent = text;
-      ghost(els.readout);
+    // the deck's label box ("ADJACENT ANGLES"), shown where the readout goes; or in its own place (el: a
+    // .nametag a step keeps under a panel)
+    stamp(text, el = null) {
+      const box = el || els.readout;
+      if (el) el.classList.add('is-on');
+      else { roomBelow(); els.readout.classList.add('has-label'); }
+      box.textContent = text;
+      ghost(box);
       sound.stamp();
-      c.wait(200).then(() => burstAt(els.readout, { count: 12, spread: 130 })).catch(() => {});
+      c.wait(200).then(() => burstAt(box, { count: 12, spread: 130 })).catch(() => {});
     },
     praise,                                                 // the student did it: say so (see praise() above)
     stage(node) {
@@ -370,11 +381,12 @@ function makeCtx(i, tk) {
       later(() => { clearTimeout(t); fig.glideNext = false; });
       els.custom.replaceChildren(...(node ? [node] : []));
       els.stage.classList.toggle('is-side', !!node);
+      sidePad();                                           // (now, so the drawing glides once, straight to its place)
     },
     controls(...items) { els.controls.replaceChildren(...items.map((el, k) => entering(el, k))); },
 
-    // answer buttons; resolves with { wrong } once the right one is tapped
-    choose({ options, answer, fmt = (v) => `${v}`, why = {}, onWrong = null }) {
+    // answer buttons; resolves with { wrong } once the right one is tapped (praise: why it is right, in a few words)
+    choose({ options, answer, fmt = (v) => `${v}`, why = {}, praise: right = null, onWrong = null }) {
       return guard(new Promise((resolve) => {
         let wrong = 0;
         const btns = options.map((v) => {
@@ -390,7 +402,7 @@ function makeCtx(i, tk) {
               btns.forEach((o) => { if (o !== b && !o.disabled) o.classList.add('is-off'); });
               sound.right();
               burstAt(b);
-              praise();
+              praise(right);
               resolve({ wrong, value: v });
             } else {
               wrong++;
@@ -418,9 +430,9 @@ function makeCtx(i, tk) {
     // the middle; then it resolves with { wrong, view, card, unframe }. view is the card's figure;
     // unframe() lets the card's frame go and its figure grow to fill the screen, for a step whose next
     // idea uses that same figure (it carries on from there; an item's fillBox is the part of the drawing it
-    // then needs). praise: the step's own words of praise. onWrong(id, view, card): a wrong card shows its
-    // mistake on its figure while it is explained
-    cards({ items, answer, why = {}, praise: own = null, onWrong = null }) {
+    // then needs). praise: why the right card is right, in a few words. onWrong(id, view, card): a wrong card shows
+    // its mistake on its figure while it is explained
+    cards({ items, answer, why = {}, praise: right = null, onWrong = null }) {
       return guard(new Promise((resolve) => {
         let wrong = 0;
         const wrap = h('<div class="cards"></div>');
@@ -442,7 +454,7 @@ function makeCtx(i, tk) {
               cards.forEach((o) => { if (o !== card && !o.classList.contains('is-wrong')) o.classList.add('is-off'); });
               sound.right();
               burstAt(card, { count: 20, spread: 160 });
-              praise(own);
+              praise(right);
               settleCard(wrap, card).then(() => resolve({ wrong, view: views[it.id], card, unframe: () => unframeCard(wrap, card, it.figure, it.fillBox) }));
             } else {
               wrong++;

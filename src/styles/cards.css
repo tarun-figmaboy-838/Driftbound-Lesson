@@ -50,107 +50,88 @@
 .tcards .pick { transition: opacity .45s ease, transform .5s cubic-bezier(.34, 1.56, .64, 1); }
 .tcards.is-forming .pick { visibility: hidden; opacity: 0; transform: translateY(10px) scale(.9); }
 
-/* ---------------------------------------------------------------- the panel beside the figure: the questions on
-   the opposite angles, finding all four, the proof */
-/* a hologram card like the question cards (glass, a light edge, corner marks), as narrow as its lines so the
-   drawing beside it keeps the room. Each line is a slot: the slot in play glows gold with a pointer bouncing
-   beside it; one answered keeps its colours with a green rim; one still to come waits, faded. The = signs line
-   up, the lists after them */
-.eqs { position: relative; display: grid; grid-template-columns: max-content max-content; justify-content: center; align-content: center;
-  width: fit-content; max-width: 100%; margin: 0 auto; padding: 16px 16px 16px 30px; border-radius: 16px;
-  background: var(--glass); box-shadow: inset 0 0 0 1.5px var(--holo-line), 0 0 22px rgba(61, 220, 242, .22); }
-.eqs::before, .eqs::after { content: ''; position: absolute; width: 16px; height: 16px; border: 0 solid var(--holo); pointer-events: none; }
-.eqs::before { left: 6px; top: 6px; border-width: 2.5px 0 0 2.5px; }
-.eqs::after { right: 6px; bottom: 6px; border-width: 0 2.5px 2.5px 0; }
-.eqs__row { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; column-gap: 12px; padding: 8px 12px;
-  border-radius: 14px; background: rgba(127, 243, 255, .07); box-shadow: inset 0 0 0 1.5px rgba(127, 243, 255, .28);
-  transition: opacity .25s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease, background .25s ease; }
-.eqs__row + .eqs__row { margin-top: 10px; }
-.eqs__line { display: contents; }
-.eqs__eq { grid-column: 1; justify-self: end; display: flex; align-items: center; gap: .3em; white-space: nowrap;
-  font: 400 clamp(20px, .8rem + .8vw, 28px)/1.1 var(--font-display); color: #fff; letter-spacing: .02em; text-shadow: 0 2px 0 var(--ink); }
+/* ---------------------------------------------------------------- the panel beside the figure: the opposite
+   angles, finding all four, the proof */
+/* A board, not a card: solid navy, so the maths on it reads first and the drawing is what glows. A dark ring, a
+   light inner edge and a soft sheen on top (lit from above), a shadow under it; as narrow as its lines, so the
+   drawing keeps the room. Its lines are rows with a fine rule between them, no box round each. The row in play sits
+   on a soft gold band; a row still to come waits out of sight */
+.side-col { display: grid; justify-items: center; row-gap: 20px; }
+.eqs { position: relative; display: grid; grid-template-columns: max-content; width: fit-content; max-width: 100%; margin: 0 auto; padding: 10px; border-radius: 22px;
+  background: linear-gradient(180deg, #16357a, #0c2059 46%, #0a1a4a);
+  box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 1.5px rgba(127, 243, 255, .3), inset 0 2px 0 rgba(255, 255, 255, .12), 0 18px 36px rgba(2, 6, 32, .5), 0 0 30px rgba(61, 220, 242, .14); }
+.eqs::before { content: ''; position: absolute; inset: 3px 3px auto; height: 38%; border-radius: 19px 19px 50% 50% / 19px 19px 16px 16px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0)); }
+.eqs__row { position: relative; grid-column: 1 / -1; display: grid; align-items: center; padding: 12px 20px; border-radius: 14px;
+  transition: opacity .3s ease, background-color .3s ease, box-shadow .3s ease; }
+.eqs__row + .eqs__row { margin-top: 8px; }
+/* the fine rule between two rows (none beside the band of the row in play) */
+.eqs__row + .eqs__row::before { content: ''; position: absolute; left: 20px; right: 20px; top: -5px; height: 1.5px; border-radius: 1px; background: rgba(127, 243, 255, .16); transition: opacity .3s ease; }
+.eqs__row.is-focus::before, .eqs__row.is-focus + .eqs__row::before, .eqs__row.is-right + .eqs__row.is-right::before { opacity: 0; }
+.eqs__row.is-focus { background: rgba(255, 210, 63, .09); box-shadow: inset 0 0 0 1.5px rgba(255, 210, 63, .5); }
+/* a row that has not come in yet holds no room, but still sets the panel's width (reveal() in steps.js) */
+.eqs .eqs__row.is-later { visibility: hidden; max-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
 .eqs .o { color: #ffc46b; }
 .eqs .a { color: var(--holo); }
 .eqs .g { color: #d4ff7a; }
-.eqs .op { color: rgba(255, 255, 255, .78); }
-.eqs__eq > .op:only-of-type { font-size: .82em; }
-/* the angle being asked about: a coloured badge, its name in ink (white on these light colours is too faint) */
-.eqs .tag { display: inline-flex; align-items: center; padding: .08em .42em .14em; border-radius: 999px; color: var(--ink) !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
-  box-shadow: 0 0 0 2px var(--ink), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .22); }
-.eqs .tag.o { background: linear-gradient(180deg, #ffbf5e, #f08a16); }
-.eqs .tag.a { background: linear-gradient(180deg, #8ff6ff, #23b7da); }
-/* what is given: no slot, just the fact */
-.eqs__row.is-given { background: none; box-shadow: none; padding-top: 0; padding-bottom: 2px; }
-/* the slot in play */
-.eqs__row.is-focus { transform: scale(1.03); z-index: 2; background: rgba(255, 210, 63, .1);
-  box-shadow: inset 0 0 0 2px #ffd23f, 0 0 22px rgba(255, 197, 49, .4); }
-.eqs__row.is-focus::before { content: ''; position: absolute; left: -22px; top: 50%; width: 0; height: 0; margin-top: -9px;
-  border-style: solid; border-width: 9px 0 9px 13px; border-color: transparent transparent transparent #ffd23f; filter: drop-shadow(0 0 4px rgba(255, 197, 49, .8));
-  animation: nudge-in .7s ease-in-out infinite alternate; }
-@keyframes nudge-in { to { transform: translateX(5px); } }
-/* a slot still to come waits, faded; an answered one stays bright with a green rim */
-.eqs__row.is-dim:not(.is-right) { opacity: .5; }
-.eqs__row.is-right { background: rgba(141, 230, 70, .08); box-shadow: inset 0 0 0 2px rgba(141, 230, 70, .85), 0 0 16px rgba(141, 230, 70, .3); }
-/* a line that has not come in yet holds no room, but still sets the panel's width (reveal() in steps.js) */
-.eqs__row.is-later { visibility: hidden; max-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
-.eqs .pick__btn { width: 150px; min-width: 0; }   /* one width, Choose or the answer: the panel never changes size */
-/* in the panel the options open inside their own slot, on a line under it (the slot grows): they never cover
-   the next slot */
-.eqs .pick { display: contents; }
-.eqs .pick__btn { grid-column: 2; grid-row: 1; justify-self: start; }
-.eqs .pick__menu { position: static; grid-column: 1 / -1; grid-row: 2; justify-self: end; margin-top: 12px; transform: none; opacity: 1; visibility: visible; }
-.eqs .pick:not(.is-open) .pick__menu { display: none; }
-.eqs .pick.is-open .pick__menu { transform: none; animation: menu-in .32s cubic-bezier(.34, 1.56, .64, 1) both; }
-.eqs .pick__menu::before { left: auto; right: 58px; translate: 0 0; }
-@keyframes menu-in { from { opacity: 0; transform: translateY(-8px) scale(.85); } }
-/* the panel is as tall as its lines; a list that opens extends it downwards into the free room below, without
-   taking room in the layout (its line's height, --menu-h, is given back below it), so nothing round it moves */
-.eqs { --menu-h: 78px; }
-.eqs:has(.pick.is-open) { margin-bottom: calc(-1 * var(--menu-h)); }
+.eqs .op { color: rgba(255, 255, 255, .6); }
 
-/* a narrow panel: each line's statement over its list (the list's capsule as wide as the line; its options
-   open over the room below, like the lists on the angle cards, so the panel never changes size) */
-.eqs.stack { grid-template-columns: max-content; }
-.eqs.stack .eqs__eq { justify-self: start; }
-.eqs.stack .pick__btn { grid-column: 1; grid-row: 2; justify-self: stretch; width: auto; margin-top: 8px; }
-.eqs.stack .pick__menu { position: absolute; left: 50%; top: calc(100% + 12px); margin: 0; translate: -50% 0; }
-.eqs.stack .pick__menu::before { left: 50%; right: auto; translate: -50% 0; }
-.eqs.stack:has(.pick.is-open) { margin-bottom: 0; }
+/* an angle's name as a game piece: a rounded tile in the angle's colour, lit from the top (a light face, a darker lip
+   under it, a dark ring), its name in ink */
+.chip { display: inline-flex; align-items: center; justify-content: center; min-width: 2.7em; height: 1.62em; padding: 0 .45em .08em; border-radius: .45em;
+  font: 600 1em/1 var(--font-math); letter-spacing: .01em; white-space: nowrap;
+  background: linear-gradient(180deg, var(--c1), var(--c2));
+  box-shadow: 0 0 0 2px var(--ink), inset 0 -3px 0 var(--c3), inset 0 2px 0 rgba(255, 255, 255, .45); }
+.eqs .chip { color: var(--ink); }
+.chip.o { --c1: #ffd48a; --c2: #ffab45; --c3: #e07f1c; }
+.chip.a { --c1: #b5f8ff; --c2: #5cdcf3; --c3: #23a8cc; }
+.chip.is-in { animation: chip-in .45s cubic-bezier(.34, 1.56, .64, 1); }   /* it drops into its place */
+@keyframes chip-in { from { transform: scale(.6); } }
 
-/* the opposite-angle questions (steps.js: opposite): each written as maths, [∠1] = [?], and under it the angles
-   it could be, always in view; a choice drops into the ? slot. An answered one keeps its slot filled in, green,
-   and its choices go */
-.eqs.pairs { grid-template-columns: max-content; padding: 18px 20px 18px 34px; }
-.eqs__row.pair { display: flex; flex-direction: column; align-items: center; padding: 12px 16px 14px; }
-.pair__eq { display: flex; align-items: center; justify-content: center; gap: 14px;
-  font: 400 clamp(22px, .9rem + .9vw, 30px)/1 var(--font-display); color: #fff; letter-spacing: .02em; text-shadow: 0 2px 0 var(--ink); }
-/* the slot: a dashed socket with a ? waiting in it; a wrong choice shows in it red for a moment */
-.pair__slot { display: inline-flex; align-items: center; justify-content: center; min-width: 2.5em; height: 1.4em; padding: 0 .35em 2px; border-radius: 999px; white-space: nowrap;
-  border: 2.5px dashed rgba(127, 243, 255, .75); color: rgba(255, 255, 255, .9); background: rgba(127, 243, 255, .08); }
-.eqs__row.is-focus .pair__slot { border-color: #ffd23f; box-shadow: 0 0 12px rgba(255, 210, 63, .45); }   /* a steady glow: cheap to draw */
-.pair__slot.is-wrong { border-style: solid; border-color: #ff7a6b; color: #ffb4a6; background: rgba(255, 106, 79, .16); animation: none; }
-.pair__slot.is-filled { border: 0; padding: 0; min-width: 0; height: auto; background: none; animation: none; }
+/* a row of the opposite angles, [∠1] ⟷ [?], or of finding all four, [∠2] = [?] (with the sizes it could be under it,
+   while it is in play) */
+.eqs__row.pair { display: flex; flex-direction: column; align-items: center; padding: 16px 24px; }
+.pair__eq { display: flex; align-items: center; justify-content: center; gap: 16px;
+  font: 600 clamp(24px, 1rem + 1.1vw, 34px)/1 var(--font-math); color: #fff; }
+/* where the answer goes: a socket sunk into the board, a ? waiting in it, rimmed in gold while it is in play. A wrong
+   answer shows in it in red for a moment */
+.pair__slot { display: inline-flex; align-items: center; justify-content: center; min-width: 2.7em; height: 1.62em; padding: 0 .45em .08em; border-radius: .45em; white-space: nowrap;
+  color: rgba(255, 255, 255, .45); background: rgba(2, 8, 32, .55); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 1.5px rgba(127, 243, 255, .2);
+  transition: color .2s ease, box-shadow .2s ease; }
+.eqs__row.is-focus .pair__slot { color: #ffe27a; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 2px #ffd23f, 0 0 14px rgba(255, 210, 63, .35); }
+.eqs__row .pair__slot.is-wrong { color: #ffb4a6; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 2px #ff7a6b; }
+.pair__slot.is-filled { background: none; box-shadow: none !important; }
+.pair__val { display: inline-block; min-width: 2.7em; text-align: center; }   /* a size: as wide as a socket, so the = signs line up */
+/* the link between the two angles of a pair: an arrow both ways (each is opposite the other); lit in their colour
+   once the pair is found */
+.pair__link { width: 1.9em; height: .6em; flex: none; overflow: visible; fill: none; stroke: rgba(255, 255, 255, .42); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  transition: stroke .3s ease, filter .3s ease; }
+.eqs__row.is-focus .pair__link { stroke: rgba(255, 255, 255, .72); }
+.eqs__row.pair.is-right.o .pair__link { stroke: #ffc46b; filter: drop-shadow(0 0 5px rgba(255, 196, 107, .8)); }
+.eqs__row.pair.is-right.a .pair__link { stroke: var(--holo); filter: drop-shadow(0 0 5px rgba(127, 243, 255, .8)); }
 .pair__opts { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
 .pair__opt.pill { --cap: 22px; height: 46px; min-width: 76px; padding: 0 calc(var(--cap) + 2px) 3px; font-size: 19px; }
 .pair__opt:disabled { opacity: .55; }
-.eqs__row.pair.is-right .pair__opts { display: none; }
-.eqs__row.pair.is-later { padding: 0; }                    /* a question still to come holds no room at all */
-.eqs.pairs .eqs__row.pair:not(.is-focus) .pair__opts { display: none; }   /* only the line in play shows its choices */
-.eqs__row.pair.is-given { padding: 0 0 4px; }
+.eqs.pairs .eqs__row.pair:not(.is-focus) .pair__opts { visibility: hidden; max-height: 0; margin-top: 0; overflow: hidden; }   /* only the row in play shows its choices (the others' still set the panel's width, so it never changes) */
+.eqs__row.pair.is-given { padding-bottom: 12px; }
 
-/* the proof: each line an equation, the = signs lined up (the left side ends at the =, the right side starts
-   after it) */
-.eqs.proof { grid-template-columns: max-content max-content max-content; padding-left: 30px; }
-.proof .eqs__l, .proof .eqs__r { display: flex; align-items: center; gap: .3em; white-space: nowrap;
-  font: 400 clamp(19px, .75rem + .75vw, 26px)/1.1 var(--font-display); letter-spacing: .02em; text-shadow: 0 2px 0 var(--ink); }
+/* the proof: each line an equation, the = signs lined up (the left side ends at the =, the right side starts after
+   it). The line being said is lit, the lines before it step back a little, and the last line, the result, is boxed
+   in green, as an answer is */
+.eqs.proof { grid-template-columns: max-content max-content max-content; }
+.proof .eqs__row { grid-template-columns: subgrid; column-gap: 14px; padding: 10px 20px; }
+.proof .eqs__l, .proof .eqs__r, .proof .eqs__is { display: flex; align-items: center; gap: .32em; white-space: nowrap;
+  font: 600 clamp(20px, .8rem + .8vw, 27px)/1.15 var(--font-math); }
 .proof .eqs__l { grid-column: 1; justify-self: end; }
-.proof .eqs__is { grid-column: 2; font: 400 clamp(19px, .75rem + .75vw, 26px)/1.1 var(--font-display); text-shadow: 0 2px 0 var(--ink); }
+.proof .eqs__is { grid-column: 2; }
 .proof .eqs__r { grid-column: 3; justify-self: start; }
+.proof .eqs__row.is-past { opacity: .62; }
+.proof .eqs__row.is-right { background: rgba(141, 230, 70, .1); box-shadow: inset 0 0 0 2px #a6ec3c, 0 0 18px rgba(166, 236, 60, .3); }
 .proof .eqs__row.is-right .eqs__l, .proof .eqs__row.is-right .eqs__r { animation: proved .6s ease-out both; }
 @keyframes proved { 40% { transform: scale(1.12); } }
 /* a total that both lines share lights up */
-.eqs .lit { text-shadow: 0 2px 0 var(--ink), 0 0 14px rgba(212, 255, 122, .9); animation: lit 1s ease-in-out infinite alternate; }
-@keyframes lit { to { text-shadow: 0 2px 0 var(--ink), 0 0 4px rgba(212, 255, 122, .5); } }
+.eqs .lit { text-shadow: 0 0 14px rgba(212, 255, 122, .9); animation: lit 1s ease-in-out infinite alternate; }
+@keyframes lit { to { text-shadow: 0 0 4px rgba(212, 255, 122, .5); } }
 /* a term that cancels is struck out */
 .eqs .cut { position: relative; opacity: .5; transition: opacity .3s ease .2s; }
 .eqs .faint { opacity: .6; transition: opacity .4s ease .3s; }   /* a sign that goes with a cancelled term */

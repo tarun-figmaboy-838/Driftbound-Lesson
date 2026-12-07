@@ -31,31 +31,21 @@
 .is-tall .tcard .pick__menu { left: auto; right: 0; transform: translateY(-6px) scale(.96); transform-origin: 100% 0; gap: 5px; }
 .is-tall .tcard .pick__menu::before { left: auto; right: 40px; translate: 0 0; }
 .is-tall .tcard .pick.is-open .pick__menu { transform: none; }
-.is-tall .eqs .pick__menu { gap: 6px; padding: 6px; margin-top: 8px; }
 .is-tall .pick__opt.pill { --cap: 19px; height: 38px; font-size: 16px; }
-/* the answer panel on phones: compact, so the drawing above keeps most of the room */
-.is-tall .eqs { padding: 8px 10px 8px 20px; border-radius: 14px; }
-.is-tall .eqs__row + .eqs__row { margin-top: 6px; }
-.is-tall .eqs__row.is-later { margin-top: 0; }
-.is-tall .eqs__row { padding: 4px 8px 6px; column-gap: 8px; border-radius: 14px; }
-.is-tall .eqs__row.is-given { padding: 0; }
-.is-tall .eqs .pick__btn { --cap: 20px; height: 40px; width: 128px; min-width: 0; font-size: 16px; }
-.is-tall .eqs .pick__opt.pill { --cap: 18px; height: 34px; font-size: 15px; min-width: 60px; }
-.is-tall .eqs .tag { padding: .04em .36em .1em; }
-.is-tall .eqs__row.is-focus::before { left: -17px; border-width: 7px 0 7px 10px; margin-top: -7px; }
-.is-tall .eqs__eq { font-size: 18px; }
-.is-tall .eqs { --menu-h: 54px; }
-/* phones have no free room under the panel: it keeps the room an open list needs, so the list never runs off
-   the screen (a narrow panel's list hangs in that room) */
-.is-tall .eqs:has(.pick) { margin-bottom: var(--menu-h); }
-.is-tall .eqs:has(.pick.is-open) { margin-bottom: 0; }
-.is-tall .eqs.stack:has(.pick.is-open) { margin-bottom: var(--menu-h); }
-.is-tall .proof .eqs__l, .is-tall .proof .eqs__r, .is-tall .proof .eqs__is { font-size: 16px; }
-.is-tall .eqs.pairs { padding: 10px 12px 10px 24px; }
-.is-tall .eqs__row.pair { padding: 8px 10px 10px; }
+/* the panel on phones: compact, so the drawing above keeps most of the room */
+.is-tall .side-col { row-gap: 10px; }
+.is-tall .eqs { padding: 6px; border-radius: 16px; }
+.is-tall .eqs__row { padding: 6px 12px; }
+.is-tall .eqs__row + .eqs__row { margin-top: 4px; }
+.is-tall .eqs__row + .eqs__row::before { top: -3px; left: 12px; right: 12px; }
+.is-tall .eqs .eqs__row.is-later { margin-top: 0; padding-top: 0; padding-bottom: 0; }
+.is-tall .proof .eqs__row { padding: 5px 12px; column-gap: 8px; }
+.is-tall .proof .eqs__l, .is-tall .proof .eqs__r, .is-tall .proof .eqs__is { font-size: 17px; }
+.is-tall .eqs__row.pair { padding: 8px 12px; }
 .is-tall .pair__eq { font-size: 20px; gap: 10px; }
 .is-tall .pair__opts { margin-top: 10px; gap: 8px; }
 .is-tall .pair__opt.pill { --cap: 18px; height: 38px; min-width: 62px; font-size: 16px; }
+.is-tall .nametag { font-size: 16px; padding: 6px 16px 7px; }
 .is-tall .cards { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: minmax(0, 1fr); align-items: stretch; gap: 12px; padding: 2px 6px; }
 .is-tall .cards > span { aspect-ratio: auto; height: 100%; }
 .is-tall .cards.solved > span.kept { grid-column: 1; grid-row: 2; }
@@ -63,7 +53,7 @@
 .is-tall .cards.fill > span.kept { grid-row: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .holo--scan, .screen, .screen .fig, .projector__glow, .eqs__row.is-focus::before, .view.is-side > .custom, .view.is-side .eqs__row { animation: none !important; }
+  .holo--scan, .screen, .screen .fig, .projector__glow, .view.is-side > .custom, .view.is-side .eqs__row { animation: none !important; }
   .enter, .caption h1 .w.on { animation: none !important; opacity: 1; }
   .fig-svg .hint-hand, .fig-svg .hint-hand-wrap { animation: none; }
   .fig-svg .hand-ripple { animation: none; opacity: .6; }

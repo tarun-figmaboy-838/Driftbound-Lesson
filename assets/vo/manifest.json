@@ -1,6 +1,8 @@
 {
  "files": [
+  "018fed0d",
   "01aae066",
+  "03a3402c",
   "04ed37ec",
   "04ee6ea5",
   "05065d7b",
@@ -22,17 +24,20 @@
   "1a901644",
   "1ac9de9a",
   "1b2ad96a",
+  "23b9995d",
   "24bc538a",
   "26019e3b",
   "27736faa",
   "2c9c4fc8",
   "2f72cdaf",
+  "300dc80e",
   "3082762e",
   "30b95a92",
   "361301ab",
   "3a58934b",
   "3bbb9473",
-  "41283c4c",
+  "3c0fa94f",
+  "4133c046",
   "42b01449",
   "4779c1f9",
   "4abdfcab",
@@ -45,10 +50,12 @@
   "5bb3ab4b",
   "5d864adf",
   "5e3e291a",
+  "5ea3f59d",
   "616ca7a6",
   "6a12203e",
   "6a7336aa",
   "6adcb033",
+  "6c926c2a",
   "71a551d9",
   "7210b1cb",
   "75a38a54",
@@ -71,10 +78,10 @@
   "9e405912",
   "9f085352",
   "9f887c2b",
-  "a13354b9",
   "a1584191",
   "a5304083",
   "a612c25a",
+  "a8b97b5e",
   "a97b99f6",
   "ada7ed41",
   "af335174",
@@ -86,9 +93,9 @@
   "be54f44d",
   "bee6e148",
   "bfa0de1c",
-  "c16faeef",
   "c3a1425c",
   "c3a94694",
+  "c72426ef",
   "c780bfa4",
   "ca40d7c6",
   "cc025747",
@@ -98,12 +105,16 @@
   "da6d19bb",
   "dac1f606",
   "df631b30",
+  "e00834c9",
   "e426976f",
   "e7d11940",
   "e9b54d71",
   "e9c72379",
   "edd007ee",
   "f289d921",
+  "f343dbfe",
+  "f4f8ef72",
+  "f4f8ef91",
   "f52debfb",
   "f589ab63",
   "f6aac18c",
@@ -112,6 +123,7 @@
   "f78d4a9d",
   "f9010141",
   "f91b76c1",
+  "f9bbd765",
   "fb0fff7c",
   "fe4f5bb4"
  ],
@@ -530,21 +542,6 @@
     1.826
    ]
   },
-  "edd007ee": {
-   "text": "This is the converse of the linear pair axiom.",
-   "seconds": 3.86,
-   "words": [
-    0.373,
-    0.647,
-    0.802,
-    0.933,
-    1.802,
-    1.933,
-    2.04,
-    2.397,
-    2.635
-   ]
-  },
   "fe4f5bb4": {
    "text": "Adjacent angles that add up to 180° form a linear pair.",
    "seconds": 5.6,
@@ -560,6 +557,21 @@
     4.111,
     4.207,
     4.588
+   ]
+  },
+  "edd007ee": {
+   "text": "This is the converse of the linear pair axiom.",
+   "seconds": 3.86,
+   "words": [
+    0.373,
+    0.647,
+    0.802,
+    0.933,
+    1.802,
+    1.933,
+    2.04,
+    2.397,
+    2.635
    ]
   },
   "9e405912": {
@@ -776,15 +788,18 @@
     1.778
    ]
   },
-  "41283c4c": {
-   "text": "You learned all about angles!",
-   "seconds": 2.43,
+  "f9bbd765": {
+   "text": "Amazing work! You know all about angles now!",
+   "seconds": 3.52,
    "words": [
     0.373,
-    0.516,
-    0.838,
-    1.004,
-    1.29
+    0.897,
+    1.445,
+    1.552,
+    1.707,
+    1.861,
+    2.147,
+    2.564
    ]
   },
   "af335174": {
@@ -809,6 +824,17 @@
     2.429,
     2.584,
     2.703
+   ]
+  },
+  "f343dbfe": {
+   "text": "Tap it on the diagram.",
+   "seconds": 2.14,
+   "words": [
+    0.35,
+    0.635,
+    0.719,
+    0.814,
+    0.897
    ]
   },
   "0d0efa4c": {
@@ -847,6 +873,32 @@
     1.992
    ]
   },
+  "23b9995d": {
+   "text": "Bigger than 90°.",
+   "seconds": 2.43,
+   "words": [
+    0.373,
+    0.683,
+    0.873
+   ]
+  },
+  "e00834c9": {
+   "text": "Smaller than 90°.",
+   "seconds": 2.5,
+   "words": [
+    0.397,
+    0.802,
+    0.945
+   ]
+  },
+  "03a3402c": {
+   "text": "Exactly 90°.",
+   "seconds": 2.5,
+   "words": [
+    0.373,
+    0.945
+   ]
+  },
   "0693b5bd": {
    "text": "Tap the adjacent pair to go on.",
    "seconds": 2.74,
@@ -858,6 +910,16 @@
     1.492,
     1.588,
     1.778
+   ]
+  },
+  "4133c046": {
+   "text": "Common arm, no overlap.",
+   "seconds": 2.6,
+   "words": [
+    0.35,
+    0.683,
+    1.183,
+    1.397
    ]
   },
   "4d83384c": {
@@ -872,6 +934,15 @@
     1.564,
     1.802,
     1.897
+   ]
+  },
+  "018fed0d": {
+   "text": "A straight line!",
+   "seconds": 1.95,
+   "words": [
+    0.421,
+    0.504,
+    0.85
    ]
   },
   "ca40d7c6": {
@@ -899,6 +970,16 @@
     1.683
    ]
   },
+  "300dc80e": {
+   "text": "Adds up to 180°.",
+   "seconds": 2.95,
+   "words": [
+    0.397,
+    0.695,
+    0.85,
+    0.969
+   ]
+  },
   "a1584191": {
    "text": "Tap the pair that adds up to 180°.",
    "seconds": 3.88,
@@ -911,14 +992,6 @@
     1.623,
     1.778,
     1.897
-   ]
-  },
-  "a13354b9": {
-   "text": "That’s correct!",
-   "seconds": 1.83,
-   "words": [
-    0.445,
-    0.73
    ]
   },
   "3a58934b": {
@@ -936,16 +1009,26 @@
     2.04
    ]
   },
-  "c16faeef": {
-   "text": "Find the opposite angle to go on.",
-   "seconds": 2.83,
+  "a8b97b5e": {
+   "text": "Adjacent, on one line.",
+   "seconds": 2.43,
    "words": [
     0.373,
-    0.623,
-    0.754,
-    1.219,
-    1.588,
-    1.683,
+    1.016,
+    1.183,
+    1.421
+   ]
+  },
+  "3c0fa94f": {
+   "text": "Tap the opposite angle to go on.",
+   "seconds": 2.86,
+   "words": [
+    0.35,
+    0.611,
+    0.778,
+    1.242,
+    1.611,
+    1.707,
     1.897
    ]
   },
@@ -958,6 +1041,15 @@
     0.945,
     1.111,
     1.6
+   ]
+  },
+  "5ea3f59d": {
+   "text": "Straight across O.",
+   "seconds": 2.05,
+   "words": [
+    0.421,
+    0.671,
+    1.064
    ]
   },
   "08088065": {
@@ -982,6 +1074,15 @@
     1.207,
     1.302,
     1.492
+   ]
+  },
+  "6c926c2a": {
+   "text": "Opposite pairs match.",
+   "seconds": 2.19,
+   "words": [
+    0.421,
+    0.802,
+    1.159
    ]
   },
   "97fcf9fe": {
@@ -1009,6 +1110,31 @@
     1.85,
     1.945,
     2.111
+   ]
+  },
+  "c72426ef": {
+   "text": "Linear pair: 180°.",
+   "seconds": 3.31,
+   "words": [
+    0.397,
+    0.778,
+    1.409
+   ]
+  },
+  "f4f8ef91": {
+   "text": "Opposite ∠1.",
+   "seconds": 2.22,
+   "words": [
+    0.421,
+    0.861
+   ]
+  },
+  "f4f8ef72": {
+   "text": "Opposite ∠2.",
+   "seconds": 2.22,
+   "words": [
+    0.421,
+    0.861
    ]
   },
   "e7d11940": {
