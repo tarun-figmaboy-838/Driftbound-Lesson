@@ -23,7 +23,7 @@
 .rslot:not(.got), .rslot.away { display: none; }
 .recall.is-done .recall__stage { display: none; }
 /* the recall uses the whole screen: no readout row under it */
-.stage:has(.recall) > .readout { display: none; }
+.stage:has(.recall) > .under { display: none; }
 /* all five explained: the cards grow into the big collection, one row */
 .recall.is-done .rslot { position: relative; inset: auto; width: auto; height: auto; }
 .recall.is-done .recall__slots { display: grid; justify-content: center; align-content: center; gap: 18px; grid-auto-flow: row;

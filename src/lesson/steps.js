@@ -124,7 +124,8 @@ function joinFig(a1, a2) {
     const qv = [lerp(44, 0, j), 0];
     b.wedge('wp', pv, pr, pr + a1, 40, { fill: FILL.aqua, edge: C.aqua });
     b.wedge('wq', qv, 0, a2, 40, { fill: FILL.orange, edge: C.orange });
-    if (s.line) b.line('ab', [-150, 0], [150, 0], { color: C.aqua, start: true, end: true, cls: 'glow' });
+    // the outer arms lit up as one straight line: tip to tip just as long as the two arms, so it does not grow
+    if (s.line) b.line('ab', [-len, 0], [len, 0], { color: C.aqua, start: true, end: true, cls: 'glow' });
     else {
       b.ray('p1', pv, pr + a1, len, { color: C.aqua });
       b.ray('q0', qv, 0, len, { color: C.aqua });
@@ -181,11 +182,13 @@ const ADJ = {
 // A wrong card shows its mistake while it is explained, each part as the voice names it: s.ring rings the vertex,
 // s.arms lights arms (in gold), s.a sweeps the first angle open again (it spreads over the other one), s.ov lights
 // the part they share (they overlap), s.gap lights the room between two angles whose inner arms are not the same
-// arm (no common arm)
+// arm (no common arm). The right card shows why it is right: s.mark opens the two angles again like doors from
+// their common arm and keeps them marked (a stronger colour, a thick glowing arc)
 function adjMini(b, o, s = {}) {
   o.wedges.forEach(([a, z, f, r], k) => {
     const end = k === 0 ? a + (z - a) * (s.a ?? 1) : z;
-    b.wedge(`w${k}`, O, a, end, r, { fill: FILL[f], edge: EDGE[f] });
+    const m = s.mark && MARK[f];
+    b.wedge(`w${k}`, O, a, end, r, { fill: m || FILL[f], edge: EDGE[f], ew: m ? 4.6 : 2.6, cls: m ? (k === 0 ? 'glow trace-rev' : 'glow') : '' });
   });
   if (s.ov) b.wedge('ov', O, o.ov[0], o.ov[1], 30, { fill: 'rgba(255, 255, 255, .5)', edge: '#ffffff', cls: 'blink' });
   if (s.gap) b.wedge('gap', O, o.gap[0], o.gap[1], 40, { fill: 'rgba(255, 255, 255, .22)', edge: '#ffffff', cls: 'blink' });
@@ -197,7 +200,8 @@ function adjMini(b, o, s = {}) {
   if (s.ring) b.pulse('ring', O, { r: 12 });
 }
 
-// a ray on a line (other = 180) or on a tilted arm (deck slide 28)
+// a ray on a line (other = 180) or on a tilted arm (deck slide 28). mark: the two angles open again like doors
+// from their common arm and stay marked; line: the straight line is traced and lit up
 const LINM_BOX = [-72, -16, 72, 62];
 function lineMini(b, { t = 65, other = 180, right = '', left = '' } = {}) {
   b.wedge('wr', O, 0, t, 24, { fill: FILL.orange, edge: C.orange });
@@ -214,7 +218,7 @@ function lineMini(b, { t = 65, other = 180, right = '', left = '' } = {}) {
 
 const RECALL = [
   {
-    term: 'Angles', rule: 'When two rays start from the same point, an angle is formed.',
+    term: 'Angles', name: 'angle', rule: 'When two rays start from the same point, an angle is formed.',
     box: [-18, -18, 78, 70], start: { t: 0, ring: 0 },
     draw(b, s) {
       if (s.t > 0.5) b.wedge('w', O, 0, s.t, 28, { fill: FILL.orange, edge: C.orange });
@@ -236,7 +240,7 @@ const RECALL = [
     },
   },
   {
-    term: 'Adjacent angles', rule: 'Two angles which share the same vertex and a common arm without any overlap are called adjacent angles.',
+    term: 'Adjacent angles', name: 'adjacent', rule: 'Two angles which share the same vertex and a common arm without any overlap are called adjacent angles.',
     box: [-64, -16, 70, 70], start: { a: 0, b: 0, ring: 0, glow: 0, blink: 0 },
     draw(b, s) {
       if (s.a) b.wedge('w1', O, 0, 50 * s.a, 30, { fill: FILL.orange, edge: C.orange, cls: s.blink ? 'blink' : '' });
@@ -262,7 +266,7 @@ const RECALL = [
     },
   },
   {
-    term: 'Linear pair', rule: 'Angles of a linear pair always add up to 180°.',
+    term: 'Linear pair', name: 'linear', rule: 'Angles of a linear pair always add up to 180°.',
     box: [-76, -42, 76, 76], start: { w: 0, lab: 0, j: 0, tot: 0 },
     draw(b, s) {
       if (s.w) {
@@ -306,7 +310,7 @@ const RECALL = [
     },
   },
   {
-    term: 'Linear pair converse', rule: 'Adjacent angles that add up to 180° form a linear pair.',
+    term: 'Linear pair converse', name: 'linear', rule: 'Adjacent angles that add up to 180° form a linear pair.',
     box: [-100, -18, 78, 66], start: { j: 0, line: 0 },
     draw(b, s) {
       const j = s.j, len = 54;
@@ -336,7 +340,7 @@ const RECALL = [
     },
   },
   {
-    term: 'Vertically opposite angles', rule: 'Vertically opposite angles are equal.',
+    term: 'Vertically opposite angles', name: 'Vertically', rule: 'Vertically opposite angles are equal.',
     box: [-74, -58, 74, 58], start: { sp: -1, eq: 0 },
     draw(b, s) {
       [[0, 50, 'orange'], [50, 180, 'aqua'], [180, 230, 'orange'], [230, 360, 'aqua']].forEach(([a, z, f], k) => {
@@ -383,24 +387,9 @@ async function reveal(c, panel, row) {
 // ---------------------------------------------------------------- drawn again from the start
 // A step that explains draws its figure again from the start while its first sentence is said, so the student
 // sees it put together part by part before it is explained: the step sets up its figure as it will be (c.view),
-// and these take it apart at once (before anything is shown) and build it back up. Call them just after
+// and this takes it apart at once (before anything is shown) and builds it back up. Call it just after
 // c.caption(); word: the word of the sentence the angles wait for (none: they follow the lines straight away).
 // The lines draw out from O and the angles sweep open from one arm to the next, as everywhere in the lesson.
-
-// the straight line, the point O on it, the ray standing on it, then the two angles and their labels
-async function drawLinear(c, v, word = null) {
-  const end = { ...v.s };
-  v.set({ l: 0, c: 0, w: 0, o: 0, right: null, left: null });
-  await c.cue();
-  await v.to({ l: 1 }, 700, 'out');                     // the straight line
-  v.set({ o: 1 });                                       // the point on it
-  c.sound.pop();
-  await c.wait(250);
-  await v.to({ c: 1 }, 700, 'out');                     // the ray stands on it
-  if (word) await c.cue(word);
-  if (end.w) await v.to({ w: end.w }, 750, 'out');      // the two angles open
-  v.set({ right: end.right, left: end.left });
-}
 
 // one line, the other crossing it, the point O where they cross, then each angle in turn with its label
 async function drawCross(c, v, word = null) {
@@ -718,6 +707,8 @@ export const STEPS = [
       v.set({ ring: false, arm: true });
       await c.cue('overlap');
       v.set({ arm: false, blink: true });
+      await c.cue('adjacent');
+      c.repop();                                           // the name tag pops as its name is said again
       await c.said();
       await c.wait(600);
       v.set({ blink: false });
@@ -733,10 +724,10 @@ export const STEPS = [
     async run(c) {
       c.caption('Which of these pairs are adjacent angles?');
       const HINT = { hint: true };                         // (the words of the explanation, not of the caption)
-      await c.cards({
+      const res = await c.cards({
         items: ['A', 'B', 'C'].map((id) => ({ id, label: ADJ[id].label, box: ADJ_BOX, state: { a: 1, ov: false, gap: false, ring: false, arms: null }, draw: (b, s) => adjMini(b, ADJ[id], s) })),
         answer: 'B',
-        praise: 'Common arm, no overlap.',
+        praise: 'These two angles are adjacent.',
         why: {
           A: ['They share a vertex and an arm,', 'but the orange angle covers the blue one: they overlap.'],
           C: 'Same vertex, but no common arm: there’s a gap between the two angles.',
@@ -765,6 +756,14 @@ export const STEPS = [
           card.classList.remove('is-showing');
         }),
       });
+      // right: why, as the praise says it ("These two angles are adjacent."): the two angles open again like doors
+      // and stay marked, then the vertex they share rings and their common arm lights up
+      await c.cue('two', HINT);
+      res.view.set({ mark: true });
+      await c.cue('adjacent', HINT);
+      res.view.set({ ring: true, arms: [50] });
+      await c.said();
+      res.view.set({ ring: false });
     },
   },
 
@@ -775,7 +774,7 @@ export const STEPS = [
     id: 'linear', quiet: true, ch: 2, title: 'Linear pair',
     async run(c) {
       c.fig.box(...LIN_BOX);
-      const v = c.view({ l: 0, c: 0, w: 0, o: 0, ring: false, t: 58, glow: false }, linearFig);
+      const v = c.view({ l: 0, c: 0, w: 0, o: 0, ring: false, t: 65, glow: false }, linearFig);   // (the next step measures this same pair: 65° and 115°)
       const pause = () => c.wait(600);
       // each part as the voice names it: the line is there as the question starts, the ray comes out of a point on
       // it as "ray" is said, the point rings at "point" and the line lights up at "straight line"
@@ -814,9 +813,9 @@ export const STEPS = [
     id: 'linearSum', ch: 2, gate: true, title: 'Measure the linear pair', lockHint: 'Add the two angles and pick the total.',
     async run(c) {
       c.fig.box(...LIN_BOX);
-      const v = c.view({ l: 1, c: 1, w: 1, t: 65, right: null, left: null, prot: null }, linearFig);
+      // it goes on with the drawing of the screen before, as it was left (not drawn again)
+      const v = c.view({ l: 1, c: 1, w: 1, t: 65, right: null, left: null, prot: null }, linearFig, c.fig, { still: true });
       c.caption('Let’s measure both angles.');
-      await drawLinear(c, v, 'angles');                   // the figure is drawn again as it is said
       await c.cue('measure');
       // as with a real protractor, the needle always turns the same way, right to left: from OB round to OC
       // (∠COB), then on from OC round to OA (∠AOC), counting each angle from 0
@@ -835,19 +834,26 @@ export const STEPS = [
       await c.cue('add');
       c.readout(`${S('o', '65°')}${OP('+')}${S('a', '115°')}${OP('=')}${S('q', '?')}`);
       await c.choose({
-        options: [170, 180, 190], answer: 180, fmt: deg, praise: 'A straight line!',
+        options: [170, 180, 190], answer: 180, fmt: deg, praise: 'The angles add up to 180°.',
         why: {
           170: 'Not quite! Try again.',
           190: 'Not quite! Try again.',
         },
       });
-      // the two angles' sizes jump out of the figure into the sum's ?, merge there, and the total pops in
+      // why, as the praise says it ("The angles add up to 180°."): the two angles are marked, their sizes jump out
+      // of the figure into the sum's ? as "add up" is said, merge there, and the total pops in
+      const HINT = { hint: true };
+      await c.cue('angles', HINT);
+      v.set({ mark: true });
+      await c.cue('add', HINT);
       const q = c.els.readout.querySelector('.q');
       const label = (k) => c.fig.root.querySelector(`[data-k="${k}"] text`);
       await Promise.all([c.fly(label('vr'), q, '65°', { cls: 'o' }), c.fly(label('vl'), q, '115°', { cls: 'a', delay: 140 })]);
       c.readout(`${S('o', '65°')}${OP('+')}${S('a', '115°')}${OP('=')}${S('g', '180°')}`);
       c.total(c.els.readout.querySelector('.g'));
-      await c.wait(900);
+      await c.said();
+      v.set({ mark: false });
+      await c.wait(400);
     },
   },
 
@@ -965,21 +971,28 @@ export const STEPS = [
       const hint = (x) => c.readout(`${S(x === 'x' ? 'a x' : 'a', x)}${OP('+')}${S('o', '52°')}${OP('=')}${S('g', '180°')}`);
       let hinted = false;
       await c.choose({
-        options: [118, 128, 138], answer: 128, fmt: deg, praise: 'Adds up to 180°.',
+        options: [118, 128, 138], answer: 128, fmt: deg, praise: 'A linear pair always adds up to 180°.',
         why: {
           118: ['Not quite!', 'A linear pair always adds to 180°.'],
           138: ['Not quite!', 'A linear pair always adds to 180°.'],
         },
         onWrong: () => { if (!hinted) { hinted = true; hint('x'); } },
       });
-      // the answer jumps from its button onto the angle, where x was (and into the sum, if it is there)
-      const to = [c.fig.root.querySelector('[data-k="vl"] text')];
-      if (hinted) to.push(c.els.readout.querySelector('.x'));
-      await Promise.all(to.map((el, i) => c.fly(c.els.controls.querySelector('.ans.is-right'), el, '128°', { cls: 'a', delay: i * 140 })));
+      // the answer jumps from its button onto the angle, where x was. Then why, as the praise says it ("A linear
+      // pair always adds up to 180°."): the pair is marked, and its two sizes jump into 128° + 52° = 180°
+      const HINT = { hint: true };
+      await c.fly(c.els.controls.querySelector('.ans.is-right'), c.fig.root.querySelector('[data-k="vl"] text'), '128°', { cls: 'a' });
       v.set({ left: '128°' });
-      if (hinted) hint('128°');
       c.sound.pop();
-      await c.wait(900);
+      await c.cue('linear', HINT);
+      v.set({ mark: true });
+      await c.cue('adds', HINT);
+      c.readout(`${S('a', '128°')}${OP('+')}${S('o', '52°')}${OP('=')}${S('g', '180°')}`);
+      const [s128, s52, tot] = ['.a', '.o', '.g'].map((x) => c.els.readout.querySelector(x));
+      await jumpIn(c, [['vl', s128, '128°', 'a'], ['vr', s52, '52°', 'o']], tot);
+      await c.said();
+      v.set({ mark: false });
+      await c.wait(400);
     },
   },
 
@@ -997,7 +1010,6 @@ export const STEPS = [
       const res = await c.cards({
         items: Object.entries(PAIRS).map(([id, [a1, a2]]) => ({ id, label: `${a1}° and ${a2}°`, box: SEP_BOX, fillBox: JOIN_BOX, state: { j: 0 }, draw: joinFig(a1, a2) })),
         answer: 'A',
-        praise: 'Adds up to 180°.',
         why: { B: ['85° + 85° = 170°.', 'We need a pair that adds up to 180°.'], C: ['100° + 70° = 170°.', 'We need a pair that adds up to 180°.'] },
       });
       c.unlock();                                          // answered; Next lights up after the explanation
@@ -1029,6 +1041,7 @@ export const STEPS = [
       await pause();
       // the rule first, then its name
       c.caption('Adjacent angles that add up to 180° form a linear pair.');
+      c.on('linear', () => c.repop());                     // "a linear pair": the name tag beside the sum pops again
       await c.cue('add');
       c.readout(`${S('a', '110°')}${OP('+')}${S('o', '70°')}${OP('=')}${S('g', '180°')}`);
       // the two angles' sizes jump out of the figure into their places in the sum, each to the place on its own
@@ -1064,7 +1077,6 @@ export const STEPS = [
           B: ['65° + 115° = 180°,', 'but they aren’t adjacent: no shared vertex, no shared arm.'],
           C: ['They’re adjacent, but 65° + 95° = 160°,', 'so the outer arms don’t make a straight line.'],
         },
-        praise: 'Adjacent, on one line.',
       });
     },
   },
@@ -1120,9 +1132,9 @@ export const STEPS = [
       const v = c.view({ l: 1, q: 1, t: 55, pq: true, fill: ['dim', 'dim', 'dim', 'dim'], names: [1, 1, 1, 1], wcls: [], arm: null, ring: false, taps: null, tapHint: false }, crossFig);
       // k: the angle asked about, to: the one opposite it; arms: for each angle next to it, the arm they share
       const ROWS = [
-        { k: 0, to: 2, cls: 'o', fill: 'orange', cap: 'Which angle is opposite ∠1?', praise: 'Straight across O.', arms: { '∠2': 55, '∠4': 0 },
+        { k: 0, to: 2, cls: 'o', fill: 'orange', cap: 'Which angle is opposite ∠1?', arms: { '∠2': 55, '∠4': 0 },
           why: { '∠2': ['∠2 is next to ∠1: they share an arm.', 'Opposite angles only share the vertex.'], '∠4': ['∠4 is next to ∠1: they share an arm.', 'Look straight across the vertex.'] } },
-        { k: 1, to: 3, cls: 'a', fill: 'aqua', cap: 'Which angle is opposite ∠2?', praise: 'Straight across O.', arms: { '∠1': 55, '∠3': 180 },
+        { k: 1, to: 3, cls: 'a', fill: 'aqua', cap: 'Which angle is opposite ∠2?', arms: { '∠1': 55, '∠3': 180 },
           why: { '∠1': ['∠1 is next to ∠2: they share an arm.', 'Look straight across O.'], '∠3': ['∠3 is next to ∠2: they share an arm.', 'Look straight across O.'] } },
       ];
       const HINT = { hint: true };
@@ -1199,7 +1211,7 @@ export const STEPS = [
           R.row.classList.add('is-right');
           c.sound.right();
           c.burst(chip);
-          c.praise(R.praise);
+          c.praise();                                       // the word of praise alone, no reason after it
           // one thing at a time: the answer and its praise, then the next question comes in and into focus
           await c.said();
           const next = ROWS.find((r) => !r.found);
@@ -1373,7 +1385,7 @@ export const STEPS = [
         return row;
       });
       // the line being said is lit; the lines before it step back a little
-      const focusRow = (i) => rows.forEach((r, k) => { r.classList.toggle('is-focus', k === i); r.classList.toggle('is-past', k < i); });
+      const focusRow = (i) => rows.forEach((r, k) => { r.classList.toggle('is-focus', k === i); });
       // the two linear pairs: their lines come in empty but for their signs; each angle's name jumps out of the
       // figure into its place as the voice says it, and their total, 180°, comes in with "linear pair"
       const pairTerms = (row) => { const [t1, , t2] = row.querySelectorAll('.eqs__l > span'); return [t1, t2, row.querySelector('.eqs__r > span')]; };
@@ -1665,6 +1677,7 @@ export const STEPS = [
         k.el.classList.add('is-on');
         const [first, ...more] = [].concat(k.R.rule);     // a rule can come in pieces: the rest join the line
         c.caption(first, true);
+        c.on(k.R.name, () => c.repop(k.el.querySelector('b')));   // its title pops as the voice says its name
         if (more.length) c.say(more.map((t) => crew(t))).catch(() => {});
         await Promise.all([k.R.play(k.v, c), c.said()]);
         await c.wait(250);

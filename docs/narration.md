@@ -24,7 +24,7 @@ Which of these pairs are adjacent angles?
 They share a vertex and an arm,
 but the orange angle covers the blue one: they overlap.
 Same vertex, but no common arm: there’s a gap between the two angles.
-Common arm, no overlap.
+These two angles are adjacent.
 Tap the adjacent pair to go on.
 What happens if a ray starts from a point on a straight line?
 We get a pair of adjacent angles.
@@ -34,7 +34,7 @@ Let’s measure both angles.
 What do the two angles add up to?
 Not quite! Try again.
 Add the two angles and pick the total.
-A straight line!
+The angles add up to 180°.
 What happens if we move the ray?
 Drag point C.
 The angles change, but their total stays 180°.
@@ -46,7 +46,7 @@ This is called the linear pair axiom.
 Find the missing angle in this linear pair.
 Not quite!
 A linear pair always adds to 180°.
-Adds up to 180°.
+A linear pair always adds up to 180°.
 Pick the missing angle to go on.
 Which angle pair adds up to 180°?
 85° + 85° = 170°.
@@ -65,7 +65,6 @@ Which pair must form a linear pair?
 but they aren’t adjacent: no shared vertex, no shared arm.
 They’re adjacent, but 65° + 95° = 160°,
 so the outer arms don’t make a straight line.
-Adjacent, on one line.
 Tap the pair that must form a linear pair.
 What if two straight lines cross each other?
 Four different angles are formed.
@@ -75,7 +74,6 @@ Tap it on the diagram.
 Opposite angles only share the vertex.
 ∠4 is next to ∠1: they share an arm.
 Look straight across the vertex.
-Straight across O.
 Which angle is opposite ∠2?
 ∠1 is next to ∠2: they share an arm.
 Look straight across O.

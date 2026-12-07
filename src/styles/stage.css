@@ -96,15 +96,17 @@
 .fig-svg .dashy path:last-child { stroke-dasharray: 2 9; }
 
 /* ---------------------------------------------------------------- readout and the deck's label box (HUD, bottom of the screen) */
-.readout { translate: var(--fx, 0px) 0; transition: translate .65s cubic-bezier(.22, 1, .36, 1);   /* under the drawing (main.js) */
-  justify-self: center; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: .32em; max-width: 100%; min-height: 50px;
+/* the row under the drawing: the sum and the name tag side by side, or one above the other when there is no room */
+.under { translate: var(--fx, 0px) 0; transition: translate .65s cubic-bezier(.22, 1, .36, 1);   /* under the drawing (main.js) */
+  justify-self: center; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; max-width: 100%; min-height: 50px; }
+.readout { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: .32em; max-width: 100%; min-height: 50px;
   padding: 6px 26px 7px; border-radius: 12px; white-space: nowrap;
   background: var(--glass); box-shadow: inset 0 0 0 1.5px var(--holo-line), 0 0 22px rgba(61, 220, 242, .22);
   font: 600 clamp(20px, .9rem + .9vw, 28px)/1.1 var(--font-math); letter-spacing: .01em; color: #fff; font-variant-numeric: tabular-nums; }
-.readout:empty { visibility: hidden; }
+.readout:empty { display: none; }
 /* a step that has nothing to show there gives the row's room to the figure (main.js: readout: false) */
 .stage.no-readout { grid-template-rows: auto minmax(0, 1fr); }
-.stage.no-readout > .readout { display: none; }
+.stage.no-readout > .under { display: none; }
 /* a number on its way from one place to another (out of an angle into the sum, from an answer onto its angle) */
 .fly { position: fixed; z-index: 45; translate: -50% -50%; pointer-events: none; white-space: nowrap; color: #fff;
   font: 600 clamp(22px, 1rem + .9vw, 30px)/1 var(--font-math); letter-spacing: .01em;
@@ -118,9 +120,12 @@
 .readout .op { color: rgba(255, 255, 255, .65); }
 .readout .q { font-size: 1.12em; }   /* the unknown: ? */
 .readout .x { font-family: var(--font-x); font-style: italic; font-weight: 700; }   /* the unknown x */
-.readout.has-label, .nametag { font-family: var(--font-display); font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--holo); text-shadow: 0 0 12px rgba(127, 243, 255, .7);
+.nametag { font-family: var(--font-display); font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--holo); text-shadow: 0 0 12px rgba(127, 243, 255, .7);
   box-shadow: inset 0 0 0 1.5px var(--holo), 0 0 26px rgba(61, 220, 242, .45); }
 /* the deck's label for the lines of a panel, under the panel (steps.js: opposite): it holds its place, unseen, until
    it is stamped in */
 .nametag { visibility: hidden; padding: 8px 24px 9px; border-radius: 12px; white-space: nowrap; background: var(--glass); font-size: clamp(18px, .8rem + .7vw, 26px); line-height: 1.1; }
 .nametag.is-on { visibility: visible; }
+/* the name tag under the drawing: as tall as the sum beside it, and only there once it is stamped in */
+.under > .nametag.is-on { display: flex; align-items: center; min-height: 50px; padding: 6px 26px 7px; font-size: clamp(20px, .9rem + .9vw, 28px); }
+.under > .nametag:not(.is-on) { display: none; }

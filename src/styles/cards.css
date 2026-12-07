@@ -58,8 +58,8 @@
    on a soft gold band; a row still to come waits out of sight */
 .side-col { display: grid; justify-items: center; row-gap: 20px; }
 .eqs { position: relative; display: grid; grid-template-columns: max-content; width: fit-content; max-width: 100%; margin: 0 auto; padding: 10px; border-radius: 22px;
-  background: linear-gradient(180deg, #16357a, #0c2059 46%, #0a1a4a);
-  box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 1.5px rgba(127, 243, 255, .3), inset 0 2px 0 rgba(255, 255, 255, .12), 0 18px 36px rgba(2, 6, 32, .5), 0 0 30px rgba(61, 220, 242, .14); }
+  background: linear-gradient(180deg, #1f4a9e, #143380 46%, #10296a);
+  box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 2px rgba(127, 243, 255, .55), inset 0 2px 0 rgba(255, 255, 255, .18), 0 18px 36px rgba(2, 6, 32, .5), 0 0 34px rgba(61, 220, 242, .3); }
 .eqs::before { content: ''; position: absolute; inset: 3px 3px auto; height: 38%; border-radius: 19px 19px 50% 50% / 19px 19px 16px 16px; pointer-events: none;
   background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0)); }
 .eqs__row { position: relative; grid-column: 1 / -1; display: grid; align-items: center; padding: 12px 20px; border-radius: 14px;
@@ -74,7 +74,7 @@
 .eqs .o { color: #ffc46b; }
 .eqs .a { color: var(--holo); }
 .eqs .g { color: #d4ff7a; }
-.eqs .op { color: rgba(255, 255, 255, .6); }
+.eqs .op { color: rgba(255, 255, 255, .85); }
 
 /* an angle's name as a game piece: a rounded tile in the angle's colour, lit from the top (a light face, a darker lip
    under it, a dark ring), its name in ink */
@@ -116,8 +116,8 @@
 .eqs__row.pair.is-given { padding-bottom: 12px; }
 
 /* the proof: each line an equation, the = signs lined up (the left side ends at the =, the right side starts after
-   it). The line being said is lit, the lines before it step back a little, and the last line, the result, is boxed
-   in green, as an answer is */
+   it). The line being said is lit; the lines before it stay as clear as it, so the whole proof can be read; and the
+   last line, the result, is boxed in green, as an answer is */
 .eqs.proof { grid-template-columns: max-content max-content max-content; }
 .proof .eqs__row { grid-template-columns: subgrid; column-gap: 14px; padding: 10px 20px; }
 .proof .eqs__l, .proof .eqs__r, .proof .eqs__is { display: flex; align-items: center; gap: .32em; white-space: nowrap;
@@ -125,7 +125,6 @@
 .proof .eqs__l { grid-column: 1; justify-self: end; }
 .proof .eqs__is { grid-column: 2; }
 .proof .eqs__r { grid-column: 3; justify-self: start; }
-.proof .eqs__row.is-past { opacity: .62; }
 .proof .eqs__row.is-right { background: rgba(141, 230, 70, .1); box-shadow: inset 0 0 0 2px #a6ec3c, 0 0 18px rgba(166, 236, 60, .3); }
 .proof .eqs__row.is-right .eqs__l, .proof .eqs__row.is-right .eqs__r { animation: proved .6s ease-out both; }
 @keyframes proved { 40% { transform: scale(1.12); } }
@@ -133,8 +132,8 @@
 .eqs .lit { text-shadow: 0 0 14px rgba(212, 255, 122, .9); animation: lit 1s ease-in-out infinite alternate; }
 @keyframes lit { to { text-shadow: 0 0 4px rgba(212, 255, 122, .5); } }
 /* a term that cancels is struck out */
-.eqs .cut { position: relative; opacity: .5; transition: opacity .3s ease .2s; }
-.eqs .faint { opacity: .6; transition: opacity .4s ease .3s; }   /* a sign that goes with a cancelled term */
+.eqs .cut { position: relative; opacity: .75; transition: opacity .3s ease .2s; }      /* struck out, still readable */
+.eqs .faint { opacity: .75; transition: opacity .4s ease .3s; }   /* a sign that goes with a cancelled term */
 .eqs .cut::after { content: ''; position: absolute; left: -3px; right: -3px; top: 50%; height: 3px; border-radius: 2px; background: #ff7a6b; transform-origin: left; animation: strike .45s ease-out both; }
 @keyframes strike { from { transform: scaleX(0); } }
 

@@ -19,7 +19,7 @@ const $ = (id) => document.getElementById(id);
 
 const els = {
   caption: $('caption'), stage: $('view'), fig: $('fig'), custom: $('custom'),
-  readout: $('readout'), controls: $('controls'), glassIn: $('glass-in'),
+  readout: $('readout'), tag: $('tag'), under: $('under'), controls: $('controls'), glassIn: $('glass-in'),
   next: $('next'), nextWrap: $('next-wrap'), back: $('back'), mute: $('mute'),
 };
 
@@ -56,9 +56,9 @@ const projector = document.querySelector('.projector');
 function aimProjector() {
   const r = els.fig.getBoundingClientRect();
   const side = r.width > 0 && els.stage.classList.contains('is-side');
-  const mid = r.left + r.width / 2, row = els.readout.parentElement.getBoundingClientRect();
+  const mid = r.left + r.width / 2, row = els.under.parentElement.getBoundingClientRect();
   projector?.style.setProperty('--px', `${Math.round(side ? mid - innerWidth / 2 : 0)}px`);
-  els.readout.style.setProperty('--fx', `${Math.round(side ? mid - (row.left + row.width / 2) : 0)}px`);
+  els.under.style.setProperty('--fx', `${Math.round(side ? mid - (row.left + row.width / 2) : 0)}px`);
 }
 new ResizeObserver(aimProjector).observe(els.fig);
 new MutationObserver(aimProjector).observe(els.stage, { attributes: true, attributeFilter: ['class'] });
@@ -71,6 +71,29 @@ function roomBelow() {
   fig.glideNext = true;
   setTimeout(() => { fig.glideNext = false; }, 900);
   els.glassIn.classList.remove('no-readout');
+}
+
+// the sum and the name tag stand side by side under the drawing (one above the other on a narrow phone): when
+// one of them comes in or goes, the other glides over to its new place instead of jumping there, and if the
+// row grows or shrinks the drawing glides to its new size
+function under(change) {
+  const pair = [els.readout, els.tag];
+  const was = pair.map((el) => (el.offsetParent ? el.getBoundingClientRect() : null));
+  const tall = els.under.offsetHeight;
+  change();
+  if (els.under.offsetHeight !== tall) {
+    fig.glideNext = true;
+    setTimeout(() => { fig.glideNext = false; }, 900);
+  }
+  if (reduced()) return;
+  pair.forEach((el, i) => {
+    if (!was[i] || !el.offsetParent) return;
+    const now = el.getBoundingClientRect();
+    const dx = was[i].left - now.left, dy = was[i].top - now.top;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+      el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+  });
 }
 
 // praise when the student gets something right, in the narration line: a word of praise ("Great job!",
@@ -148,7 +171,8 @@ function resetStage() {
   els.custom.replaceChildren();
   els.stage.classList.remove('is-custom', 'is-side');
   els.readout.replaceChildren();
-  els.readout.classList.remove('has-label');
+  els.tag.replaceChildren();
+  els.tag.classList.remove('is-on');
   els.controls.replaceChildren();
   setCaption('');
   sidePad();
@@ -158,15 +182,22 @@ function resetStage() {
 // so the panel sits by the drawing, not out at the edge. The drawing is as big as its height allows; the
 // room left over goes to the two sides alike (--side-pad). Phones have the panel under the drawing instead
 function sidePad() {
-  const v = els.stage;
+  const v = els.stage, panel = els.custom;
+  panel.style.removeProperty('zoom');
   if (!v.classList.contains('is-side') || document.documentElement.classList.contains('is-tall')) { v.style.removeProperty('--side-pad'); return; }
+  // a panel taller than the room beside the drawing (a short window: a laptop screen set to 125 % or 150 %) is
+  // shrunk, all of it alike, until it fits, so it is never cut off at the bottom or pushed up over the narration
+  const fit = Math.min(1, (v.clientHeight - 8) / (panel.offsetHeight || 1));
+  if (fit < 1) panel.style.zoom = fit.toFixed(3);
   const [x0, y0, x1, y1] = fig.bx, pad = typeof fig.pad === 'function' ? fig.pad() : fig.pad;
   const gap = parseFloat(getComputedStyle(v).columnGap) || 0;
   const drawing = ((v.clientHeight - 2 * pad) / (y1 - y0)) * (x1 - x0) + 2 * pad;   // the drawing's width at full height
-  const spare = v.clientWidth - els.custom.offsetWidth - gap - drawing;
+  const spare = v.clientWidth - panel.offsetWidth * fit - gap - drawing;
   v.style.setProperty('--side-pad', `${Math.max(0, Math.floor(spare / 2))}px`);
 }
-const sideRO = new ResizeObserver(() => sidePad());
+// (on the next frame: sidePad can resize the panel itself, which a ResizeObserver must not do while it reports)
+let sideAsk = 0;
+const sideRO = new ResizeObserver(() => { cancelAnimationFrame(sideAsk); sideAsk = requestAnimationFrame(sidePad); });
 sideRO.observe(els.stage);
 sideRO.observe(els.custom);
 
@@ -319,8 +350,9 @@ function makeCtx(i, tk) {
     readout(html) {
       const was = els.readout.innerHTML;
       if (html) roomBelow();
-      els.readout.classList.remove('has-label');
-      els.readout.innerHTML = angles(html || '');
+      const show = () => { els.readout.innerHTML = angles(html || ''); };
+      if (!was !== !html) under(show);                     // it comes in or goes: the name tag beside it moves over
+      else show();
       if (!was && html) ghost(els.readout);
     },
     // a number jumps from one place to another, so the student sees where it goes (out of an angle into the
@@ -356,16 +388,26 @@ function makeCtx(i, tk) {
       el.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'ease-out' });
       burstAt(el, { count: 12, spread: 90 });
     },
-    // the deck's label box ("ADJACENT ANGLES"), shown where the readout goes; or in its own place (el: a
-    // .nametag a step keeps under a panel)
+    // the deck's label box ("ADJACENT ANGLES"): under the drawing, beside the sum, which stays; or in its own
+    // place (el: a .nametag a step keeps under a panel)
     stamp(text, el = null) {
-      const box = el || els.readout;
-      if (el) el.classList.add('is-on');
-      else { roomBelow(); els.readout.classList.add('has-label'); }
-      box.textContent = text;
+      const box = el || els.tag;
+      const show = () => { box.textContent = text; box.classList.add('is-on'); };
+      if (el) show();
+      else { roomBelow(); under(show); }
       ghost(box);
       sound.stamp();
       c.wait(200).then(() => burstAt(box, { count: 12, spread: 130 })).catch(() => {});
+    },
+    // a name tag pops again as the voice says its name again (el: a name tag of its own, as for stamp())
+    repop(el = null) {
+      const box = el || els.tag;
+      if (reduced() || !box) return;
+      box.animate([
+        { scale: '1', filter: 'brightness(1)' }, { scale: '1.14', filter: 'brightness(1.6)', offset: 0.35 },
+        { scale: '.98', filter: 'brightness(1.1)', offset: 0.7 }, { scale: '1', filter: 'brightness(1)' },
+      ], { duration: 520, easing: 'ease-out' });
+      sound.pop();
     },
     praise,                                                 // the student did it: say so (see praise() above)
     stage(node) {
