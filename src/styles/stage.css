@@ -56,12 +56,19 @@
 @keyframes ring { from { transform: scale(.7); opacity: 1; } to { transform: scale(2.3); opacity: 0; } }
 .fig-svg .hit { fill: transparent; }
 .fig-svg .tap { cursor: pointer; outline: none; }
-/* an angle that can be tapped: no outline (the pointer shows it can be tapped); reached with the keyboard,
-   it gets a soft light over it, so a keyboard user sees where they are */
-.fig-svg .glow-t { fill: rgba(127, 243, 255, .3); stroke: rgba(160, 248, 255, .9); stroke-width: 2.5; stroke-linejoin: round; opacity: 0; transition: opacity .2s ease; }
-.fig-svg .tap:focus-visible .glow-t { opacity: 1; }
-@media (hover: hover) { .fig-svg .tap:hover .glow-t { opacity: .85; } }
-/* the angles that can be tapped light up twice by themselves, when the question is asked */
+/* an angle that can be tapped: its arc pulses and a soft ripple runs out from it, so it looks alive. A soft light
+   fills the angle, exactly its shape (under its lines), on hover and keyboard focus, so a keyboard user sees where
+   they are, and twice by itself when the question is asked */
+.fig-svg .glow-t { fill: rgba(127, 243, 255, .3); opacity: 0; transition: opacity .2s ease; animation: tap-breathe 1.6s ease-in-out infinite; }
+.fig-svg .tap-arc { fill: none; stroke: #c4faff; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(127, 243, 255, .9)); animation: tap-pulse 1.6s ease-in-out infinite; }
+.fig-svg .tap-ripple { fill: none; stroke: #c4faff; stroke-linecap: round; vector-effect: non-scaling-stroke; transform-box: view-box; opacity: 0; animation: tap-ripple 1.6s ease-out infinite; }
+@keyframes tap-pulse { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+@keyframes tap-breathe { 0%, 100% { opacity: .1; } 50% { opacity: .45; } }   /* the angle's light breathes with its arc */
+@keyframes tap-ripple { from { transform: scale(1); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+/* what is drawn over a tappable angle (its lines, O, the names) lets a tap through to the angle */
+.fig-svg .tap ~ .it:not(.tap):not(.drag) { pointer-events: none; }
+.fig-svg .tap:focus-visible .glow-t { animation: none; opacity: 1; }
+@media (hover: hover) { .fig-svg .tap:hover .glow-t { animation: none; opacity: .9; } .fig-svg .tap:hover .tap-arc { animation: none; opacity: 1; } }
 .fig-svg .tap.is-hint .glow-t { animation: tap-hint 1.2s ease-in-out 2; }
 @keyframes tap-hint { 50% { opacity: 1; } }
 /* a right angle's square: it comes in softly as the angle finishes opening, and lights up once its type is found */

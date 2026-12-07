@@ -58,4 +58,7 @@
   .fig-svg .hint-hand, .fig-svg .hint-hand-wrap { animation: none; }
   .fig-svg .hand-ripple { animation: none; opacity: .6; }
   .fig-svg .knob-arrow { animation: none !important; }
+  .fig-svg .tap-arc { animation: none; opacity: .9; }
+  .fig-svg .tap-ripple { animation: none; }
+  .fig-svg .glow-t { animation: none; }
 }

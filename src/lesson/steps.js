@@ -21,6 +21,8 @@ const O = [0, 0];
 const RAD = Math.PI / 180;
 const C = { aqua: '#3ddcf2', sun: '#ffc531', orange: '#ff9f1c', coral: '#ff6a4f', white: '#ffffff' };
 const FILL = { orange: 'rgba(255, 159, 28, .5)', aqua: 'rgba(61, 220, 242, .46)', dim: 'rgba(160, 185, 255, .17)', white: 'rgba(255, 255, 255, .2)', sun: 'rgba(255, 224, 102, .5)', coral: 'rgba(255, 106, 79, .45)' };
+// an angle marked as the one the voice is talking about: a stronger colour (with a thick, glowing arc)
+const MARK = { orange: 'rgba(255, 159, 28, .78)', aqua: 'rgba(61, 220, 242, .7)' };
 const EDGE = { orange: C.orange, aqua: C.aqua, dim: null, white: '#ffffff', sun: '#ffe066', coral: C.coral };
 const TXT = { orange: '#ffc46b', aqua: '#a8f6ff', dim: '#ffffff', white: '#ffffff', sun: '#fff3b0', coral: '#ffb4a6' };
 const crew = (text, mood) => ({ who: 'crew', text, mood });
@@ -53,9 +55,13 @@ const LIN_DRAG_BOX = [-158, -30, 158, 140];
 function linearFig(b, s) {
   const t = s.t;
   const R = lerp(40, 62, s.lift ?? (s.prot ? 1 : 0));   // the labels' arc: the angles', or outside the protractor
+  // s.mark: the two angles are what the voice is talking about. They open once more, like a pair of doors from
+  // the arm they share (the pen along each arc), then stay marked, steady: a stronger colour and a thick,
+  // glowing arc
   if (s.w) {
-    b.wedge('wr', O, 0, t * s.w, 40, { fill: FILL.orange, edge: C.orange, cls: s.blink ? 'blink' : '' });
-    b.wedge('wl', O, 180 - (180 - t) * s.w, 180, 40, { fill: FILL.aqua, edge: C.aqua, cls: s.blink ? 'blink2' : '' });
+    const m = !!s.mark;
+    b.wedge('wr', O, 0, t * s.w, 40, { fill: m ? MARK.orange : FILL.orange, edge: C.orange, ew: m ? 5.5 : 2.6, cls: m ? 'glow trace-rev' : '' });
+    b.wedge('wl', O, 180 - (180 - t) * s.w, 180, 40, { fill: m ? MARK.aqua : FILL.aqua, edge: C.aqua, ew: m ? 5.5 : 2.6, cls: m ? 'glow' : '' });
   }
   lineAB(b, s, s.glow);
   if (s.c) b.ray('oc', O, t, 122 * s.c, { color: C.sun, end: !s.handle });   // the knob stands in for the arrowhead
@@ -86,6 +92,11 @@ function crossFig(b, s) {
     const open = s.open?.[k] ?? 1;                     // an angle opening from its first arm round to the next
     if (f && open > 0.01) b.wedge(`w${k}`, O, a, a + (z - a) * open, 38, { fill: FILL[f], edge: EDGE[f], cls: cls(s.wcls?.[k], back(k)) });
   });
+  // s.taps: the angles the student can tap: their arcs pulse (s.tapHint: they also light up twice, to show they can
+  // be). Their light is exactly the angle (the angles' radius, 38), under the lines, so the lines stay on top
+  W.forEach(([a, z], k) => {
+    if (s.taps?.includes(k)) b.tap(`t${k}`, `∠${k + 1}`, { o: O, a, b: z, r: 96, rg: 38 }, `Angle ${k + 1}`, { cls: s.tapHint ? 'is-hint' : '' });
+  });
   if (s.l) b.line('ab', [-150 * s.l, 0], [150 * s.l, 0], { color: C.aqua, start: true, end: true, cls: s.glow === 'ab' ? 'glow' : '' });
   if (s.q) b.line('pq', at(O, t + 180, 126 * s.q), at(O, t, 126 * s.q), { color: C.sun, start: true, end: !s.handle, cls: s.glow === 'pq' ? 'glow' : '' });
   if (s.o ?? 1) pointO(b, 292);
@@ -95,10 +106,6 @@ function crossFig(b, s) {
     const R = lerp(38, 62, s.lift ?? (s.prot ? 1 : 0));
     if (s.vals?.[k]) b.angleText(`v${k}`, O, a, z, R, s.vals[k], { size: 26, color: TXT[f] || '#fff', cls: cls(s.vcls?.[k], back(k)) });
     else if (s.names?.[k]) b.angleText(`n${k}`, O, a, z, R, `∠${k + 1}`, { font: 'name', size: 24, color: TXT[f] || '#fff', cls: cls(s.vcls?.[k], back(k)) });
-  });
-  // s.taps: the angles the student can tap (s.tapHint: they light up twice, to show they can be)
-  W.forEach(([a, z], k) => {
-    if (s.taps?.includes(k)) b.tap(`t${k}`, `∠${k + 1}`, { o: O, a: a + 3, b: z - 3, r: 96, rg: 44 }, `Angle ${k + 1}`, { cls: s.tapHint ? 'is-hint' : '' });
   });
   // s.arm: an arm two angles share (its direction), lit up in red while a wrong answer is explained
   if (s.arm != null) b.ray('arm', O, s.arm, s.arm % 180 === 0 ? 150 : 126, { color: C.coral, cls: 'glow' });
@@ -911,11 +918,11 @@ export const STEPS = [
       };
       c.caption('Angles of a linear pair always add up to 180°.');
       await c.cue('linear');
-      v.set({ blink: true });                              // the two angles of the pair
+      v.set({ mark: true });                               // the two angles of the pair are marked
       await c.cue('add');
       await add();
       await c.said();
-      v.set({ blink: false });
+      v.set({ mark: false });
       await c.wait(900);
 
       c.caption('If a ray stands on a straight line,');                // the rule in two parts; the second joins the line
@@ -933,12 +940,12 @@ export const STEPS = [
       c.say(crew('the two adjacent angles formed add up to 180°.')).catch(() => {});
       await c.cue('adjacent');
       await v.to({ w: 1 }, 1100, 'out');                   // the two angles fill in
-      v.set({ left: '∠1', right: '∠2', blink: true });     // and blink in turn
+      v.set({ left: '∠1', right: '∠2', mark: true });      // and are marked
       await c.cue('add');
       await add();                                         // their names jump into the sum: 180°
       c.sound.stamp();
       await c.said();
-      v.set({ blink: false });
+      v.set({ mark: false });
       await c.wait(900);
 
       c.caption('This is called the linear pair axiom.');

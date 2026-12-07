@@ -155,8 +155,8 @@ class Builder {
   ray(key, o, deg, len, opts = {}) { this.line(key, o, at(o, deg, len), { end: true, ...opts }); }
   full(key, o, deg, len, opts = {}) { this.line(key, at(o, deg + 180, len), at(o, deg, len), { start: true, end: true, ...opts }); }
 
-  // a filled angle sector from a to b (anticlockwise) at radius r, with an optional arc edge
-  wedge(key, o, a, b, r, { fill = 'rgba(255,159,28,.45)', edge = null, cls = '' } = {}) {
+  // a filled angle sector from a to b (anticlockwise) at radius r, with an optional arc edge (ew: its width)
+  wedge(key, o, a, b, r, { fill = 'rgba(255,159,28,.45)', edge = null, cls = '', ew = 2.6 } = {}) {
     const sweep = b - a;
     if (sweep <= 0.3) return;
     const R = n(r * this.f.s);
@@ -167,7 +167,7 @@ class Builder {
       ? `M${n(cx - R)} ${cy}A${R} ${R} 0 1 0 ${n(cx + R)} ${cy}A${R} ${R} 0 1 0 ${n(cx - R)} ${cy}Z`
       : `M${cx} ${cy}L${pa[0]} ${pa[1]}A${R} ${R} 0 ${big} 0 ${pb[0]} ${pb[1]}Z`;
     let html = `<path class="w-body" d="${d}" fill="${fill}"/>`;
-    if (edge && sweep < 359.8) html += `<path class="w-body" d="M${pa[0]} ${pa[1]}A${R} ${R} 0 ${big} 0 ${pb[0]} ${pb[1]}" fill="none" stroke="${edge}" stroke-width="${n(2.6 * this.k)}" stroke-linecap="round"/>`;
+    if (edge && sweep < 359.8) html += `<path class="w-body" d="M${pa[0]} ${pa[1]}A${R} ${R} 0 ${big} 0 ${pb[0]} ${pb[1]}" fill="none" stroke="${edge}" stroke-width="${n(ew * this.k)}" stroke-linecap="round"/>`;
     // the same angle as a thick arc (half its radius, as wide as its radius), and its edge, drawn from the arm
     // it is built from: shown only while it is built (see build())
     const builds = this.f.builds && sweep < 359.8;
@@ -176,7 +176,7 @@ class Builder {
       const ha = this.P(at(o, a, r / 2)), hb = this.P(at(o, b, r / 2));
       const arc = (p, q, rr) => (back ? `M${q[0]} ${q[1]}A${rr} ${rr} 0 ${big} 1 ${p[0]} ${p[1]}` : `M${p[0]} ${p[1]}A${rr} ${rr} 0 ${big} 0 ${q[0]} ${q[1]}`);
       html += `<path class="build" d="${arc(ha, hb, h)}" fill="none" stroke="${fill}" stroke-width="${R}"/>`;
-      if (edge) html += `<path class="build" d="${arc(pa, pb, R)}" fill="none" stroke="${edge}" stroke-width="${n(2.6 * this.k)}" stroke-linecap="round"/>`;
+      if (edge) html += `<path class="build" d="${arc(pa, pb, R)}" fill="none" stroke="${edge}" stroke-width="${n(ew * this.k)}" stroke-linecap="round"/>`;
     }
     this.push(key, html, { cls, style: `--glow:${edge || '#fff'}`, build: builds ? sweep : 0 });
     // highlighted: its arc is traced (backwards for the first of a pair, so the two open like doors)
@@ -295,15 +295,22 @@ class Builder {
   }
 
   // an angle the student can tap, the sector {o, a, b, r} (r: as far out as a tap counts, rg: the angle's own size).
-  // A soft light covers the angle on hover and keyboard focus (cls 'is-hint': it lights up twice by itself, to show
-  // the angles can be tapped)
+  // While it can be tapped its arc pulses and a soft ripple runs out from it, so it looks alive. A soft light fills
+  // the angle, exactly its shape and size, on hover and keyboard focus (cls 'is-hint': twice by itself, to show the
+  // angles can be tapped). Drawn before the lines, it sits under them: the lines and O stay on top of it
   tap(key, id, { o, a, b, r, rg = r }, label, { cls = '' } = {}) {
-    const [cx, cy] = this.P(o);
+    const k = this.k, [cx, cy] = this.P(o);
+    const big = b - a > 180 ? 1 : 0;
     const sector = (rr) => {
       const R = n(rr * this.f.s), pa = this.P(at(o, a, rr)), pb = this.P(at(o, b, rr));
-      return `M${cx} ${cy}L${pa[0]} ${pa[1]}A${R} ${R} 0 ${b - a > 180 ? 1 : 0} 0 ${pb[0]} ${pb[1]}Z`;
+      return `M${cx} ${cy}L${pa[0]} ${pa[1]}A${R} ${R} 0 ${big} 0 ${pb[0]} ${pb[1]}Z`;
     };
-    this.push(key, `<path class="glow-t" d="${sector(rg)}"/><path class="hit" d="${sector(r)}"/>`, { cls: `tap ${cls}`.trim(), attrs: { tabindex: '0', role: 'button', 'aria-label': label, 'data-tap': id } });
+    const R = n(rg * this.f.s), pa = this.P(at(o, a, rg)), pb = this.P(at(o, b, rg));
+    const arc = `M${pa[0]} ${pa[1]}A${R} ${R} 0 ${big} 0 ${pb[0]} ${pb[1]}`;
+    this.push(key, `<path class="glow-t" d="${sector(rg)}"/>`
+      + `<path class="tap-ripple" d="${arc}" stroke-width="${n(3.4 * k)}" style="transform-origin:${cx}px ${cy}px"/>`
+      + `<path class="tap-arc" d="${arc}" stroke-width="${n(3.4 * k)}"/>`
+      + `<path class="hit" d="${sector(r)}"/>`, { cls: `tap ${cls}`.trim(), attrs: { tabindex: '0', role: 'button', 'aria-label': label, 'data-tap': id } });
   }
 
   // the hint hand (Figma AI art): rests on the hinted target (the first one) and presses it, with a
