@@ -12,9 +12,6 @@ This one is exactly a square corner.
 This one opens wider than a square corner.
 A right angle is exactly 90°.
 This one opens wider than that.
-Bigger than 90°.
-Smaller than 90°.
-Exactly 90°.
 Choose a type for each angle to go on.
 What if three rays start from the same point?
 We get two angles.

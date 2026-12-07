@@ -587,9 +587,9 @@ export const STEPS = [
     async run(c) {
       const TYPES = ['Acute', 'Right', 'Obtuse'];
       const ANGLES = [                                     // not in size order: each one has to be looked at
-        { d: 128, t: 'Obtuse', praise: 'Bigger than 90°.' },
-        { d: 52, t: 'Acute', praise: 'Smaller than 90°.' },
-        { d: 90, t: 'Right', praise: 'Exactly 90°.' },
+        { d: 128, t: 'Obtuse' },
+        { d: 52, t: 'Acute' },
+        { d: 90, t: 'Right' },
       ];
       c.caption('Angles can be of different types.');
       const wrap = h('<div class="tcards is-forming"></div>');   // the lists wait until the question is asked
@@ -603,7 +603,7 @@ export const STEPS = [
         const f = c.mini(card.querySelector('.tcard__mini'), TYPE_BOX, () => {}, { kMin: 0.6, kMax: 1.2, pad: 6 });
         const v = c.view({ o: 0, a: 0, b: 0, t: 0, lit: false }, (b, s) => typeFig(b, A.d, s), f);
         const list = group.list({
-          label: `Angle ${k + 1}`, options: TYPES, answer: A.t, why: TYPE_WHY[A.d], praise: A.praise,
+          label: `Angle ${k + 1}`, options: TYPES, answer: A.t, why: TYPE_WHY[A.d],   // right: the praise alone, no reason
           onOpen: () => focus(card), onClose: () => focus(null),
           onRight: () => {
             focus(null);

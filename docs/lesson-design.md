@@ -120,7 +120,7 @@ and every drag task has a knob with arrows and also works with the arrow keys.
   line(s), the point O, then each angle with its label (steps 6, 14 and 16 here, as steps 1, 3, 5, 8
   and 12 already build theirs). Steps that ask something keep their figure ready to answer on.
 - Praise: every right answer gets a short spoken line, "Great job!", "Well done!" or "Amazing work!" (in
-  turn), and on the same line two or three words that say why it is right ("Exactly 90°.", "Straight across O.").
+  turn), and on the same line two or three words that say why it is right ("Straight across O."); the angle types (step 2) get the praise alone.
 - Key words: in the narration line, the terms the lesson teaches and every angle size are gold.
 - Dragging: point C and the crossing line can be dragged; the numbers update live.
 - Each step materializes on the screen from top to bottom, and the scan line sweeps across it.
