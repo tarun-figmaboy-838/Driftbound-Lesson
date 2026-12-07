@@ -1167,6 +1167,18 @@ export const STEPS = [
       let busy = false, shown = 0;
       const red = new Map();                                // the angles shown red (a wrong tap), and their colour before
       const unred = (k) => { if (v.s.fill[k] === 'coral') v.s.fill[k] = red.get(k); red.delete(k); };
+      // a tapped angle pops: its light flashes on and it swells from O and springs back, with its name; then it
+      // sweeps open in its colour (right) or in red (wrong)
+      const pop = async (k) => {
+        if (c.reduced) return;
+        const at0 = { transformBox: 'view-box', transformOrigin: `${c.fig.ox}px ${c.fig.oy}px` };
+        [`w${k}`, `t${k}`, `n${k}`].forEach((key) => c.fig.root.querySelector(`[data-k="${key}"]`)?.animate([
+          { ...at0, transform: 'scale(1)' }, { ...at0, transform: 'scale(1.22)', offset: 0.3 },
+          { ...at0, transform: 'scale(.95)', offset: 0.62 }, { ...at0, transform: 'scale(1.02)', offset: 0.82 }, { ...at0, transform: 'scale(1)' },
+        ], { duration: 520, easing: 'ease-out' }));
+        c.fig.root.querySelector(`[data-k="t${k}"] .glow-t`)?.animate([{ opacity: 0.4 }, { opacity: 1, offset: 0.3 }, { opacity: 0.4 }], { duration: 520, easing: 'ease-out' });
+        await c.wait(240);                                  // the pop is seen before the sweep starts
+      };
       const answer = async (id) => {
         const R = ROWS.find((r) => !r.found), k = Number(id.replace('∠', '')) - 1;
         if (!R || busy || !c.alive || k === R.k) return;
@@ -1175,6 +1187,7 @@ export const STEPS = [
         if (k === R.to) {                                   // right: the angle lights up, its name jumps into the pair
           R.found = true;
           shown++;
+          await pop(k);
           [...red.keys()].forEach(unred);                   // a wrong one still red goes back
           v.s.fill[R.to] = R.fill;
           v.s.wcls[R.to] = 'trace';
@@ -1198,6 +1211,7 @@ export const STEPS = [
           if (!red.has(k)) red.set(k, v.s.fill[k]);
           c.sound.wrong();
           c.talk(why);
+          await pop(k);
           v.s.fill[k] = 'coral';
           v.s.wcls[k] = 'flash';
           v.set({ arm: null, ring: false });
