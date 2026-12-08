@@ -120,6 +120,8 @@
 .readout .op { color: rgba(255, 255, 255, .65); }
 .readout .q { font-size: 1.12em; }   /* the unknown: ? */
 .readout .x { font-family: var(--font-x); font-style: italic; font-weight: 700; }   /* the unknown x */
+/* a part of the sum the voice names lights up (steps.js: lightUp) */
+.readout .lit { text-shadow: 0 0 14px currentColor, 0 0 4px currentColor; }
 .nametag { font-family: var(--font-display); font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--holo); text-shadow: 0 0 12px rgba(127, 243, 255, .7);
   box-shadow: inset 0 0 0 1.5px var(--holo), 0 0 26px rgba(61, 220, 242, .45); }
 /* the deck's label for the lines of a panel, under the panel (steps.js: opposite): it holds its place, unseen, until

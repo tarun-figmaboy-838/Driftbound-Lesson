@@ -51,6 +51,20 @@
 .is-tall .cards.solved > span.kept { grid-column: 1; grid-row: 2; }
 .is-tall .cards.fill { grid-auto-rows: none; grid-template-rows: minmax(0, 1fr); }
 .is-tall .cards.fill > span.kept { grid-row: 1; }
+/* the swipe game: the pile of cards on top, the two holders under it, side by side (left and right still); their
+   places are short, the cards in them show their sums alone */
+.is-tall .swipe { grid-template-columns: auto auto; grid-template-rows: auto auto; justify-content: center; align-content: center; row-gap: clamp(12px, 3cqh, 24px); column-gap: 10px;
+  --cw: min(86cqw, calc((100cqh - 250px) * 1.348), 360px); }
+.is-tall .sholder { --sw: min(calc(50cqw - 30px), 180px); --sh: 54px; }
+.is-tall .sholder__slots { grid-template-columns: auto; }
+.is-tall .swipe__deck { grid-column: 1 / -1; grid-row: 1; }
+.is-tall .sholder { grid-row: 2; padding: 8px; row-gap: 6px; border-radius: 16px; }
+.is-tall .sholder__slots { row-gap: 6px; }
+.is-tall .sholder__name { font-size: 13px; letter-spacing: .05em; }
+.is-tall .sholder__deg { font-size: 20px; }
+.is-tall .swipe.is-done { grid-template-columns: auto auto; grid-template-rows: auto; }
+/* the total of a sum chosen in the sum: its capsule as tall as the sum's row */
+.is-tall .readout .pick__btn.pill { --cap: 19px; height: 40px; min-width: 92px; }
 
 @media (prefers-reduced-motion: reduce) {
   .holo--scan, .screen, .screen .fig, .projector__glow, .view.is-side > .custom, .view.is-side .eqs__row { animation: none !important; }

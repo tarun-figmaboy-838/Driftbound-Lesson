@@ -13,6 +13,33 @@ This one opens wider than a square corner.
 A right angle is exactly 90°.
 This one opens wider than that.
 Choose a type for each angle to go on.
+Let’s take a look at these two angles.
+What do 52° and 38° add up to?
+Not quite! Try again.
+Add the two angles and pick the total.
+Angles that add up to 90° are called complementary angles.
+Which pair is complementary?
+45° + 55° = 100°.
+We need a pair that adds up to 90°.
+35° + 65° = 100°.
+Tap the pair that adds up to 90°.
+What about these two angles?
+What do 120° and 60° add up to?
+Angles that add up to 180° are called supplementary angles.
+Which pair is supplementary?
+85° + 85° = 170°.
+We need a pair that adds up to 180°.
+100° + 70° = 170°.
+Tap the pair that adds up to 180°.
+Sort the pairs into complementary and supplementary.
+Swipe each card to its side.
+30° + 60° = 90°.
+125° + 55° = 180°.
+42° + 48° = 90°.
+110° + 70° = 180°.
+Complementary angles add up to 90°.
+Supplementary angles add up to 180°.
+Sort all four pairs to go on.
 What if three rays start from the same point?
 We get two angles.
 These angles start from the same vertex.
@@ -32,8 +59,6 @@ The non-common arms of these angles lie on a straight line.
 So, we call these angles a linear pair of angles.
 Let’s measure both angles.
 What do the two angles add up to?
-Not quite! Try again.
-Add the two angles and pick the total.
 The angles add up to 180°.
 What happens if we move the ray?
 Drag point C.
@@ -48,10 +73,6 @@ Not quite!
 A linear pair always adds to 180°.
 A linear pair always adds up to 180°.
 Pick the missing angle to go on.
-Which angle pair adds up to 180°?
-85° + 85° = 170°.
-We need a pair that adds up to 180°.
-100° + 70° = 170°.
 These two angles add up to 180°.
 What if these two angles were adjacent?
 These two angles are now adjacent.
@@ -59,7 +80,6 @@ Look! Their non-common arms form a straight line.
 So, the angles form a linear pair.
 Adjacent angles that add up to 180° form a linear pair.
 This is the converse of the linear pair axiom.
-Tap the pair that adds up to 180°.
 Which pair must form a linear pair?
 65° + 115° = 180°,
 but they aren’t adjacent: no shared vertex, no shared arm.
