@@ -8,27 +8,29 @@
   --top: 24px;
   --big: min(calc(100cqh - var(--top) - 40px), 44cqw, 480px);
   --gap: 16px;
-  /* a side card: two of them, one above the other, are exactly as tall as the card in the middle */
-  --tray: min(calc((var(--big) - var(--gap)) / 2), calc((100cqw - var(--big)) / 2 - 40px)); }
+  /* a side card: three of them, one above the other, are exactly as tall as the card in the middle */
+  --tray: min(calc((var(--big) - 2 * var(--gap)) / 3), calc((100cqw - var(--big)) / 2 - 40px)); }
 .recall__stage { position: absolute; z-index: 3; left: 50%; top: var(--top); pointer-events: none; width: var(--big); height: var(--big); transform: translateX(-50%); }
-/* while the shapes are explained, the collected cards wait at the sides: two on the left, two on the right, in rows
-   level with the top and the bottom of the card in the middle; they line up with the screen's edges */
+/* while the shapes are explained, the collected cards wait at the sides: three on the left, three on the right, in
+   rows level with the top, the middle and the bottom of the card in the middle; they line up with the screen's edges */
 .recall__slots { position: absolute; inset: 0; z-index: 2; }
 .rslot { position: absolute; width: var(--tray); height: var(--tray);
   top: calc(var(--top) + var(--row, 0) * (var(--big) - var(--tray))); }
-.rslot[data-pos="0"], .rslot[data-pos="2"] { left: 0; }
-.rslot[data-pos="1"], .rslot[data-pos="3"] { right: 0; }
-.rslot[data-pos="2"], .rslot[data-pos="3"] { --row: 1; }
+.rslot[data-pos="0"], .rslot[data-pos="2"], .rslot[data-pos="4"] { left: 0; }
+.rslot[data-pos="1"], .rslot[data-pos="3"], .rslot[data-pos="5"] { right: 0; }
+.rslot[data-pos="2"], .rslot[data-pos="3"] { --row: .5; }
+.rslot[data-pos="4"], .rslot[data-pos="5"] { --row: 1; }
 /* a place takes room only once its card lands; the card being explained again is up in the light */
 .rslot:not(.got), .rslot.away { display: none; }
 .recall.is-done .recall__stage { display: none; }
 /* the recall uses the whole screen: no readout row under it */
 .stage:has(.recall) > .under { display: none; }
-/* all five explained: the cards grow into the big collection, one row */
-.recall.is-done .rslot { position: relative; inset: auto; width: auto; height: auto; }
-.recall.is-done .recall__slots { display: grid; justify-content: center; align-content: center; gap: 18px; grid-auto-flow: row;
-  --cell: min(calc((100cqw - 4 * 18px) / 5), calc(100cqh - 48px), 290px);
-  grid-template-columns: repeat(5, var(--cell)); grid-auto-rows: var(--cell); }
+/* all seven explained: the cards grow into the big collection, four over three (the second row centred: the side
+   padding leaves room for exactly four in a row) */
+.recall.is-done .rslot { position: relative; inset: auto; width: var(--cell); height: var(--cell); }
+.recall.is-done .recall__slots { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 18px;
+  --cell: min(calc((100cqw - 3 * 18px) / 4), calc((100cqh - 18px - 48px) / 2), 290px);
+  padding-inline: calc((100cqw - 4 * var(--cell) - 3 * 18px) / 2 - 1px); }
 .rcard { position: absolute; inset: 0; isolation: isolate; display: grid; grid-template-rows: 24.6% minmax(0, 1fr); padding: 0 8% 8%; border: 0; border-radius: 12px;
   container-type: inline-size; color: #fff; font: inherit; text-align: center; cursor: pointer; opacity: 0; background: none;
   transition: filter .3s, transform .3s; }
@@ -59,12 +61,12 @@
 .rcard.is-on b { color: #ffe9a8; }
 @media (hover: hover) { .recall.is-done .rcard:not(:disabled):not(.is-on):hover { transform: translateY(-3px); filter: drop-shadow(0 0 14px rgba(127, 243, 255, .5)); } }
 .rcard:focus-visible { outline: 3px solid var(--holo); outline-offset: 3px; }
-.is-tall .recall { --top: 12px; --tray: min(calc((100cqw - 4 * 8px) / 5), 16cqh); --big: min(calc(100cqh - var(--top) - var(--tray) - 40px), 78cqw); }
+.is-tall .recall { --top: 12px; --tray: min(calc((100cqw - 5 * 8px) / 6), 16cqh); --big: min(calc(100cqh - var(--top) - var(--tray) - 40px), 78cqw); }
 /* phones: no room at the sides, so the tray is a row along the bottom (it stays centred as it grows) */
 .is-tall .recall:not(.is-done) .recall__slots { top: auto; bottom: 4px; display: grid; justify-content: center; gap: 8px;
   grid-auto-flow: column; grid-auto-columns: var(--tray); grid-auto-rows: var(--tray); }
 .is-tall .recall:not(.is-done) .rslot { position: relative; inset: auto; width: auto; height: auto; }
-.is-tall .recall.is-done .recall__slots { top: 12px; gap: 12px;
-  --cell: min(calc((100cqw - 12px) / 2), calc((100cqh - 12px - 24px) / 3)); grid-template-columns: repeat(2, var(--cell)); }
-.is-tall .recall.is-done .rslot:last-child { grid-column: 1 / -1; justify-self: center; width: var(--cell); }
+.is-tall .recall.is-done .recall__slots { top: 12px; gap: 12px; display: grid; justify-content: center; align-content: center; padding-inline: 0;
+  --cell: min(calc((100cqw - 12px) / 2), calc((100cqh - 3 * 12px - 24px) / 4)); grid-template-columns: repeat(2, var(--cell)); grid-auto-rows: var(--cell); }
+.is-tall .recall.is-done .rslot:last-child { grid-column: 1 / -1; justify-self: center; }
 @media (prefers-reduced-motion: reduce) { .rcard.is-bare .rcard__fig { animation: none; } }

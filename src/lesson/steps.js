@@ -219,7 +219,64 @@ function lineMini(b, { t = 65, other = 180, right = '', left = '', mark = false,
 }
 
 // ---------------------------------------------------------------- the recall (deck slide 43)
+// seven cards: the deck's five and, after the first, complementary angles and supplementary angles (steps 3-11)
 
+// a card for complementary or supplementary angles: the pair the lesson found, two angles apart. As its name is said
+// the two angles open, as "add up" is said their sizes jump into the sum under them, and the total comes in as it is
+// said (as on the linear pair's card). term: its title; name: the word its title pops on; [d1, d2, total]: the pair
+function pairCard(term, name, rule, [d1, d2, total]) {
+  const L = 50, GAP = 25;                                  // arm length, and the room between the two angles
+  const reach = (d) => Math.min(0, L * Math.cos(d * RAD)); // how far an angle reaches left of its point
+  const wide = 2 * L + GAP - reach(d1) - reach(d2);
+  const x1 = -wide / 2 - reach(d1), x2 = x1 + L + GAP - reach(d2);
+  const half = wide / 2 + 5;
+  const size = Math.ceil(2 * half * 0.106);               // its sizes as big for its card as the linear pair's sum
+  return {
+    term, name, rule,
+    box: [-half, -38, half, 50], start: { w: 1, j: 0, tot: 0 },
+    draw(b, s) {
+      const P = [[x1, 0], [x2, 0]], D = [d1, d2], F = ['orange', 'aqua'];
+      P.forEach((o, k) => {                  // each angle sweeps open from its first arm
+        const turn = D[k] * s.w;
+        if (turn > 0.5) b.wedge(`w${k}`, o, 0, turn, 22, { fill: FILL[F[k]], edge: EDGE[F[k]] });
+        b.ray(`a${k}`, o, 0, L, { color: C.aqua, w: 4.5 });
+        b.ray(`b${k}`, o, turn, L, { color: C.sun, w: 4.5 });
+        b.dot(`o${k}`, o, { r: 4.5 });
+      });
+      if (s.w < 1) return;
+      // the sizes by their arcs, then in the sum, laid out in ems of the labels' own size so it is centred at any size
+      const u = Math.max(size * b.k, b.f.textMin()) / b.f.s;
+      const em = (t) => (t.length > 3 ? 2.6 : 2.1);
+      const row = [[deg(d1), em(deg(d1))], ['+', 1.1], [deg(d2), em(deg(d2))], ['=', 1.1], [total, em(total)]];
+      const width = row.reduce((t, [, w]) => t + w, 0);
+      let x = -width * u / 2;
+      const spot = row.map(([, w]) => { const c = x + w * u / 2; x += w * u; return [c, -26]; });
+      const hop = (p, q, e) => [lerp(p[0], q[0], e), lerp(p[1], q[1], e) + Math.sin(Math.PI * e) * 16];   // up, over and down
+      const j = clamp(s.j, 0, 1), j2 = clamp(s.j * 1.25 - 0.25, 0, 1);   // the second one leaves a moment after the first
+      b.text('v0', hop(at(P[0], d1 / 2, 42), spot[0], j), deg(d1), { size, color: TXT.orange });
+      b.text('v1', hop(at(P[1], d2 / 2, 42), spot[2], j2), deg(d2), { size, color: TXT.aqua });
+      if (s.j >= 1) b.text('plus', spot[1], '+', { size, color: '#ffffff' });
+      if (s.tot) {
+        b.text('eq', spot[3], '=', { size, color: '#ffffff' });
+        b.text('tot', spot[4], total, { size, color: '#d4ff7a' });
+      }
+    },
+    async play(v, c) {
+      v.set({ w: 1, j: 0, tot: 0 });
+      await c.cue(name);
+      const add = c.cue('add'), said = c.cue(total);     // the words still to come in the sentence
+      v.set({ w: 0 });
+      await v.to({ w: 1 }, 700, 'out');      // the two angles open as their name is said
+      await add;
+      c.sound.zip();
+      await v.to({ j: 1 }, 900, 'inOut');    // as "add up" is said their sizes jump into the sum
+      await said;
+      v.set({ tot: 1 });                     // and the total comes in as it is said
+      c.sound.pop();
+      await c.said();
+    },
+  };
+}
 const RECALL = [
   {
     term: 'Angles', name: 'angle', rule: 'When two rays start from the same point, an angle is formed.',
@@ -243,6 +300,8 @@ const RECALL = [
       v.set({ ring: 0 });
     },
   },
+  pairCard('Complementary angles', 'Complementary', 'Complementary angles add up to 90°.', [52, 38, '90°']),
+  pairCard('Supplementary angles', 'Supplementary', 'Supplementary angles add up to 180°.', [120, 60, '180°']),
   {
     term: 'Adjacent angles', name: 'adjacent', rule: 'Two angles which share the same vertex and a common arm without any overlap are called adjacent angles.',
     box: [-64, -16, 70, 70], start: { a: 0, b: 0, ring: 0, glow: 0, blink: 0 },
@@ -2019,9 +2078,9 @@ export const STEPS = [
   },
 
   // ============================================================ RECALL (the last step launches the game)
-  // deck slide 43: recall. The five shapes rise one by one out of the floor projector's light as holograms
+  // deck slide 43: recall. The seven shapes rise one by one out of the floor projector's light as holograms
   // (no card); each shape shows the idea while the voice says the deck's sentence, then its card forms round
-  // it and it flies to its place. When all five are collected the cards open into the collection; tapping a
+  // it and it flies to its place. When all seven are collected the cards open into the collection; tapping a
   // card brings its shape back into the light to explain it again.
   {
     id: 'recall', quiet: true, ch: 6, title: 'Recall', next: 'Launch mission', launch: true, nextAfter: true,   // Launch mission arrives once the recall is done
@@ -2032,11 +2091,11 @@ export const STEPS = [
       const stage = root.querySelector('.recall__stage');
       c.stage(root);
       // each card's place in the collection (invisible until the card lands); while the shapes are explained,
-      // four of them wait at the sides (data-pos 0-3: left and right, top row then bottom row) and the last card
-      // stays in the middle. Each card waits off stage until its shape rises in the projector's light
+      // six of them wait at the sides (data-pos 0-5: left and right, top row, middle row, then bottom row) and the
+      // last card stays in the middle. Each card waits off stage until its shape rises in the projector's light
       const cards = RECALL.map((R, i) => {
         const slot = h('<div class="rslot"></div>');
-        if (i < 4) slot.dataset.pos = String(i);
+        if (i < RECALL.length - 1) slot.dataset.pos = String(i);
         const el = h('<button type="button" class="rcard is-bare" disabled><b></b><span class="rcard__fig" aria-hidden="true"></span></button>');   // bare until it is collected
         el.querySelector('b').textContent = R.term;
         el.setAttribute('aria-label', `${R.term}: ${[].concat(R.rule).join(' ')}`);
@@ -2161,7 +2220,7 @@ export const STEPS = [
       }
       await c.wait(c.reduced ? 0 : 500);
 
-      // all five explained: the cards grow into the big collection, the last one from the middle to its place
+      // all seven explained: the cards grow into the big collection, the last one from the middle to its place
       const home = (k) => { k.el.classList.remove('is-holo', 'is-on', 'is-bare'); k.slot.appendChild(k.el); k.slot.classList.add('got'); k.slot.classList.remove('away'); };
       const last = cards[cards.length - 1];
       await relayout(() => { home(last); root.classList.add('is-done'); });
@@ -2181,7 +2240,7 @@ export const STEPS = [
           c.sound.tap();
           c.spawn(async () => {
             try {
-              // while it is explained the cards stay small: the card goes to the middle and the other four to
+              // while it is explained the cards stay small: the card goes to the middle and the other six to
               // the places at the sides; its card goes and the shape is a hologram again; then all grows back
               // into the collection
               let p = 0;

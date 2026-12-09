@@ -85,7 +85,7 @@ and every drag task has a knob with arrows and also works with the arrow keys.
 | 24 | 36 | Does that still happen if we rotate a line? / Yes: vertically opposite angles stay equal. | Drags the line; all four sizes update live (in the angles' places, the opposite pairs in one colour) | yes |
 | 25 | 37–41 | Let's see why it happens. / ∠1 and ∠2 form a linear pair. / ∠2 and ∠3 also form a linear pair. / As both sums are equal to 180°, they are equal to each other. / We can subtract ∠2 from both sides. / So ∠1 and ∠3 must be equal. | The figure on the left, the proof on the right, one equation per sentence, the = signs lined up: ∠1 + ∠2 = 180°, ∠2 + ∠3 = 180°, ∠1 + ∠2 = ∠2 + ∠3, ∠1 + ∠2 − ∠2 = ∠2 + ∠3 − ∠2 (the ∠2 terms are struck out), ∠1 = ∠3. The line being said is lit in gold and the ones before it step back; as each linear pair is named its two angles' names jump into the equation and 180° pops in |  |
 | 26 | 42 | Can you find the other three angles if ∠1 is 68°? | The panel gives ∠1 = 68° and asks ∠2 = ?, ∠3 = ? and ∠4 = ? (no working given), as on the opposite-angles screen: the sizes it could be stand under the line in play, always in view, and a tap drops one into the ? slot. On the figure ∠1 shows only 68° and the others their names; each size found flies onto its angle and takes the name's place | yes |
-| 27 | 43 | Let's recall what we studied today. | For each of the five cards the deck lists (angles, adjacent angles, linear pair, linear pair converse, vertically opposite angles), its shape rises in the floor projector's light in the middle as a hologram (no card) and draws itself in, the diagram animates the idea while the voice says the lesson's sentence for it, then its card forms round it and flies to its place: the collected cards wait at the sides (two left, two right, level with the shape in the middle). When all five are explained the cards grow into the collection, the line says "Amazing work! You know all about angles now!" and Launch mission arrives. The linear pair's sizes jump down into 115° + 65° = 180° as "add up" is said, and 180° pops in on "180°". Tapping a card brings its shape back into the light to explain it again. Next is Launch mission and opens the game | |
+| 27 | 43 | Let's recall what we studied today. | For each of the seven cards (the five the deck lists, angles, adjacent angles, linear pair, linear pair converse, vertically opposite angles, and after the first, complementary angles, 52° + 38° = 90°, and supplementary angles, 120° + 60° = 180°, whose sizes jump into the sum as "add up" is said), its shape rises in the floor projector's light in the middle as a hologram (no card) and draws itself in, the diagram animates the idea while the voice says the lesson's sentence for it, then its card forms round it and flies to its place: the collected cards wait at the sides (three left, three right, level with the shape in the middle). When all seven are explained the cards grow into the collection (four over three), the line says "Amazing work! You know all about angles now!" and Launch mission arrives. The linear pair's sizes jump down into 115° + 65° = 180° as "add up" is said, and 180° pops in on "180°". Tapping a card brings its shape back into the light to explain it again. Next is Launch mission and opens the game | |
 
 ## Interactions and animations
 
@@ -161,8 +161,9 @@ Kept to what the interactions need:
 
 | Lesson | In the game |
 |---|---|
-| Linear pair (steps 14–18) | Levels L1, L3, L4, L6, L8 and the mixed mastery levels: x = 180° − the given angle |
-| Vertically opposite angles (steps 22–27) | Levels L2, L5, L7 and the mastery levels: x = the given angle |
+| Complementary and supplementary angles (steps 3–11) | L1, complementary: a right angle in two parts, x = 90° − the given angle; L2, supplementary: x = 180° − the given angle; and the Warden's mastery questions |
+| Linear pair (steps 14–18) | The Warden's mastery questions: x = 180° − the given angle |
+| Vertically opposite angles (steps 22–27) | L3, L4 and the Warden's mastery questions: x = the given angle |
 
 ## Accessibility
 
