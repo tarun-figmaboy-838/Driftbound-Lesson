@@ -1450,16 +1450,21 @@ export const STEPS = [
   // deck slides 24-27: the pair that adds up to 180° becomes adjacent: the two angles slide together; their
   // non-common arms make a straight line, so they form a linear pair: the converse of the linear pair axiom.
   // The question that finds the pair (110° and 70°) is asked earlier, as "Which pair is supplementary?" (suppQ),
-  // so it is not asked twice: this step starts from that pair, its two angles apart, filling the screen
+  // so it is not asked twice: the card found there comes back, alone and marked right, then its frame goes and
+  // its two angles fill the screen
   {
     id: 'supp', quiet: true, ch: 4, title: 'A pair that adds up to 180°',
     async run(c) {
       const pause = () => c.wait(700);
-      c.fig.box(...JOIN_BOX);
-      const view = c.view({ j: 0 }, joinFig(110, 70));
       c.caption('These two angles add up to 180°.');
+      const res = await c.cards({
+        items: [{ id: 'A', label: '110° and 70°', box: SEP_BOX, fillBox: JOIN_BOX, state: { j: 0 }, draw: joinFig(110, 70) }],
+        answer: 'A', given: true,
+      });
+      const view = res.view;
       await c.said();
       await c.wait(300);
+      await res.unframe();                                 // the card goes; 110° and 70° stay and fill the screen
       c.caption('What if these two angles were adjacent?');
       await c.said();
       await c.wait(400);
@@ -1474,7 +1479,7 @@ export const STEPS = [
       await c.cue('straight');
       view.set({ line: true });                            // the outer arms light up as one line as it is said
       c.sound.snap();
-      c.burst(c.fig.root.querySelector('[data-k="ab"]') || c.els.fig, { count: 18 });
+      c.burst(res.card.querySelector('[data-k="ab"]') || res.card, { count: 18 });
       await c.said();
       await pause();
       c.caption('So, the angles form a linear pair.');
@@ -1491,7 +1496,7 @@ export const STEPS = [
       // side (110° is the left angle, 70° the right one, so their paths never cross), then the total pops in
       const [s110, s70, s180] = ['.a', '.o', '.g'].map((x) => c.els.readout.querySelector(x));
       [s70, s110, s180].forEach((el) => { el.style.visibility = 'hidden'; });
-      const label = (k) => c.fig.root.querySelector(`[data-k="${k}"] text`);
+      const label = (k) => res.card.querySelector(`[data-k="${k}"] text`);
       await Promise.all([
         c.fly(label('vp'), s110, '110°', { cls: 'a' }).then(() => { s110.style.visibility = ''; }),
         c.fly(label('vq'), s70, '70°', { cls: 'o', delay: 240 }).then(() => { s70.style.visibility = ''; }),

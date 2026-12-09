@@ -472,8 +472,9 @@ function makeCtx(i, tk) {
     // unframe() lets the card's frame go and its figure grow to fill the screen, for a step whose next
     // idea uses that same figure (it carries on from there; an item's fillBox is the part of the drawing it
     // then needs). praise: why the right card is right, in a few words. onWrong(id, view, card): a wrong card shows
-    // its mistake on its figure while it is explained
-    cards({ items, answer, why = {}, praise: right = null, onWrong = null }) {
+    // its mistake on its figure while it is explained. given: the right card was found on an earlier screen; it
+    // comes back alone, already marked right, and nothing is asked
+    cards({ items, answer, why = {}, praise: right = null, onWrong = null, given = false }) {
       return guard(new Promise((resolve) => {
         let wrong = 0;
         const wrap = h('<div class="cards"></div>');
@@ -513,7 +514,16 @@ function makeCtx(i, tk) {
           return card;
         });
         // the cards come in as the question starts being said (not over the sentence before it)
-        dialogue.cue().then(() => { if (!tk.dead) c.stage(wrap); });
+        dialogue.cue().then(() => {
+          if (tk.dead) return;
+          c.stage(wrap);
+          if (!given) return;
+          const it = items.find((x) => x.id === answer), card = cards[items.indexOf(it)];
+          wrap.dataset.done = '1';
+          card.classList.add('is-right');
+          card.tabIndex = -1;
+          settleCard(wrap, card).then(() => resolve({ wrong, view: views[answer], card, unframe: () => unframeCard(wrap, card, it.figure, it.fillBox) }));
+        });
       }));
     },
 
