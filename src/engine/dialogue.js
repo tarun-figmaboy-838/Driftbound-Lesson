@@ -1,8 +1,8 @@
-// The narration: one line of text beside the voice (the AI mouth), read aloud, word by word.
+// The narration: one line of text, read aloud, word by word.
 //
 // Everything the voice says appears in that one line. The voice is recorded (src/engine/voice.js): each word
-// lights up at the moment the recording says it, and the mouth's bars follow the voice itself. With the
-// sound off (or a line without a recording) the words fill in at reading pace.
+// lights up at the moment the recording says it. With the sound off (or a line without a recording) the words
+// fill in at reading pace.
 //   caption      the step's sentence from the deck: replaces the line
 //   instruction  ("Drag B."): said after the caption, then takes the line and stays there (it is what to
 //                do now), so the line never runs a question and a task together
@@ -50,10 +50,9 @@ function wordIndex(text, word, from = 0) {
 }
 
 export class Dialogue {
-  constructor(root, { text, mouth = null, speaker = null, blip = null, sr = null, reduced = () => false, muted = () => false } = {}) {
+  constructor(root, { text, speaker = null, blip = null, sr = null, reduced = () => false, muted = () => false } = {}) {
     this.root = root;
     this.text = text;          // the narration line
-    this.mouth = mouth;
     this.speaker = speaker;    // the recorded voice (src/engine/voice.js)
     this.blip = blip;          // a tiny blip per word when there is no voice
     this.sr = sr;
@@ -163,7 +162,6 @@ export class Dialogue {
     }
     this.speaking = 0;
     this.talkClass();
-    this.lips(null);
   }
 
   // tapping the line: show the rest of what is being said
@@ -363,7 +361,6 @@ export class Dialogue {
       p.ended = true;
       if (this.cur === p) this.reveal(p, Infinity);
       this.talkClass();
-      if (!this.speaking) this.lips(null);
     };
     return this.speaker.say(p.text, {
       onstart: ({ words }) => {
@@ -376,17 +373,6 @@ export class Dialogue {
       },
       onend: end,
     });
-  }
-
-  // the mouth follows the voice: each bar's height comes from the sound (null puts it back at rest)
-  lips(bands) {
-    const on = !!bands;
-    document.documentElement.classList.toggle('lipsync', on);
-    if (!on && !this.lipBars) return;
-    this.lipBars = this.lipBars || [];
-    if (on) this.lipBars = [...document.querySelectorAll('#narration .voice i')];
-    this.lipBars.forEach((el, i) => { if (on) el.style.setProperty('--lv', bands[i % 7].toFixed(3)); else el.style.removeProperty('--lv'); });
-    if (!on) this.lipBars = null;
   }
 
   // light up every word that starts at or before position `upTo` in the line
@@ -405,7 +391,6 @@ export class Dialogue {
     this.cueUp(p, p.k);
     if (n) {
       if (!p.heard) this.blip?.();
-      this.bump();
       this.talkClass();
     }
   }
@@ -416,12 +401,6 @@ export class Dialogue {
     const due = p.cues.filter((q) => q.n < k);
     p.cues = p.cues.filter((q) => q.n >= k);
     due.forEach((q) => q.fn());
-  }
-
-  // the mouth bumps on each word
-  bump() {
-    if (!this.mouth || this.reduced()) return;
-    this.mouth.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 180, easing: 'ease-out' });
   }
 
   done(p) {
@@ -460,7 +439,6 @@ export class Dialogue {
       p.t += dt;
       this.reveal(p, p.t * PACE);
     }
-    if (this.speaking) this.lips(this.speaker.bands(7));
     const allShown = p.k >= p.words.length;
     // done when the voice has finished; or it never started (no voice); or after 20 s at most
     const voiceDone = !p.voiced || p.ended || (!p.heard && allShown) || p.age > 20;

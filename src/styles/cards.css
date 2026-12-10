@@ -52,28 +52,24 @@
 
 /* ---------------------------------------------------------------- the panel beside the figure: the opposite
    angles, finding all four, the proof */
-/* A board, not a card: solid navy, so the maths on it reads first and the drawing is what glows. A dark ring, a
-   light inner edge and a soft sheen on top (lit from above), a shadow under it; as narrow as its lines, so the
-   drawing keeps the room. Its lines are rows with a fine rule between them, no box round each. The row in play sits
-   on a soft gold band; a row still to come waits out of sight */
+/* A board, not a card: the lesson's solid violet (as the narration bar), so the maths on it reads first and the
+   drawing is what glows. One dark ring, lit from the top, a shadow under it; as narrow as its lines, so the drawing
+   keeps the room. Its lines are rows with a fine rule between them and no box round any of them (one board, one
+   layer): the line in play is the one whose socket is rimmed in gold, with its choices under it. A line still to come
+   waits out of sight */
 .side-col { display: grid; justify-items: center; row-gap: 20px; }
 .eqs { position: relative; display: grid; grid-template-columns: max-content; width: fit-content; max-width: 100%; margin: 0 auto; padding: 10px; border-radius: 22px;
-  background: linear-gradient(180deg, #1f4a9e, #143380 46%, #10296a);
-  box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 2px rgba(127, 243, 255, .55), inset 0 2px 0 rgba(255, 255, 255, .18), 0 18px 36px rgba(2, 6, 32, .5), 0 0 34px rgba(61, 220, 242, .3); }
-.eqs::before { content: ''; position: absolute; inset: 3px 3px auto; height: 38%; border-radius: 19px 19px 50% 50% / 19px 19px 16px 16px; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0)); }
+  background: var(--panel); box-shadow: var(--panel-edge), var(--panel-shadow); }
 .eqs__row { position: relative; grid-column: 1 / -1; display: grid; align-items: center; padding: 12px 20px; border-radius: 14px;
-  transition: opacity .3s ease, background-color .3s ease, box-shadow .3s ease; }
+  transition: opacity .3s ease; }
 .eqs__row + .eqs__row { margin-top: 8px; }
-/* the fine rule between two rows (none beside the band of the row in play) */
-.eqs__row + .eqs__row::before { content: ''; position: absolute; left: 20px; right: 20px; top: -5px; height: 1.5px; border-radius: 1px; background: rgba(127, 243, 255, .16); transition: opacity .3s ease; }
-.eqs__row.is-focus::before, .eqs__row.is-focus + .eqs__row::before, .eqs__row.is-right + .eqs__row.is-right::before { opacity: 0; }
-.eqs__row.is-focus { background: rgba(255, 210, 63, .09); box-shadow: inset 0 0 0 1.5px rgba(255, 210, 63, .5); }
+/* the fine rule between two rows */
+.eqs__row + .eqs__row::before { content: ''; position: absolute; left: 20px; right: 20px; top: -5px; height: 2px; border-radius: 1px; background: rgba(20, 8, 52, .5); box-shadow: 0 1.5px 0 rgba(255, 255, 255, .1); }
 /* a row that has not come in yet holds no room, but still sets the panel's width (reveal() in steps.js) */
 .eqs .eqs__row.is-later { visibility: hidden; max-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
-.eqs .o { color: #ffc46b; }
-.eqs .a { color: var(--holo); }
-.eqs .g { color: #d4ff7a; }
+.eqs .o { color: var(--txt-orange); }
+.eqs .a { color: var(--txt-aqua); }
+.eqs .g { color: var(--txt-green); }
 .eqs .op { color: rgba(255, 255, 255, .85); }
 
 /* an angle's name as a game piece: a rounded tile in the angle's colour, lit from the top (a light face, a darker lip
@@ -116,8 +112,8 @@
 .eqs__row.pair.is-given { padding-bottom: 12px; }
 
 /* the proof: each line an equation, the = signs lined up (the left side ends at the =, the right side starts after
-   it). The line being said is lit; the lines before it stay as clear as it, so the whole proof can be read; and the
-   last line, the result, is boxed in green, as an answer is */
+   it). Each line comes in as it is said, and the lines before it stay as clear, so the whole proof can be read; the
+   last line, the result, glows green, as an answer does (with no box round it) */
 .eqs.proof { grid-template-columns: max-content max-content max-content; }
 .proof .eqs__row { grid-template-columns: subgrid; column-gap: 14px; padding: 10px 20px; }
 .proof .eqs__l, .proof .eqs__r, .proof .eqs__is { display: flex; align-items: center; gap: .32em; white-space: nowrap;
@@ -125,7 +121,8 @@
 .proof .eqs__l { grid-column: 1; justify-self: end; }
 .proof .eqs__is { grid-column: 2; }
 .proof .eqs__r { grid-column: 3; justify-self: start; }
-.proof .eqs__row.is-right { background: rgba(141, 230, 70, .1); box-shadow: inset 0 0 0 2px #a6ec3c, 0 0 18px rgba(166, 236, 60, .3); }
+.proof .eqs__row.is-right { text-shadow: 0 0 16px rgba(166, 236, 60, .7); }
+.proof .eqs__row.is-right .eqs__is { color: #d4ff7a; }
 .proof .eqs__row.is-right .eqs__l, .proof .eqs__row.is-right .eqs__r { animation: proved .6s ease-out both; }
 @keyframes proved { 40% { transform: scale(1.12); } }
 /* a total that both lines share lights up */
@@ -211,10 +208,10 @@
   background: #fff; box-shadow: 0 0 0 1.5px var(--ink); rotate: -8deg; }
 
 /* ---------------------------------------------------------------- swiping pairs to their side (steps.js: sortPairs)
-   A card game: the pile of cards in the middle, the two holders at the sides (complementary on the left in aqua,
-   supplementary on the right in gold), each with two places for its cards. A card is the Figma AI card art
-   (assets/ui/cards/card.webp, 840 x 623: every card keeps that shape) with the pair on it: its two angles and its
-   sum, and nothing else. Everything is as big as the room allows
+   A card game: the pile of cards in the middle, the two holders at the sides (complementary on the left in teal,
+   supplementary on the right in amber), each with two places for its cards. Light, solid colours (no neon), so
+   the cards and holders stand out clearly from the dark hall: a card is a light card with a dark edge (840 x 623
+   in shape) with the pair on it, its two angles and its sum, and nothing else. Everything is as big as the room allows
    (container units): the card takes the middle, the holders the rest, and a card in a holder is the same card made
    smaller (its contents are sized by its own width) */
 .swipe { container-type: size; height: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; column-gap: clamp(12px, 2cqw, 36px); padding: 4px;
@@ -223,33 +220,33 @@
    --fan: how far turned), only three seen */
 .swipe__deck { position: relative; width: var(--cw); height: calc(var(--cw) / 1.348 + 34px); touch-action: none; }
 .swcard { container-type: inline-size; position: absolute; left: 0; top: 0; width: var(--cw); aspect-ratio: 840 / 623; display: grid; grid-template-rows: minmax(0, 1fr) auto;
-  padding: 7% 8% 6.5%; color: #fff; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none;
-  background: url(../../assets/ui/cards/card.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 12px 16px rgba(2, 6, 32, .55));
+  padding: 5% 6% 5.5%; color: var(--ink); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none;
+  border-radius: 6% / 8.1%; background: linear-gradient(180deg, #ffffff, #eef2fc);
+  box-shadow: 0 0 0 3px var(--ink), inset 0 -6px 0 #d5dcf0, 0 16px 24px rgba(2, 6, 32, .5);
   transform: translateY(calc(var(--d, 0) * 12px)) rotate(var(--fan, 0deg)) scale(calc(1 - var(--d, 0) * .06)); transform-origin: 50% 100%;
   transition: transform .45s cubic-bezier(.34, 1.4, .64, 1), opacity .3s ease, filter .3s ease; }
 .swcard > * { pointer-events: none; }
 /* it glows round its own rounded edge (a glow of the card's shape, not a ring of its own): aqua when it has the
    keyboard's focus, red when it went to the wrong side */
-.swcard:not(.is-top):not(.is-kept) { filter: drop-shadow(0 8px 12px rgba(2, 6, 32, .5)) brightness(calc(1 - var(--d, 0) * .18)); }
+.swcard:not(.is-top):not(.is-kept) { filter: brightness(calc(1 - var(--d, 0) * .12)); }
 .swcard[style*="--d: 3"], .swcard[style*="--d: 4"] { opacity: 0; }
-.swcard.is-top:focus-visible { filter: drop-shadow(0 12px 16px rgba(2, 6, 32, .55)) drop-shadow(0 0 3px var(--holo)) drop-shadow(0 0 14px rgba(127, 243, 255, .7)); }
+.swcard.is-top:focus-visible { filter: drop-shadow(0 0 3px var(--holo)) drop-shadow(0 0 14px rgba(127, 243, 255, .7)); }
 .swcard.is-drag { cursor: grabbing; transition: opacity .3s ease; }
-.swcard.is-wrong { filter: drop-shadow(0 12px 16px rgba(2, 6, 32, .55)) drop-shadow(0 0 4px #ff7a6b) drop-shadow(0 0 18px rgba(255, 122, 107, .8)); }
+.swcard.is-wrong { filter: drop-shadow(0 0 4px #ff6b5e) drop-shadow(0 0 18px rgba(255, 107, 94, .8)); }
+/* its angles' sizes in darker shades of their colours, outlined in white, to read on the light card */
+.swcard__fig .t { stroke: #ffffff; }
+.swcard__fig [data-k="vp"] .t { fill: #08839a; }
+.swcard__fig [data-k="vq"] .t { fill: #c4600a; }
 .swcard__fig { position: relative; min-height: 0; margin: 2% 4% 0; }
 .swcard__sum { display: flex; align-items: baseline; justify-content: center; gap: .26em; white-space: nowrap;
-  font: 600 8.4cqw/1.1 var(--font-math); letter-spacing: .01em; text-shadow: 0 0 2px var(--ink), 0 0 2px var(--ink), 0 2px 0 var(--ink); }
-.swcard__sum .a { color: #a8f6ff; }
-.swcard__sum .o { color: #ffc46b; }
-.swcard__sum .op { color: rgba(255, 255, 255, .8); }
-.swcard__tot { display: none; gap: .26em; color: #d4ff7a; }
-/* pulled to a side, the side's total is stamped on the card (--pl, --pr: how far, 0 to 1) */
-.swcard__stamp { position: absolute; top: 9%; padding: .12em .45em .16em; border: 3px solid currentColor; border-radius: .35em; font: 400 7cqw/1 var(--font-display);
-  letter-spacing: .04em; background: rgba(4, 12, 44, .6); text-shadow: 0 0 10px currentColor; pointer-events: none; }
-.swcard__stamp--comp { right: 12%; color: var(--holo); rotate: 12deg; opacity: var(--pl, 0); }
-.swcard__stamp--supp { left: 15%; color: #ffc531; rotate: -12deg; opacity: var(--pr, 0); }
+  font: 600 8.4cqw/1.1 var(--font-math); letter-spacing: .01em; }
+.swcard__sum .a { color: #08839a; }
+.swcard__sum .o { color: #c4600a; }
+.swcard__sum .op { color: #4a5277; }
+.swcard__tot { display: none; gap: .26em; color: #2e9b2e; }
 /* collected: it fills its place in the holder; its angles stay (without their sizes) and its total comes in */
-.swcard.is-kept { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; transition: none; cursor: default; filter: drop-shadow(0 4px 8px rgba(2, 6, 32, .5)); }
-.swcard.is-kept .swcard__stamp { display: none; }
+.swcard.is-kept { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; transition: none; cursor: default;
+  box-shadow: 0 0 0 2.5px var(--ink), inset 0 -4px 0 #d5dcf0, 0 4px 8px rgba(2, 6, 32, .35); }
 .swcard.is-kept .swcard__sum { font-size: 9.6cqw; }
 /* the hint hand on the top card (steps.js: sortPairs): it lands on the middle of the card, presses it, and goes
    with the card as it is swiped to one side and the other */
@@ -259,8 +256,8 @@
 /* it lands: a green glow round it fades out (no ring stays) and its total comes in */
 .swcard.is-in { animation: kept-glow 1s ease-out; }
 @keyframes kept-glow {
-  from { filter: drop-shadow(0 4px 8px rgba(2, 6, 32, .5)) drop-shadow(0 0 16px rgba(166, 236, 60, .95)); }
-  to { filter: drop-shadow(0 4px 8px rgba(2, 6, 32, .5)) drop-shadow(0 0 0 rgba(166, 236, 60, 0)); }
+  from { filter: drop-shadow(0 0 16px rgba(120, 220, 60, .95)); }
+  to { filter: drop-shadow(0 0 0 rgba(120, 220, 60, 0)); }
 }
 .swcard.is-in .swcard__tot { display: inline-flex; animation: chip-in .45s cubic-bezier(.34, 1.56, .64, 1); }
 /* a place too small for the drawing to read: the card shows its sum alone, bigger */
@@ -269,18 +266,20 @@
   .swcard.is-kept .swcard__sum { font-size: 11cqw; align-self: center; }
   .swcard { grid-template-rows: auto; align-content: center; }
 }
-/* a holder: a board with its name and total, and its two places sunk into it, one under the other */
-.sholder { display: grid; justify-items: center; row-gap: 10px; padding: 12px 12px 14px; border-radius: 22px; cursor: pointer; outline: none;
-  background: linear-gradient(180deg, #1f4a9e, #143380 46%, #10296a);
-  box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 2px rgba(127, 243, 255, .4), inset 0 2px 0 rgba(255, 255, 255, .18), 0 18px 36px rgba(2, 6, 32, .5), 0 0 26px rgba(var(--hc), .2);
-  transition: box-shadow .25s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1); }   /* (a soft glow in its colour: a place to send cards) */
-.sholder__head { display: grid; justify-items: center; row-gap: 2px; font-family: var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
-.sholder__name { font-size: clamp(14px, 1.6cqw, 22px); }
-.sholder__deg { font: 600 clamp(22px, 2.8cqw, 36px)/1 var(--font-math); letter-spacing: .01em; }
-.sholder.a { --hc: 127, 243, 255; }
-.sholder.o { --hc: 255, 197, 49; }
-.sholder.a .sholder__head { color: var(--holo); text-shadow: 0 0 12px rgba(127, 243, 255, .6); }
-.sholder.o .sholder__head { color: #ffc531; text-shadow: 0 0 12px rgba(255, 197, 49, .5); }
+/* a holder: a light board in its side's own colour (pale aqua for complementary, pale gold for supplementary, the
+   two colours the lesson marks angles with), so each side reads as its own place and the white cards stand out on
+   it by their dark rim. Its name is written across its top in a deep shade of that colour, as open text with no
+   band behind it, and it has room for two cards, one under the other. Its empty places are not drawn (no ghost
+   cards): the cards fill them as they come */
+.sholder { display: grid; justify-items: center; align-content: start; row-gap: 10px; padding: 0 12px 14px; border-radius: 22px; overflow: hidden; cursor: pointer; outline: none;
+  background: linear-gradient(180deg, var(--h1), var(--h2));
+  box-shadow: 0 0 0 3px var(--ink), inset 0 3px 0 rgba(255, 255, 255, .7), inset 0 -5px 0 var(--h3), var(--panel-shadow);
+  transition: box-shadow .25s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.sholder.a { --h1: #e3f9fd; --h2: #c4eef7; --h3: #9fdcea; --hd: #0b6f84; }
+.sholder.o { --h1: #fff6d6; --h2: #ffe7a6; --h3: #f5cf6e; --hd: #a45a06; }
+.sholder__head { justify-self: stretch; display: grid; justify-items: center; padding: 14px 0 4px; font-family: var(--font-display); letter-spacing: .06em;
+  text-transform: uppercase; color: var(--hd); }
+.sholder__name { font-size: clamp(19px, 2.3cqw, 30px); line-height: 1.1; }   /* big enough to read at a glance */
 .sholder__slots { display: grid; row-gap: 10px; }
 /* a place as big as the holder's room allows, the card's shape: the two one under the other, or side by side when
    the room is short (a laptop screen at 125 % or 150 %) */
@@ -289,19 +288,14 @@
   .sholder { --sw: clamp(110px, min(calc((100cqh - 104px) * 1.348), calc(((100cqw - var(--cw)) / 2 - 84px) / 2)), 300px); }
   .sholder__slots { grid-template-columns: auto auto; column-gap: 10px; }
 }
-.sholder__slot { position: relative; width: var(--sw); height: var(--sh); border-radius: 16px;
-  background: rgba(2, 8, 32, .5); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .5);
-  outline: 2px dashed rgba(var(--hc), .38); outline-offset: -9px; transition: outline-color .2s ease, background-color .2s ease; }
-.sholder__slot:has(.swcard) { background: none; box-shadow: none; outline: none; }
-/* the side a card is pulled to lights up in its own colour (and a holder in focus); the place the card would go
-   lights up in it */
-.sholder.is-over, .sholder:focus-visible { transform: scale(1.03); box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 3px rgb(var(--hc)), inset 0 2px 0 rgba(255, 255, 255, .18), 0 18px 36px rgba(2, 6, 32, .5), 0 0 30px rgba(var(--hc), .45); }
-.sholder.is-over .sholder__slot.is-next { background-color: rgba(var(--hc), .16); outline: 3px dashed rgb(var(--hc)); }
-.sholder.is-wrong { box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 3px #ff7a6b, 0 18px 36px rgba(2, 6, 32, .5), 0 0 24px rgba(255, 122, 107, .4); }
-/* all four collected: the empty middle goes, the two holders stand together and glow, each in its own colour */
+.sholder__slot { position: relative; width: var(--sw); height: var(--sh); }
+/* the side a card is pulled to (and a holder in focus) is ringed in its own colour and leans in */
+.sholder.is-over, .sholder:focus-visible { transform: scale(1.03); box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 5px var(--hd), var(--panel-shadow); }
+.sholder.is-wrong { box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 5px #ff6b5e, var(--panel-shadow); }
+/* all four collected: the empty middle goes, the two holders stand together, each ringed in its own colour */
 .swipe.is-done { grid-template-columns: auto auto; justify-content: center; column-gap: clamp(28px, 5cqw, 72px); }
 .swipe.is-done .swipe__deck { display: none; }
-.swipe.is-done .sholder { cursor: default; box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 2px rgba(var(--hc), .6), inset 0 2px 0 rgba(255, 255, 255, .18), 0 18px 36px rgba(2, 6, 32, .5), 0 0 34px rgba(var(--hc), .4); animation: pop 420ms ease-out; }
+.swipe.is-done .sholder { cursor: default; box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 4px var(--hd), var(--panel-shadow); animation: pop 420ms ease-out; }
 
 /* ---------------------------------------------------------------- title (deck slide 1) */
 

@@ -9,8 +9,8 @@ It opens on a start banner (the Drone Defense title over the satellite HQ in orb
 Play runs a short intro film: into the satellite, through its gate, down the corridor into the command
 hall, facing its monitors wall, and round to its plain front wall. A projector on the
 floor there wakes up, and the lesson forms in its light: a hologram with no panel, floating in front of
-the wall. The narration is one line at the top, read aloud by a recorded voice (the game's co-pilot,
-shown as an AI orb); each word lights up as it is said. In the recall, the five summary shapes rise
+the wall. The narration is one line at the top, read aloud by a recorded voice (the game's co-pilot);
+each word lights up as it is said. In the recall, the five summary shapes rise
 in the projector's light one by one, and each gets its card once it has been explained.
 
 Plain HTML, CSS and JavaScript modules: no build step, no packages. The design of the lesson (flow,
@@ -48,7 +48,7 @@ src/
     tokens.css             shared colours, fonts, the hologram pattern, the screen's place
     base.css               reset and page-wide rules
     hq.css                 the HQ picture and the digital screen
-    narration.css          the narration bar and the AI orb
+    narration.css          the narration bar
     stage.css              the figure, the readout and the proof's working
     buttons.css            the button row; pills.css holds the capsule art (generated, see tools)
     cards.css              question cards and hexagon bursts

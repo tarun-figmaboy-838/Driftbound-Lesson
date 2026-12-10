@@ -119,7 +119,8 @@ class Builder {
         + `<path class="trace-light" d="${d}" stroke-width="${n(w)}"/><path class="trace-light tip" d="${d}" stroke-width="${n(w * 2.6)}"/>` });
   }
 
-  // a straight stroke from p to q with a navy outline under it; arrowheads optional
+  // a straight stroke from p to q with a thin navy outline under it (a fifth of its width each side: enough to
+  // read it over the light, not so much that it looks heavy); arrowheads optional
   line(key, p, q, { color = '#3ddcf2', w = 5, start = false, end = false, cls = '', dash = false } = {}) {
     const k = this.k, W = w * k, H = 17 * k;
     const [x1, y1] = this.P(p), [x2, y2] = this.P(q);
@@ -141,8 +142,8 @@ class Builder {
     const d = `M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}`;
     let html = '';
     if (!dash) {
-      html += `<path class="ink" d="${d}" stroke-width="${n(W * 1.9)}"/>`;
-      html += heads.map((hd) => `<path class="ink-h" d="${hd}" stroke-width="${n(W * 0.9)}"/>`).join('');
+      html += `<path class="ink" d="${d}" stroke-width="${n(W * 1.4)}"/>`;
+      html += heads.map((hd) => `<path class="ink-h" d="${hd}" stroke-width="${n(W * 0.45)}"/>`).join('');
     }
     const da = dash ? ` stroke-dasharray="0.1 ${n(W * 2.6)}"` : '';
     html += `<path d="${d}" stroke="${color}" stroke-width="${n(W)}" fill="none" stroke-linecap="round"${da}/>`;
@@ -200,7 +201,7 @@ class Builder {
   dot(key, p, { r = 6, color = '#ffffff', cls = '' } = {}) {
     const R = Math.max(0, r * this.k);
     const [x, y] = this.P(p);
-    this.push(key, `<circle class="ink-f" cx="${x}" cy="${y}" r="${n(R + 2.6 * this.k)}"/><circle cx="${x}" cy="${y}" r="${n(R)}" fill="${color}"/>`, { cls });
+    this.push(key, `<circle class="ink-f" cx="${x}" cy="${y}" r="${n(R + 1.6 * this.k)}"/><circle cx="${x}" cy="${y}" r="${n(R)}" fill="${color}"/>`, { cls });
   }
 
   // an expanding ring that calls attention to a point
@@ -221,7 +222,7 @@ class Builder {
     // a thin space after the angle sign, so it and the number after it read as two (∠ 2), not one blob
     const shown = String(str).replace(/∠/g, '∠\u2009');
     // a thin dark edge round it (enough to read it over the lines and the light, not so much it looks heavy)
-    let svg = `<text class="t t-${font}" ${at} fill="${color}" stroke-width="${n(Math.max(2.2, fs * 0.16))}">${esc(shown)}</text>`;
+    let svg = `<text class="t t-${font}" ${at} fill="${color}" stroke-width="${n(Math.max(2, fs * 0.12))}">${esc(shown)}</text>`;
     // the borrowed angle sign is thinner than the digit beside it: draw it once more on top, lightly stroked in
     // its own colour, so the two match
     if (shown.includes('∠')) {
@@ -261,7 +262,7 @@ class Builder {
       ? `M${pa[0]} ${pa[1]}A${R} ${R} 0 1 0 ${this.P(at(o, a + 180, r)).join(' ')}A${R} ${R} 0 1 0 ${pa[0]} ${pa[1]}`
       : `M${pa[0]} ${pa[1]}A${R} ${R} 0 ${sweep > 180 ? 1 : 0} 0 ${pb[0]} ${pb[1]}`;
     const W = w * this.k;
-    const edge = ink ? `<path class="ink" d="${d}" stroke-width="${n(W * 1.9)}"/>` : '';
+    const edge = ink ? `<path class="ink" d="${d}" stroke-width="${n(W * 1.4)}"/>` : '';
     this.push(key, `${edge}<path d="${d}" fill="none" stroke="${color}" stroke-width="${n(W)}" stroke-linecap="${linecap}"/>`, { cls, style: `--glow:${color}` });
   }
 
@@ -340,13 +341,13 @@ class Builder {
       const bx = tx - dx * H, by = ty - dy * H;
       const head = `M${n(tx)} ${n(ty)}L${n(bx - dy * w2)} ${n(by + dx * w2)}L${n(bx + dy * w2)} ${n(by - dx * w2)}Z`;
       return `<g class="knob-arrow" style="--dx:${n(dx * 4 * k)}px;--dy:${n(dy * 4 * k)}px">`
-        + `<path class="ink" d="${shaft}" stroke-width="${n(W * 2)}"/><path class="ink-h" d="${head}" stroke-width="${n(W)}"/>`
+        + `<path class="ink" d="${shaft}" stroke-width="${n(W * 1.5)}"/><path class="ink-h" d="${head}" stroke-width="${n(W * 0.5)}"/>`
         + `<path d="${shaft}" fill="none" stroke="#fff" stroke-width="${n(W)}" stroke-linecap="round"/>`
         + `<path d="${head}" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g>`;
     };
     const html = `<circle class="hit" cx="${x}" cy="${y}" r="${n(R * 2.6)}"/>`
       + arrow(1) + arrow(-1)
-      + `<circle class="ink-f" cx="${x}" cy="${y}" r="${n(R + 3 * k)}"/>`
+      + `<circle class="ink-f" cx="${x}" cy="${y}" r="${n(R + 2 * k)}"/>`
       + `<circle class="knob-ring" cx="${x}" cy="${y}" r="${n(R - 1.2 * k)}" stroke="${color}" stroke-width="${n(3.2 * k)}"/>`
       + `<circle cx="${x}" cy="${y}" r="${n(R * 0.42)}" fill="#fff"/>`
       + `<circle class="focus" cx="${x}" cy="${y}" r="${n(R + 9 * k)}"/>`;

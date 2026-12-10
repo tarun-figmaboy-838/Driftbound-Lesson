@@ -20,7 +20,7 @@ const $ = (id) => document.getElementById(id);
 const els = {
   caption: $('caption'), stage: $('view'), fig: $('fig'), custom: $('custom'),
   readout: $('readout'), tag: $('tag'), under: $('under'), controls: $('controls'), glassIn: $('glass-in'),
-  next: $('next'), nextWrap: $('next-wrap'), back: $('back'), mute: $('mute'),
+  next: $('next'), nextWrap: $('next-wrap'), back: $('back'),
 };
 
 const sound = new Sound();
@@ -36,7 +36,6 @@ window.addEventListener('pointerdown', warm, { once: true });
 window.addEventListener('keydown', warm, { once: true });
 const dialogue = new Dialogue($('narration'), {
   text: els.caption,
-  mouth: document.querySelector('#narration .voice'),
   speaker: vo,
   blip: () => sound.blip('crew'),
   sr: $('sr'),
@@ -621,12 +620,6 @@ function back() { if (cur > 0) { sound.tap(); go(cur - 1, { dir: -1 }); } }
 
 els.next.addEventListener('click', next);
 els.back.addEventListener('click', back);
-els.mute.addEventListener('click', () => {
-  sound.muted = !sound.muted;
-  els.mute.setAttribute('aria-pressed', String(!sound.muted));
-  els.mute.setAttribute('aria-label', sound.muted ? 'Sound off' : 'Sound on');
-  if (sound.muted) dialogue.hush();
-});
 
 // only the tab in front talks: a lesson left open in another tab pauses its voice, and picks up where it was
 document.addEventListener('visibilitychange', () => {

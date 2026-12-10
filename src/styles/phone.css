@@ -6,11 +6,9 @@
 .is-tall .back { grid-area: back; }
 .is-tall .next-wrap { grid-area: next; }
 .is-tall .stage { padding: 14px 8px 12px; row-gap: 10px; }
-.is-tall .caption { column-gap: 12px; padding: 6px 66px 6px 6px; }
+.is-tall .caption { padding: 6px 18px; }
 .is-tall .caption { min-height: calc(18px * 3.75 + 12px); }   /* three lines' height kept on phones */
 .is-tall .caption h1 { text-wrap: balance; }                 /* lines of even length: a phone's sentence takes two or three */
-.is-tall .mute { top: calc(var(--sy) + 14px + (18px * 3.75 + 12px - 40px) / 2); left: calc(var(--sx) + var(--sw) - 8px - 40px - 20px); width: 40px; height: 40px; }
-.is-tall .voice { width: 44px; height: 44px; gap: 2px; }
 .is-tall { --pw: 124px; }
 /* a panel beside the figure goes under it */
 .is-tall .view.is-side { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; row-gap: 10px; }
@@ -58,10 +56,10 @@
 .is-tall .sholder { --sw: min(calc(50cqw - 30px), 180px); --sh: 54px; }
 .is-tall .sholder__slots { grid-template-columns: auto; }
 .is-tall .swipe__deck { grid-column: 1 / -1; grid-row: 1; }
-.is-tall .sholder { grid-row: 2; padding: 8px; row-gap: 6px; border-radius: 16px; }
+.is-tall .sholder { grid-row: 2; padding: 0 8px 8px; row-gap: 6px; border-radius: 16px; }
+.is-tall .sholder__head { padding: 9px 0 0; }
 .is-tall .sholder__slots { row-gap: 6px; }
-.is-tall .sholder__name { font-size: 13px; letter-spacing: .05em; }
-.is-tall .sholder__deg { font-size: 20px; }
+.is-tall .sholder__name { font-size: 16px; letter-spacing: .04em; }
 .is-tall .swipe.is-done { grid-template-columns: auto auto; grid-template-rows: auto; }
 /* the total of a sum chosen in the sum: its slot keeps its own width (not a list's) */
 .is-tall .pick--slot .pick__btn { min-width: 2.6em; }

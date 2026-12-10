@@ -42,10 +42,6 @@
   <!-- the ship's strategy HQ (a picture made with Figma AI); the lesson floats in front of its front wall -->
   <div class="room" aria-hidden="true"><img class="room__pic" id="room-pic" alt="" draggable="false" /></div>
 
-  <button class="mute" id="mute" type="button" aria-label="Sound on" aria-pressed="true">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M4 9h4l5-4v14l-5-4H4z M16 8.5c1.6 1.8 1.6 5.2 0 7 M18.6 6c3 3.3 3 8.7 0 12" /><path class="off" d="M4 9h4l5-4v14l-5-4H4z M16.5 9.5l5 5 M21.5 9.5l-5 5" /></svg>
-  </button>
-
   <!-- the start banner (Figma AI art): the satellite HQ in orbit, and one play button in the centre -->
   <div class="start" id="start">
     <img class="start__pic" src="assets/ui/start/banner.webp" alt="" draggable="false" />
@@ -71,9 +67,8 @@
     <!-- the lesson: a hologram floating in the projector's light, in front of the hall's screen -->
     <section class="screen" id="screen" aria-labelledby="caption">
       <div class="stage" id="glass-in">
-        <!-- the narration: one line, said aloud word by word; the bars are the voice's mouth -->
+        <!-- the narration: one line, said aloud word by word -->
         <div class="caption" id="narration">
-          <span class="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <h1 id="caption"></h1>
         </div>
         <div class="view" id="view">

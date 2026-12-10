@@ -1,7 +1,7 @@
 // The narration's voice: recorded lines in assets/vo (the game's co-pilot voice, made with Kokoro by
 // tools/vo/make_vo.py), each found by a hash of the line's exact text. Each line comes with the time
-// every word starts, so the words on screen light up as they are said, and an analyser on the voice
-// gives the mouth its movement. A line without a file stays silent (its words fill in at reading pace).
+// every word starts, so the words on screen light up as they are said. A line without a file stays silent
+// (its words fill in at reading pace).
 // The files are AAC (.m4a): the one format every browser decodes, Safari included.
 
 // djb2 over UTF-16 code units; must match key() in tools/vo/make_vo.py
@@ -84,18 +84,13 @@ export class Voice {
     return this.loading.get(k);
   }
 
-  // the voice's own output: louder than the effects, through an analyser for the mouth
+  // the voice's own output: louder than the effects
   out() {
     const ctx = this.ctx;
     if (!this.bus || this.bus.context !== ctx) {
       this.bus = ctx.createGain();
       this.bus.gain.value = 1;
-      this.an = ctx.createAnalyser();
-      this.an.fftSize = 256;
-      this.an.smoothingTimeConstant = 0.55;
-      this.bins = new Uint8Array(this.an.frequencyBinCount);
-      this.bus.connect(this.an);
-      this.an.connect(ctx.destination);
+      this.bus.connect(ctx.destination);
     }
     return this.bus;
   }
@@ -140,27 +135,5 @@ export class Voice {
     const s = this.src;
     this.src = null;
     if (s) { s.onended = null; try { s.stop(); } catch { /* already over */ } }
-  }
-
-  // the mouth: n bars (0..1). How far it opens comes from the voice's loudness; the frequencies give
-  // the bars their shape, loudest in the middle, quieter to the sides
-  bands(n = 7) {
-    if (!this.src || !this.an) return null;
-    this.wave = this.wave || new Uint8Array(this.an.fftSize);
-    this.an.getByteTimeDomainData(this.wave);
-    let sum = 0;
-    for (const v of this.wave) { const x = (v - 128) / 128; sum += x * x; }
-    const open = Math.min(1, Math.sqrt(sum / this.wave.length) * 4.2);
-    this.an.getByteFrequencyData(this.bins);
-    const lo = 2, hi = 44, per = (hi - lo) / n, band = [];
-    for (let i = 0; i < n; i++) {
-      let s = 0;
-      for (let j = Math.floor(lo + i * per); j < Math.floor(lo + (i + 1) * per); j++) s += this.bins[j];
-      band.push(s / per);
-    }
-    const top = Math.max(1, ...band);
-    const order = [3, 2, 4, 1, 5, 0, 6], m = new Array(n).fill(0);
-    band.map((v) => v / top).sort((a, b) => b - a).forEach((v, i) => { m[order[i] ?? i] = open * (0.25 + 0.75 * v); });
-    return m;
   }
 }
