@@ -527,29 +527,46 @@ async function jumpIn(c, moves, total = null, root = c.fig.root) {
 //   slot      the list is the ? of a sum: a slot sunk into the sum; its answers, keys as big as the sum's numbers,
 //             open under the whole sum, centred under it
 //   onOpen, onClose, onRight   the figure follows: light the angle while it is chosen, and so on
+// group.hint() shows how it is played: the hint hand (as on the drawings) lands on the capsule of the first list still
+// to answer and taps it. Any touch or key sends it away; it comes back when nothing has been touched for 6 seconds,
+// until every list is answered
 function pickGroup(c) {
   const lists = [];
   const closeAll = (except) => lists.forEach((l) => { if (l !== except) l.close(); });
-  const outside = (e) => { if (!e.target.closest?.('.pick')) closeAll(); };
+  const hand = h('<span class="taphand" aria-hidden="true"><i></i><img src="assets/ui/hint/hand.webp" alt=""></span>');
+  let hinting = false, idle = 0;
+  const point = () => {
+    const l = lists.find((x) => !x.done());
+    if (!l || !c.alive) return;
+    if (lists.some((x) => x.isOpen())) { rest(); return; }   // (a list is open: the student is at it already)
+    l.btn.appendChild(hand);
+    void hand.offsetWidth;
+    hand.classList.add('is-on');
+  };
+  const rest = () => { clearTimeout(idle); if (hinting && lists.some((x) => !x.done())) idle = setTimeout(point, 6000); };
+  const touched = () => { hand.classList.remove('is-on'); rest(); };
+  const outside = (e) => { touched(); if (!e.target.closest?.('.pick')) closeAll(); };
   const onKey = (e) => {
+    touched();
     const open = lists.find((l) => l.isOpen());
     if (e.key === 'Escape' && open) { open.close(); open.btn.focus(); }
   };
   document.addEventListener('pointerdown', outside);
   document.addEventListener('keydown', onKey);
-  c.later(() => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', onKey); });
+  c.later(() => { clearTimeout(idle); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', onKey); });
   return {
+    hint() { hinting = true; point(); },
     list({ label, options, answer, fmt = (v) => `${v}`, why = {}, praise = null, prompt = 'Choose', up = false, slot = false, onOpen, onClose, onRight }) {
       const art = (cls) => (slot ? '' : `${cls} `);          // the capsule art (a slot in a sum has its own look)
       const el = h(`<div class="pick${up ? ' pick--up' : ''}${slot ? ' pick--slot' : ''}">
-        <div class="pick__menu" role="group" aria-label="${esc(label)}">${options.map((o, i) => `<button type="button" class="${art('pill pill--blue')}pick__opt" data-v="${esc(String(o))}" style="--i:${i}"><span class="v">${angles(esc(fmt(o)))}</span></button>`).join('')}</div>
+        <div class="pick__menu" role="group" aria-label="${esc(label)}">${options.map((o, i) => `<button type="button" class="${art('pill')}pick__opt" data-v="${esc(String(o))}" style="--i:${i}"><span class="v">${angles(esc(fmt(o)))}</span></button>`).join('')}</div>
         <button type="button" class="${art('pill')}pick__btn" aria-haspopup="true" aria-expanded="false" aria-label="${esc(label)}: choose"><span class="v">${esc(prompt)}</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none"/></svg></button>
       </div>`);
       const btn = el.querySelector('.pick__btn'), text = btn.querySelector('.v');
       let wrong = 0, locked = false;
       const isOpen = () => el.classList.contains('is-open');
       const show = (on) => { el.classList.toggle('is-open', on); btn.setAttribute('aria-expanded', String(on)); };
-      const l = { el, btn, isOpen, close: () => { if (isOpen()) { show(false); onClose?.(); } } };
+      const l = { el, btn, isOpen, done: () => locked, close: () => { if (isOpen()) { show(false); onClose?.(); } } };
       lists.push(l);
       btn.addEventListener('click', () => {
         if (locked || !c.alive) return;
@@ -658,7 +675,8 @@ function lightUp(c, el) {
 async function addUp(c, T, pair, ask, options, answer) {
   let right;
   const chosen = new Promise((r) => { right = r; });
-  const list = pickGroup(c).list({
+  const group = pickGroup(c);
+  const list = group.list({
     label: `${deg(pair[0])} + ${deg(pair[1])}`, options, answer, fmt: deg, prompt: '?', slot: true,
     why: Object.fromEntries(options.map((o) => [o, 'Not quite! Try again.'])),
     onRight: right,
@@ -704,6 +722,7 @@ async function addUp(c, T, pair, ask, options, answer) {
   list.el.style.visibility = '';                           // the total is a question, to be chosen right there
   c.sound.tick(2);
   if (!c.reduced) list.btn.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.2)', offset: 0.6 }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'ease-out' });
+  group.hint();                                            // the hand taps the ? to show it opens
   await c.until(chosen);
   c.unlock();                                              // answered; Next lights up after the sum is shown
   const label = (k) => c.fig.root.querySelector(`[data-k="${k}"] text`);
@@ -1105,6 +1124,7 @@ export const STEPS = [
       c.caption('What type is each angle?');
       await c.cue();                                       // the lists come in as the question is asked
       wrap.classList.remove('is-forming');
+      group.hint();                                        // the hand taps the first list to show it opens
       await c.until(done);
     },
   },
@@ -2144,7 +2164,7 @@ export const STEPS = [
       ROWS.forEach((R, i) => {
         R.row = h(`<div class="eqs__row pair">
           <div class="pair__eq" role="group" aria-label="${esc(R.name)} equals which size?"><span class="chip ${R.cls}">${angles(R.name)}</span><span class="op">=</span><span class="pair__slot" aria-live="polite">?</span></div>
-          <div class="pair__opts">${R.opts.map((o, i) => `<button type="button" class="pill pill--blue pick__opt pair__opt" data-v="${o}" style="--i:${i}"><span class="v">${deg(o)}</span></button>`).join('')}</div>
+          <div class="pair__opts">${R.opts.map((o, i) => `<button type="button" class="pill pick__opt pair__opt" data-v="${o}" style="--i:${i}"><span class="v">${deg(o)}</span></button>`).join('')}</div>
         </div>`);
         const slot = R.row.querySelector('.pair__slot');
         let busy = false;

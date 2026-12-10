@@ -27,7 +27,6 @@
 .is-tall .tcard__mini { align-self: stretch; }
 .is-tall .pick__btn { min-width: 136px; }
 .is-tall .tcard .pick__menu { left: auto; right: 0; transform: translateY(-6px) scale(.96); transform-origin: 100% 0; gap: 5px; }
-.is-tall .tcard .pick__menu::before { left: auto; right: 40px; translate: 0 0; }
 .is-tall .tcard .pick.is-open .pick__menu { transform: none; }
 .is-tall .pick__opt.pill { --cap: 19px; height: 38px; font-size: 16px; }
 /* the panel on phones: compact, so the drawing above keeps most of the room */
@@ -66,9 +65,10 @@
 .is-tall .pick--slot .pick__btn.is-right { min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .holo--scan, .screen, .screen .fig, .projector__glow, .view.is-side > .custom, .view.is-side .eqs__row { animation: none !important; }
+  .holo--scan, .screen::after, .screen .fig, .projector__glow, .view.is-side > .custom, .view.is-side .eqs__row { animation: none !important; }
   .enter, .caption h1 .w.on { animation: none !important; opacity: 1; }
-  .fig-svg .hint-hand, .fig-svg .hint-hand-wrap { animation: none; }
+  .fig-svg .hint-hand, .fig-svg .hint-hand-wrap, .taphand img { animation: none; }
+  .taphand i { animation: none; opacity: .6; }
   .pick--slot .pick__btn { animation: none; }
   .fig-svg .hand-ripple { animation: none; opacity: .6; }
   .fig-svg .knob-arrow { animation: none !important; }

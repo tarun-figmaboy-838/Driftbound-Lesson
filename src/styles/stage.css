@@ -102,8 +102,9 @@
   justify-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; max-width: 100%; min-height: 50px; }
 .readout { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: .32em; max-width: 100%; min-height: 50px;
   padding: 6px 26px 7px; border-radius: 12px; white-space: nowrap;
-  background: var(--board); box-shadow: var(--board-edge), var(--board-shadow);   /* a cream board, dark text */
-  font: 600 clamp(20px, .9rem + .9vw, 28px)/1.1 var(--font-math); letter-spacing: .01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  background: var(--board); -webkit-backdrop-filter: var(--board-blur); backdrop-filter: var(--board-blur);
+  box-shadow: var(--board-edge), var(--board-shadow);   /* a pane of glass, light text */
+  font: 600 clamp(20px, .9rem + .9vw, 28px)/1.1 var(--font-math); letter-spacing: .01em; color: var(--board-text); font-variant-numeric: tabular-nums; }
 .readout:empty { display: none; }
 /* a step that has nothing to show there gives the row's room to the figure (main.js: readout: false) */
 .stage.no-readout { grid-template-rows: auto minmax(0, 1fr); }
@@ -118,11 +119,11 @@
 .readout .o { color: var(--on-orange); }
 .readout .a { color: var(--on-aqua); }
 .readout .g { color: var(--on-green); }
-.readout .op { color: rgba(29, 18, 80, .6); }
+.readout .op { color: var(--board-soft); }
 .readout .q { font-size: 1.12em; }   /* the unknown: ? */
 .readout .x { font-family: var(--font-x); font-style: italic; font-weight: 700; }   /* the unknown x */
 /* a part of the sum the voice names is marked (steps.js: lightUp): it swells for a moment and a thick line in its
-   own colour stays under it (crisp on the cream, where a glow blurs it) */
+   own colour stays under it (crisp on the glass, where a glow blurs it) */
 .readout .lit { text-decoration: underline currentColor .13em; text-underline-offset: .2em; text-decoration-skip-ink: none; }
 .nametag { font-family: var(--font-display); font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--holo); text-shadow: 0 0 12px rgba(127, 243, 255, .7);
   box-shadow: inset 0 0 0 1.5px var(--holo), 0 0 26px rgba(61, 220, 242, .45); }

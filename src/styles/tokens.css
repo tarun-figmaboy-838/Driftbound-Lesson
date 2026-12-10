@@ -14,15 +14,23 @@
   --txt-orange: #ffc46b; --txt-aqua: #a8f6ff; --txt-green: #d4ff7a;
   --holo-line: rgba(127, 243, 255, .5);     /* hologram panel edge */
   --glass: rgba(6, 18, 54, .82);            /* hologram panel fill */
-  /* the boards on the screen (the narration bar, the sum under the drawing, the panel beside it, a list's tray):
-     warm cream, lit from the top, with a dark rim, and dark text. Cream is a pale orange, the opposite of the hall's
-     blue, so a board stands out from the hall and is read first, while the drawing stays the thing that glows */
-  --board: linear-gradient(180deg, #fff8e8, #ffe9c2);
-  --board-edge: 0 0 0 3px var(--ink), inset 0 3px 0 rgba(255, 255, 255, .85), inset 0 -5px 0 #efcd8c;
-  --board-shadow: 0 14px 28px rgba(8, 4, 32, .5);
-  /* an angle's name or size written on a board: the deep shade of its colour on the drawing (a total: green), dark
-     enough to read on the cream */
-  --on-orange: #c4600a; --on-aqua: #08839a; --on-green: #2e9b2e;
+  /* the boards and cards on the screen (the narration bar, the sum under the drawing, the panel beside it, a list's
+     tray, the cards to pick and swipe): translucent light-blue glass, a pane of the hologram, frosted (the hall shows
+     through it only faintly). Like real glass it is lightest where it catches the light: a sheen across its top
+     corner, a pale blue rim and a soft glow of light along its edges; its middle is calmer, so what is on it (the
+     drawing, the words, the numbers) is the brightest thing there and the eye goes to it. A thin dark line holds it
+     apart from the hall */
+  --board: linear-gradient(155deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 40%),
+           linear-gradient(180deg, rgba(112, 182, 252, .56), rgba(62, 132, 222, .6));
+  --board-blur: blur(14px) saturate(140%);
+  --board-edge: 0 0 0 2px rgba(4, 10, 44, .6), inset 0 0 0 1.5px rgba(196, 230, 255, .8), inset 0 0 22px rgba(160, 214, 255, .38),
+                inset 0 2px 0 rgba(255, 255, 255, .6);
+  --board-shadow: 0 14px 28px rgba(2, 4, 24, .45);
+  --board-text: #ffffff;                       /* words on the glass */
+  --board-soft: rgba(255, 255, 255, .78);      /* signs between the numbers (+, =) */
+  --board-rule: rgba(255, 255, 255, .26);      /* a fine line between two rows */
+  /* an angle's name or size written on a board: its own colour on the drawing (a total: green), bright on the glass */
+  --on-orange: var(--txt-orange); --on-aqua: var(--txt-aqua); --on-green: var(--txt-green);
 
   /* the hologram's honeycomb (a tile of the pattern) and the hexagon shape of its sparks */
   --hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24.25' height='42' viewBox='0 0 24.25 42'%3E%3Cpath d='M12.12 0L24.25 7V21L12.12 28L0 21V7ZM12.12 28V42' fill='none' stroke='%237ff3ff' stroke-width='1.1'/%3E%3C/svg%3E");

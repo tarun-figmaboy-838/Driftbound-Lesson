@@ -1,13 +1,13 @@
 /* The narration bar at the top of the screen: the line the voice says. */
 
 /* ---------------------------------------------------------------- the narration bar (HUD, top of the screen)
-   A solid bar at the top of the hologram, with the caption in it and nothing else: a warm cream board with a dark
-   rim, lit from the top, and the words in deep indigo (dark enough to read at once, not black). It is the one light thing at the top of a dark blue screen (cream
-   is a pale orange, the blue's opposite), so the eye starts there */
+   A pane of frosted glass at the top of the hologram, with the caption in it and nothing else: the hall shows
+   through it softly, a rim of light runs round it, and the words are white, so they read at once */
 .caption { position: relative; width: 100%; margin: 0; display: grid; align-items: center;
   padding: 8px 32px; border-radius: 40px;
-  background: var(--board); box-shadow: var(--board-edge), var(--board-shadow); }
-.caption h1 { --fs: clamp(18px, .95rem + .6vw, 26px); margin: 0; font: 600 var(--fs)/1.25 var(--font-ui); color: #3f3088; letter-spacing: .005em; text-wrap: pretty; }
+  background: var(--board); -webkit-backdrop-filter: var(--board-blur); backdrop-filter: var(--board-blur);
+  box-shadow: var(--board-edge), var(--board-shadow); }
+.caption h1 { --fs: clamp(18px, .95rem + .6vw, 26px); margin: 0; font: 600 var(--fs)/1.25 var(--font-ui); color: var(--board-text); letter-spacing: .005em; text-wrap: pretty; }
 /* a sentence is set on one line, a little smaller if it needs to be (dialogue.js: fit). One too long for one
    line even then (a small window) runs on to a second line from the bar's full width, never split into two
    short halves that leave the bar's right side empty */
@@ -23,18 +23,17 @@
 .caption h1 .w { display: inline-block; opacity: 0; }
 .caption h1 .w.on { animation: ghost-word .55s cubic-bezier(.22, 1, .36, 1) both; }
 .caption h1 .w.now { animation: none; opacity: 1; }
-/* the words that carry the idea (terms and angle sizes) are deep orange, the dark shade of the figures' gold and
-   orange, so they read on the cream */
-.caption h1 .w.key { color: #c2510f; }
+/* the words that carry the idea (terms and angle sizes) are in the figures' gold */
+.caption h1 .w.key { color: var(--txt-orange); }
 @keyframes ghost-word {
   0% { opacity: 0; filter: blur(7px); transform: translateY(.45em) scale(1.05);
-    text-shadow: 0 .35em 0 rgba(29, 18, 80, .18), 0 .7em 0 rgba(29, 18, 80, .08); }
-  45% { opacity: .7; filter: blur(1.5px); text-shadow: 0 .12em 0 rgba(29, 18, 80, .14); }
-  100% { opacity: 1; filter: none; transform: none; text-shadow: 0 0 0 rgba(29, 18, 80, 0); } }
+    text-shadow: 0 .35em 0 rgba(255, 255, 255, .2), 0 .7em 0 rgba(255, 255, 255, .08); }
+  45% { opacity: .7; filter: blur(1.5px); text-shadow: 0 .12em 0 rgba(255, 255, 255, .16); }
+  100% { opacity: 1; filter: none; transform: none; text-shadow: 0 0 0 rgba(255, 255, 255, 0); } }
 @keyframes ghost-in {
   0% { opacity: 0; filter: blur(10px); transform: translateY(14px) scale(.96); }
   50% { opacity: .65; filter: blur(2px); }
   100% { opacity: 1; filter: none; transform: none; } }
 .enter { animation: ghost-in .6s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 60ms); }
 /* praise: the line turns green while it is said */
-.caption[data-mood="praise"] h1 { color: #2f7d12; }
+.caption[data-mood="praise"] h1 { color: var(--txt-green); }

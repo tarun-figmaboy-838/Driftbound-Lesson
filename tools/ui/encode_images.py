@@ -1,12 +1,11 @@
 """Encode the lesson's pictures for the web as WebP: one file per picture, shown by every browser
 (Safari 14 and later included), far smaller than PNG.
 
-Settings: quality 90 (85 for the intro's large photographic layers, 95 for the recall card, whose faint
-hexagons need it). At these settings the pictures look the same as the originals (checked side by side).
+Settings: quality 90 (85 for the intro's large photographic layers; a third argument sets another). At these settings the pictures look the same as the originals (checked side by side).
 
 usage:
     python3 tools/ui/encode_images.py SOURCE.png assets/ui/hint/hand.webp
-    python3 tools/ui/encode_images.py SOURCE.png assets/ui/recall/card.webp 95      # quality
+    python3 tools/ui/encode_images.py SOURCE.png assets/ui/start/title.webp 95    # quality
     python3 tools/ui/encode_images.py --intro FIGMA_DIR                             # the intro's pictures
 
 The intro's pictures are cut from Figma AI pictures (UI kit file, nodes 23:2 gate, 23:3 corridor, 24:3 /
