@@ -2,13 +2,12 @@
 
 /* ---------------------------------------------------------------- the narration bar (HUD, top of the screen)
    A solid bar at the top of the hologram, with the caption in it and nothing else: a warm cream board with a dark
-   rim, lit from the top, and the words in dark ink. It is the one light thing at the top of a dark blue screen (cream
+   rim, lit from the top, and the words in deep indigo (dark enough to read at once, not black). It is the one light thing at the top of a dark blue screen (cream
    is a pale orange, the blue's opposite), so the eye starts there */
 .caption { position: relative; width: 100%; margin: 0; display: grid; align-items: center;
   padding: 8px 32px; border-radius: 40px;
-  background: linear-gradient(180deg, #fff8e8, #ffe9c2);
-  box-shadow: 0 0 0 3px var(--ink), inset 0 3px 0 rgba(255, 255, 255, .85), inset 0 -5px 0 #efcd8c, var(--panel-shadow); }
-.caption h1 { --fs: clamp(18px, .95rem + .6vw, 26px); margin: 0; font: 700 var(--fs)/1.25 var(--font-ui); color: var(--ink); letter-spacing: .005em; text-wrap: pretty; }
+  background: var(--board); box-shadow: var(--board-edge), var(--board-shadow); }
+.caption h1 { --fs: clamp(18px, .95rem + .6vw, 26px); margin: 0; font: 600 var(--fs)/1.25 var(--font-ui); color: #3f3088; letter-spacing: .005em; text-wrap: pretty; }
 /* a sentence is set on one line, a little smaller if it needs to be (dialogue.js: fit). One too long for one
    line even then (a small window) runs on to a second line from the bar's full width, never split into two
    short halves that leave the bar's right side empty */

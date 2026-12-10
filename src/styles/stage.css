@@ -101,8 +101,8 @@
   justify-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; max-width: 100%; min-height: 50px; }
 .readout { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: .32em; max-width: 100%; min-height: 50px;
   padding: 6px 26px 7px; border-radius: 12px; white-space: nowrap;
-  background: var(--panel); box-shadow: var(--panel-edge), var(--panel-shadow);   /* the lesson's violet board */
-  font: 600 clamp(20px, .9rem + .9vw, 28px)/1.1 var(--font-math); letter-spacing: .01em; color: #fff; font-variant-numeric: tabular-nums; }
+  background: var(--board); box-shadow: var(--board-edge), var(--board-shadow);   /* a cream board, dark text */
+  font: 600 clamp(20px, .9rem + .9vw, 28px)/1.1 var(--font-math); letter-spacing: .01em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .readout:empty { display: none; }
 /* a step that has nothing to show there gives the row's room to the figure (main.js: readout: false) */
 .stage.no-readout { grid-template-rows: auto minmax(0, 1fr); }
@@ -114,10 +114,10 @@
 .fly.o { color: var(--txt-orange); }
 .fly.a { color: var(--txt-aqua); }
 .fly.g { color: var(--txt-green); }
-.readout .o { color: var(--txt-orange); }
-.readout .a { color: var(--txt-aqua); }
-.readout .g { color: var(--txt-green); }
-.readout .op { color: rgba(255, 255, 255, .65); }
+.readout .o { color: var(--on-orange); }
+.readout .a { color: var(--on-aqua); }
+.readout .g { color: var(--on-green); }
+.readout .op { color: rgba(29, 18, 80, .6); }
 .readout .q { font-size: 1.12em; }   /* the unknown: ? */
 .readout .x { font-family: var(--font-x); font-style: italic; font-weight: 700; }   /* the unknown x */
 /* a part of the sum the voice names lights up (steps.js: lightUp) */

@@ -52,25 +52,25 @@
 
 /* ---------------------------------------------------------------- the panel beside the figure: the opposite
    angles, finding all four, the proof */
-/* A board, not a card: the lesson's solid violet (as the narration bar), so the maths on it reads first and the
-   drawing is what glows. One dark ring, lit from the top, a shadow under it; as narrow as its lines, so the drawing
+/* A board, not a card: the lesson's cream board (as the narration bar), dark text on it, so the maths reads first
+   and the drawing is what glows. One dark ring, lit from the top, a shadow under it; as narrow as its lines, so the drawing
    keeps the room. Its lines are rows with a fine rule between them and no box round any of them (one board, one
    layer): the line in play is the one whose socket is rimmed in gold, with its choices under it. A line still to come
    waits out of sight */
 .side-col { display: grid; justify-items: center; row-gap: 20px; }
 .eqs { position: relative; display: grid; grid-template-columns: max-content; width: fit-content; max-width: 100%; margin: 0 auto; padding: 10px; border-radius: 22px;
-  background: var(--panel); box-shadow: var(--panel-edge), var(--panel-shadow); }
+  background: var(--board); box-shadow: var(--board-edge), var(--board-shadow); }
 .eqs__row { position: relative; grid-column: 1 / -1; display: grid; align-items: center; padding: 12px 20px; border-radius: 14px;
   transition: opacity .3s ease; }
 .eqs__row + .eqs__row { margin-top: 8px; }
 /* the fine rule between two rows */
-.eqs__row + .eqs__row::before { content: ''; position: absolute; left: 20px; right: 20px; top: -5px; height: 2px; border-radius: 1px; background: rgba(20, 8, 52, .5); box-shadow: 0 1.5px 0 rgba(255, 255, 255, .1); }
+.eqs__row + .eqs__row::before { content: ''; position: absolute; left: 20px; right: 20px; top: -5px; height: 2px; border-radius: 1px; background: rgba(29, 18, 80, .16); }
 /* a row that has not come in yet holds no room, but still sets the panel's width (reveal() in steps.js) */
 .eqs .eqs__row.is-later { visibility: hidden; max-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
-.eqs .o { color: var(--txt-orange); }
-.eqs .a { color: var(--txt-aqua); }
-.eqs .g { color: var(--txt-green); }
-.eqs .op { color: rgba(255, 255, 255, .85); }
+.eqs .o { color: var(--on-orange); }
+.eqs .a { color: var(--on-aqua); }
+.eqs .g { color: var(--on-green); }
+.eqs .op { color: rgba(29, 18, 80, .7); }
 
 /* an angle's name as a game piece: a rounded tile in the angle's colour, lit from the top (a light face, a darker lip
    under it, a dark ring), its name in ink */
@@ -88,23 +88,23 @@
    while it is in play) */
 .eqs__row.pair { display: flex; flex-direction: column; align-items: center; padding: 16px 24px; }
 .pair__eq { display: flex; align-items: center; justify-content: center; gap: 16px;
-  font: 600 clamp(24px, 1rem + 1.1vw, 34px)/1 var(--font-math); color: #fff; }
+  font: 600 clamp(24px, 1rem + 1.1vw, 34px)/1 var(--font-math); color: var(--ink); }
 /* where the answer goes: a socket sunk into the board, a ? waiting in it, rimmed in gold while it is in play. A wrong
    answer shows in it in red for a moment */
 .pair__slot { display: inline-flex; align-items: center; justify-content: center; min-width: 2.7em; height: 1.62em; padding: 0 .45em .08em; border-radius: .45em; white-space: nowrap;
-  color: rgba(255, 255, 255, .45); background: rgba(2, 8, 32, .55); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 1.5px rgba(127, 243, 255, .2);
+  color: rgba(29, 18, 80, .4); background: rgba(29, 18, 80, .07); box-shadow: inset 0 3px 5px rgba(29, 18, 80, .22), inset 0 0 0 1.5px rgba(29, 18, 80, .2);
   transition: color .2s ease, box-shadow .2s ease; }
-.eqs__row.is-focus .pair__slot { color: #ffe27a; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 2px #ffd23f, 0 0 14px rgba(255, 210, 63, .35); }
-.eqs__row .pair__slot.is-wrong { color: #ffb4a6; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 2px #ff7a6b; }
+.eqs__row.is-focus .pair__slot { color: var(--on-orange); box-shadow: inset 0 3px 5px rgba(29, 18, 80, .22), inset 0 0 0 2.5px #f0a800, 0 0 12px rgba(255, 190, 40, .55); }
+.eqs__row .pair__slot.is-wrong { color: #c62f22; box-shadow: inset 0 3px 5px rgba(29, 18, 80, .22), inset 0 0 0 2.5px #e0453a; }
 .pair__slot.is-filled { background: none; box-shadow: none !important; }
 .pair__val { display: inline-block; min-width: 2.7em; text-align: center; }   /* a size: as wide as a socket, so the = signs line up */
 /* the link between the two angles of a pair: an arrow both ways (each is opposite the other); lit in their colour
    once the pair is found */
-.pair__link { width: 1.9em; height: .6em; flex: none; overflow: visible; fill: none; stroke: rgba(255, 255, 255, .42); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+.pair__link { width: 1.9em; height: .6em; flex: none; overflow: visible; fill: none; stroke: rgba(29, 18, 80, .4); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
   transition: stroke .3s ease, filter .3s ease; }
-.eqs__row.is-focus .pair__link { stroke: rgba(255, 255, 255, .72); }
-.eqs__row.pair.is-right.o .pair__link { stroke: #ffc46b; filter: drop-shadow(0 0 5px rgba(255, 196, 107, .8)); }
-.eqs__row.pair.is-right.a .pair__link { stroke: var(--holo); filter: drop-shadow(0 0 5px rgba(127, 243, 255, .8)); }
+.eqs__row.is-focus .pair__link { stroke: rgba(29, 18, 80, .7); }
+.eqs__row.pair.is-right.o .pair__link { stroke: var(--on-orange); }
+.eqs__row.pair.is-right.a .pair__link { stroke: var(--on-aqua); }
 .pair__opts { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
 .pair__opt.pill { --cap: 22px; height: 46px; min-width: 76px; padding: 0 calc(var(--cap) + 2px) 3px; font-size: 19px; }
 .pair__opt:disabled { opacity: .55; }
@@ -121,12 +121,12 @@
 .proof .eqs__l { grid-column: 1; justify-self: end; }
 .proof .eqs__is { grid-column: 2; }
 .proof .eqs__r { grid-column: 3; justify-self: start; }
-.proof .eqs__row.is-right { text-shadow: 0 0 16px rgba(166, 236, 60, .7); }
-.proof .eqs__row.is-right .eqs__is { color: #d4ff7a; }
+.proof .eqs__row.is-right { text-shadow: 0 0 14px rgba(120, 210, 40, .55); }
+.proof .eqs__row.is-right .eqs__is { color: var(--on-green); }
 .proof .eqs__row.is-right .eqs__l, .proof .eqs__row.is-right .eqs__r { animation: proved .6s ease-out both; }
 @keyframes proved { 40% { transform: scale(1.12); } }
 /* a total that both lines share lights up */
-.eqs .lit { text-shadow: 0 0 14px rgba(212, 255, 122, .9); animation: lit 1s ease-in-out infinite alternate; }
+.eqs .lit { text-shadow: 0 0 12px rgba(120, 210, 40, .85); animation: lit 1s ease-in-out infinite alternate; }
 @keyframes lit { to { text-shadow: 0 0 4px rgba(212, 255, 122, .5); } }
 /* a term that cancels is struck out */
 .eqs .cut { position: relative; opacity: .75; transition: opacity .3s ease .2s; }      /* struck out, still readable */
@@ -142,13 +142,12 @@
 .pick.is-open .pick__btn .ico { transform: rotate(180deg); }
 .pick__btn.is-right .ico { display: none; }
 .pick__menu { position: absolute; z-index: 6; left: 50%; top: calc(100% + 14px); display: flex; gap: 8px; width: max-content; padding: 10px;
-  border-radius: 20px; background: linear-gradient(180deg, #1d3f8f, #0f2563);
-  box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 2px rgba(127, 243, 255, .55), inset 0 3px 0 rgba(255, 255, 255, .22), 0 14px 26px rgba(4, 8, 40, .55);
+  border-radius: 20px; background: var(--board); box-shadow: var(--board-edge), var(--board-shadow);
   opacity: 0; visibility: hidden; transform: translate(-50%, -10px) scale(.8); transform-origin: 50% 0;
   transition: opacity .14s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1), visibility 0s linear .3s; }
 /* its pointer, up to the capsule it opens from */
 .pick__menu::before { content: ''; position: absolute; left: 50%; top: -11px; width: 18px; height: 18px; translate: -50% 0; rotate: 45deg; border-radius: 4px 0 0 0;
-  background: #1d3f8f; box-shadow: -3px -3px 0 0 var(--ink), inset 2px 2px 0 rgba(127, 243, 255, .55); }
+  background: #fff8e8; box-shadow: -3px -3px 0 0 var(--ink); }
 .pick.is-open .pick__menu { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); transition-delay: 0s; }
 /* the options pop in one after another */
 .pick.is-open .pick__opt { animation: opt-in .38s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: calc(var(--i, 0) * 55ms + 40ms); }
@@ -170,23 +169,23 @@
 .readout:has(> .pick--slot) { position: relative; margin-bottom: calc(1.5em + 40px); }
 .pick--slot { position: static; justify-self: auto; }
 .pick--slot .pick__btn { display: inline-flex; align-items: center; justify-content: center; gap: .18em; min-width: 2.8em; height: 1.42em; padding: 0 .38em 0 .5em;
-  border: 0; border-radius: .34em; cursor: pointer; font: 600 1.06em/1 var(--font-math); color: #ffd23f; text-shadow: 0 0 10px rgba(255, 210, 63, .55);
-  background: linear-gradient(180deg, #050d33, #10276a);
-  box-shadow: inset 0 0 0 2.5px #ffd23f, inset 0 5px 9px rgba(0, 0, 0, .55), 0 0 16px rgba(255, 210, 63, .4);
+  border: 0; border-radius: .34em; cursor: pointer; font: 600 1.06em/1 var(--font-math); color: var(--on-orange);
+  background: rgba(29, 18, 80, .07);
+  box-shadow: inset 0 0 0 2.5px #f0a800, inset 0 4px 7px rgba(29, 18, 80, .22), 0 0 14px rgba(255, 190, 40, .5);
   transition: color .2s ease, background .3s ease, box-shadow .3s ease, padding .3s ease, min-width .3s ease;
   animation: slot-wait 1.8s ease-in-out infinite; }
-@keyframes slot-wait { 50% { box-shadow: inset 0 0 0 2.5px #ffe27a, inset 0 5px 9px rgba(0, 0, 0, .55), 0 0 26px rgba(255, 210, 63, .7); } }
+@keyframes slot-wait { 50% { box-shadow: inset 0 0 0 2.5px #ffc21a, inset 0 4px 7px rgba(29, 18, 80, .22), 0 0 24px rgba(255, 190, 40, .85); } }
 .pick--slot .pick__btn .v { font-size: 1.12em; }
 .pick--slot .pick__btn.is-right .v { font-size: 1em; }
 .pick--slot .pick__btn .ico { width: .56em; height: .56em; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .pick--slot .pick__btn:hover:not(:disabled) { color: #ffe27a; background: linear-gradient(180deg, #08164a, #16348a); } }
+@media (hover: hover) { .pick--slot .pick__btn:hover:not(:disabled) { background: rgba(255, 190, 40, .22); } }
 .pick--slot .pick__btn:active:not(:disabled) { scale: .96; }
 .pick--slot .pick__btn:focus-visible { outline: 3px solid var(--holo); outline-offset: 4px; }
-.pick--slot.is-open .pick__btn { animation: none; color: var(--holo); text-shadow: 0 0 10px rgba(127, 243, 255, .6);
-  box-shadow: inset 0 0 0 2.5px var(--holo), inset 0 5px 9px rgba(0, 0, 0, .55), 0 0 22px rgba(127, 243, 255, .55); }
-.pick--slot .pick__btn.is-wrong { animation: shake .4s ease; color: #ff8f80; text-shadow: none;
-  box-shadow: inset 0 0 0 2.5px #ff7a6b, inset 0 5px 9px rgba(0, 0, 0, .55), 0 0 18px rgba(255, 122, 107, .55); }
-.pick--slot .pick__btn.is-right { animation: none; min-width: 0; padding: 0 .08em; cursor: default; color: #d4ff7a; text-shadow: 0 0 14px rgba(212, 255, 122, .7);
+.pick--slot.is-open .pick__btn { animation: none; color: var(--on-aqua);
+  box-shadow: inset 0 0 0 2.5px var(--on-aqua), inset 0 4px 7px rgba(29, 18, 80, .22), 0 0 16px rgba(61, 220, 242, .55); }
+.pick--slot .pick__btn.is-wrong { animation: shake .4s ease; color: #c62f22;
+  box-shadow: inset 0 0 0 2.5px #e0453a, inset 0 4px 7px rgba(29, 18, 80, .22), 0 0 14px rgba(255, 106, 79, .5); }
+.pick--slot .pick__btn.is-right { animation: none; min-width: 0; padding: 0 .08em; cursor: default; color: var(--on-green);
   background: transparent; box-shadow: none; }
 /* the totals: a row of keys under the sum, centred under it (no pointer), each a chunky blue key that sinks as it
    is pressed */
@@ -221,8 +220,8 @@
 .swipe__deck { position: relative; width: var(--cw); height: calc(var(--cw) / 1.348 + 34px); touch-action: none; }
 .swcard { container-type: inline-size; position: absolute; left: 0; top: 0; width: var(--cw); aspect-ratio: 840 / 623; display: grid; grid-template-rows: minmax(0, 1fr) auto;
   padding: 5% 6% 5.5%; color: var(--ink); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none;
-  border-radius: 6% / 8.1%; background: linear-gradient(180deg, #ffffff, #eef2fc);
-  box-shadow: 0 0 0 3px var(--ink), inset 0 -6px 0 #d5dcf0, 0 16px 24px rgba(2, 6, 32, .5);
+  border-radius: 6% / 8.1%; background: var(--board);   /* the cream of the narration bar */
+  box-shadow: 0 0 0 3px var(--ink), inset 0 3px 0 rgba(255, 255, 255, .85), inset 0 -6px 0 #efcd8c, 0 16px 24px rgba(2, 6, 32, .5);
   transform: translateY(calc(var(--d, 0) * 12px)) rotate(var(--fan, 0deg)) scale(calc(1 - var(--d, 0) * .06)); transform-origin: 50% 100%;
   transition: transform .45s cubic-bezier(.34, 1.4, .64, 1), opacity .3s ease, filter .3s ease; }
 .swcard > * { pointer-events: none; }
@@ -233,20 +232,20 @@
 .swcard.is-top:focus-visible { filter: drop-shadow(0 0 3px var(--holo)) drop-shadow(0 0 14px rgba(127, 243, 255, .7)); }
 .swcard.is-drag { cursor: grabbing; transition: opacity .3s ease; }
 .swcard.is-wrong { filter: drop-shadow(0 0 4px #ff6b5e) drop-shadow(0 0 18px rgba(255, 107, 94, .8)); }
-/* its angles' sizes in darker shades of their colours, outlined in white, to read on the light card */
+/* its angles' sizes in darker shades of their colours (as on the boards), outlined in white, to read on the cream */
 .swcard__fig .t { stroke: #ffffff; }
-.swcard__fig [data-k="vp"] .t { fill: #08839a; }
-.swcard__fig [data-k="vq"] .t { fill: #c4600a; }
+.swcard__fig [data-k="vp"] .t { fill: var(--on-aqua); }
+.swcard__fig [data-k="vq"] .t { fill: var(--on-orange); }
 .swcard__fig { position: relative; min-height: 0; margin: 2% 4% 0; }
 .swcard__sum { display: flex; align-items: baseline; justify-content: center; gap: .26em; white-space: nowrap;
   font: 600 8.4cqw/1.1 var(--font-math); letter-spacing: .01em; }
-.swcard__sum .a { color: #08839a; }
-.swcard__sum .o { color: #c4600a; }
-.swcard__sum .op { color: #4a5277; }
-.swcard__tot { display: none; gap: .26em; color: #2e9b2e; }
+.swcard__sum .a { color: var(--on-aqua); }
+.swcard__sum .o { color: var(--on-orange); }
+.swcard__sum .op { color: rgba(29, 18, 80, .6); }
+.swcard__tot { display: none; gap: .26em; color: var(--on-green); }
 /* collected: it fills its place in the holder; its angles stay (without their sizes) and its total comes in */
 .swcard.is-kept { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; transition: none; cursor: default;
-  box-shadow: 0 0 0 2.5px var(--ink), inset 0 -4px 0 #d5dcf0, 0 4px 8px rgba(2, 6, 32, .35); }
+  box-shadow: 0 0 0 2.5px var(--ink), inset 0 -4px 0 #efcd8c, 0 4px 8px rgba(2, 6, 32, .35); }
 .swcard.is-kept .swcard__sum { font-size: 9.6cqw; }
 /* the hint hand on the top card (steps.js: sortPairs): it lands on the middle of the card, presses it, and goes
    with the card as it is swiped to one side and the other */
@@ -266,17 +265,17 @@
   .swcard.is-kept .swcard__sum { font-size: 11cqw; align-self: center; }
   .swcard { grid-template-rows: auto; align-content: center; }
 }
-/* a holder: a light board in its side's own colour (pale aqua for complementary, pale gold for supplementary, the
-   two colours the lesson marks angles with), so each side reads as its own place and the white cards stand out on
-   it by their dark rim. Its name is written across its top in a deep shade of that colour, as open text with no
+/* a holder: a light board in its side's own colour (pale aqua for complementary, light apricot for supplementary:
+   the lesson's aqua and orange, the cool one and the warm one), so each side reads as its own place and the cream
+   cards stand out on it by their dark rim. Its name is written across its top in a deep shade of that colour, as open text with no
    band behind it, and it has room for two cards, one under the other. Its empty places are not drawn (no ghost
    cards): the cards fill them as they come */
 .sholder { display: grid; justify-items: center; align-content: start; row-gap: 10px; padding: 0 12px 14px; border-radius: 22px; overflow: hidden; cursor: pointer; outline: none;
   background: linear-gradient(180deg, var(--h1), var(--h2));
-  box-shadow: 0 0 0 3px var(--ink), inset 0 3px 0 rgba(255, 255, 255, .7), inset 0 -5px 0 var(--h3), var(--panel-shadow);
+  box-shadow: 0 0 0 3px var(--ink), inset 0 3px 0 rgba(255, 255, 255, .7), inset 0 -5px 0 var(--h3), var(--board-shadow);
   transition: box-shadow .25s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1); }
 .sholder.a { --h1: #e3f9fd; --h2: #c4eef7; --h3: #9fdcea; --hd: #0b6f84; }
-.sholder.o { --h1: #fff6d6; --h2: #ffe7a6; --h3: #f5cf6e; --hd: #a45a06; }
+.sholder.o { --h1: #ffd9b0; --h2: #ffc283; --h3: #eda358; --hd: #9c3f08; }
 .sholder__head { justify-self: stretch; display: grid; justify-items: center; padding: 14px 0 4px; font-family: var(--font-display); letter-spacing: .06em;
   text-transform: uppercase; color: var(--hd); }
 .sholder__name { font-size: clamp(19px, 2.3cqw, 30px); line-height: 1.1; }   /* big enough to read at a glance */
@@ -290,12 +289,12 @@
 }
 .sholder__slot { position: relative; width: var(--sw); height: var(--sh); }
 /* the side a card is pulled to (and a holder in focus) is ringed in its own colour and leans in */
-.sholder.is-over, .sholder:focus-visible { transform: scale(1.03); box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 5px var(--hd), var(--panel-shadow); }
-.sholder.is-wrong { box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 5px #ff6b5e, var(--panel-shadow); }
+.sholder.is-over, .sholder:focus-visible { transform: scale(1.03); box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 5px var(--hd), var(--board-shadow); }
+.sholder.is-wrong { box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 5px #ff6b5e, var(--board-shadow); }
 /* all four collected: the empty middle goes, the two holders stand together, each ringed in its own colour */
 .swipe.is-done { grid-template-columns: auto auto; justify-content: center; column-gap: clamp(28px, 5cqw, 72px); }
 .swipe.is-done .swipe__deck { display: none; }
-.swipe.is-done .sholder { cursor: default; box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 4px var(--hd), var(--panel-shadow); animation: pop 420ms ease-out; }
+.swipe.is-done .sholder { cursor: default; box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 4px var(--hd), var(--board-shadow); animation: pop 420ms ease-out; }
 
 /* ---------------------------------------------------------------- title (deck slide 1) */
 

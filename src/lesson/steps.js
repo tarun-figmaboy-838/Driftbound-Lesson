@@ -94,20 +94,21 @@ function crossFig(b, s) {
     const m = s.mark?.[k] && MARK[f];                  // s.mark: the angles the voice is about, marked steadily (a stronger colour, a thick glowing arc)
     if (f && open > 0.01) b.wedge(`w${k}`, O, a, a + (z - a) * open, 38, { fill: m || FILL[f], edge: EDGE[f], ew: m ? 5.5 : 2.6, cls: cls(s.wcls?.[k], m && 'glow', back(k)) });
   });
-  // s.half: half turns, each a green arc round the two angles on one line that make it, with its size, 180°, by
-  // its middle: the 180° the panel writes for that pair (under the lines, so the lines stay on top)
+  // s.half: a half turn, made by two angles on one line: their two arcs turn green and join into one half circle
+  // (on the angles' own arcs, under the lines), with 180° just outside its middle, beyond the angles' names: the
+  // 180° the panel writes for that pair
   s.half?.forEach((H, i) => {
     if (!H || H.b - H.a < 0.5) return;
-    b.arc(`h${i}`, O, H.a, H.b, H.r, { color: C.lime, w: 4, cls: H.glow ? 'glow' : '' });
-    if (H.label) b.text(`hl${i}`, at(O, (H.a + H.b) / 2, H.r + 17), H.label, { size: 24, color: TXT.green });
+    b.arc(`h${i}`, O, H.a, H.b, 38, { color: C.lime, w: 4.5 });
+    if (H.label) b.text(`hl${i}`, at(O, (H.a + H.b) / 2, 78), H.label, { size: 24, color: TXT.green });
   });
   // s.taps: the angles the student can tap: their arcs pulse (s.tapHint: they also light up twice, to show they can
   // be). Their light is exactly the angle (the angles' radius, 38), under the lines, so the lines stay on top
   W.forEach(([a, z], k) => {
     if (s.taps?.includes(k)) b.tap(`t${k}`, `∠${k + 1}`, { o: O, a, b: z, r: 96, rg: 38 }, `Angle ${k + 1}`, { cls: s.tapHint ? 'is-hint' : '' });
   });
-  if (s.l) b.line('ab', [-150 * s.l, 0], [150 * s.l, 0], { color: C.aqua, start: true, end: true, cls: s.glow === 'ab' ? 'glow' : '' });
-  if (s.q) b.line('pq', at(O, t + 180, 126 * s.q), at(O, t, 126 * s.q), { color: C.sun, start: true, end: !s.handle, cls: s.glow === 'pq' ? 'glow' : '' });
+  if (s.l) b.line('ab', [-150 * s.l, 0], [150 * s.l, 0], { color: C.aqua, start: true, end: true, cls: s.glow?.includes('ab') ? 'glow' : '' });
+  if (s.q) b.line('pq', at(O, t + 180, 126 * s.q), at(O, t, 126 * s.q), { color: C.sun, start: true, end: !s.handle, cls: s.glow?.includes('pq') ? 'glow' : '' });
   if (s.o ?? 1) pointO(b, 292);
   if (s.ring) b.pulse('ring', O);
   W.forEach(([a, z], k) => {
@@ -1888,10 +1889,11 @@ export const STEPS = [
   // working on the right: one line under another as it is said, the equal signs lined up. The figure acts out
   // each line as the voice says it, in the panel's colours:
   //   ∠1 + ∠2 = 180°   each angle sweeps open as it is named and its name jumps into the line; on "linear pair"
-  //                    their line lights up and a green half turn sweeps round the two, and its 180° jumps in
+  //                    their line lights up, their two arcs turn green and join into a half circle with 180° by
+  //                    it, and that 180° jumps into the line
   //   ∠2 + ∠3 = 180°   the same with the other line
-  //   ∠1 + ∠2 = ∠2 + ∠3   both half turns, both 180° (they light up together)
-  //   ∠2 taken from both sides: ∠2 closes, and each half turn loses ∠2's part, leaving ∠1 on one, ∠3 on the other
+  //   ∠1 + ∠2 = ∠2 + ∠3   both lines light up (each a half turn, 180°) as the two 180° light up in the panel
+  //   ∠2 taken from both sides: ∠2 closes, leaving ∠1 and ∠3
   //   ∠1 = ∠3          a copy of ∠1 turns half a turn round O and lands exactly on ∠3
   {
     id: 'proof', quiet: true, ch: 5, title: 'Why it works', readout: false,
@@ -1916,12 +1918,12 @@ export const STEPS = [
         panel.appendChild(i ? toCome(row) : row);        // the first line comes in with the panel, the rest wait
         return row;
       });
-      // the two half turns: line AB's, over ∠1 and ∠2; line PQ's, over ∠2 and ∠3 (a little further out)
-      const HALF = [{ a: 0, r: 70 }, { a: t, r: 104 }];   // (far enough apart for the inner one's 180° to sit between them)
+      // the two half turns: line AB's, over ∠1 and ∠2 (from 0°); line PQ's, over ∠2 and ∠3 (from PQ)
+      const HALF = [0, t];
       const show = (st) => { Object.assign(v.s, st); v.draw(); };
-      // a half turn sweeps round its two angles, then its 180° comes in by it
+      // a half turn: the green runs round the two angles' arcs, then its 180° comes in by it
       const sweepHalf = async (i) => {
-        const H = { a: HALF[i].a, b: HALF[i].a, r: HALF[i].r, glow: true, label: null };
+        const H = { a: HALF[i], b: HALF[i], label: null };
         v.s.half[i] = H;
         c.sound.zip();
         await c.tween(750, (e) => { H.b = H.a + 180 * e; v.draw(); }, 'inOut');
@@ -1976,29 +1978,25 @@ export const STEPS = [
       await c.said();
       await pause();
 
-      // both sums are 180°: both half turns are there together, and the two 180° light up in the panel and on the
-      // figure; so the two sums are equal to each other
+      // both sums are 180°: each line is a half turn, so both lines light up as the two 180° light up in the panel;
+      // so the two sums are equal to each other
       c.caption('As both sums are equal to 180°,');
       c.say(crew('they are equal to each other.')).catch(() => {});
       await c.cue('As');
       v.s.fill = [...COLOUR.slice(0, 3), null];
-      show({ mark: [], glow: null, half: [null, { ...v.s.half[1], glow: false }] });
-      await c.cue('sums');
-      await sweepHalf(0);
+      show({ mark: [], glow: null, half: [] });
       await c.cue('180°');
-      v.s.half.forEach((H) => { H.glow = true; });
-      v.draw();
+      show({ glow: 'ab pq' });
       rows.slice(0, 2).forEach((r) => r.querySelector('.g').classList.add('lit'));
       await c.cue('each');
       rows.slice(0, 2).forEach((r) => r.querySelector('.g').classList.remove('lit'));
-      v.s.half.forEach((H) => { H.glow = false; });
-      v.draw();
+      show({ glow: null });
       await reveal(c, panel, rows[2]);
       await c.said();
       await pause();
 
       // ∠2 taken from both sides: it is marked as it is named; on "both" it is crossed out on each side of the
-      // line, and on the figure it closes and each half turn loses its part: ∠1 is left of one, ∠3 of the other
+      // line, and on the figure it closes: ∠1 and ∠3 are what is left
       c.caption('We can subtract ∠2 from both sides.');
       await c.cue();
       await reveal(c, panel, rows[3]);
@@ -2008,16 +2006,9 @@ export const STEPS = [
       await c.cue('both');
       [l4[2], l4[4], r4[0], r4[4]].forEach((el, i) => setTimeout(() => el.classList.add('cut'), i < 2 ? 0 : 300));
       [l4[1], l4[3], r4[1], r4[3]].forEach((el) => el.classList.add('faint'));
-      const [h1, h2] = v.s.half;
-      h1.label = null; h2.label = null;
       v.s.names[1] = 0;
       c.sound.whoosh();
-      await c.tween(900, (e) => {
-        v.s.open = [1, 1 - e, 1, 1];
-        h1.b = 180 - (180 - t) * e;                        // AB's half turn, less ∠2: ∠1
-        h2.a = t + (180 - t) * e;                          // PQ's half turn, less ∠2: ∠3
-        v.draw();
-      }, 'inOut');
+      await c.tween(800, (e) => { v.s.open = [1, 1 - e, 1, 1]; v.draw(); }, 'inOut');
       v.s.fill[1] = null;
       show({ open: [1, 1, 1, 1], mark: [] });
       await c.said();
@@ -2027,7 +2018,6 @@ export const STEPS = [
       // lands exactly on ∠3
       c.caption('So ∠1 and ∠3 must be equal.');
       await c.cue();
-      show({ half: [] });
       await reveal(c, panel, rows[4]);
       await c.cue('∠1');
       show({ mark: [true, false, false, false] });
