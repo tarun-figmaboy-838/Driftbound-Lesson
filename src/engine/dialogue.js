@@ -75,8 +75,6 @@ export class Dialogue {
     root.addEventListener('pointerdown', () => this.skip());
   }
 
-  get speech() { return this.speaking > 0; }
-
   // ------------------------------------------------------------ what the steps call
   // a new caption: said after whatever is being said now ('' clears the line)
   narrate(text) {

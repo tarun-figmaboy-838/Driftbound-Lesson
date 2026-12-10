@@ -13,7 +13,8 @@ the wall. The narration is one line at the top, read aloud by a recorded voice (
 shown as an AI orb); each word lights up as it is said. In the recall, the five summary shapes rise
 in the projector's light one by one, and each gets its card once it has been explained.
 
-Plain HTML, CSS and JavaScript modules: no build step, no packages. The design of the lesson (flow,
+Plain HTML, CSS and JavaScript modules, no packages: the source runs as it is. For the web, a small
+build makes a lighter copy (see [Put it online](#put-it-online)). The design of the lesson (flow,
 mapping to the deck and to the game) is in [docs/lesson-design.md](docs/lesson-design.md).
 
 ## Run it
@@ -30,6 +31,7 @@ fonts load from Google Fonts. `?step=12` opens a given step directly, skipping t
 ```
 index.html                 the page: start banner, HQ picture, the lesson screen, the button row
 serve.py, start.command    local server (no-cache, so a reload always runs the latest files)
+vercel.json, .vercelignore how Vercel builds and serves the lesson (see Put it online)
 
 src/
   main.js                  entry: the step player (navigation, Next locking, the toolkit steps use:
@@ -63,6 +65,7 @@ assets/                    only what the page loads
   vo/manifest.json         every line's text, length and the time each word starts
 
 tools/                     run by hand, not by the page
+  build.py                 makes dist/, the copy Vercel serves (see Put it online)
   ui/encode_images.py      a picture to WebP (settings inside); rebuilds the intro's pictures
   ui/cut_green.py          cuts Figma AI art made on green out of its background (projector, title)
   ui/plain_wall.py         paints the big screen out of the hall's front wall (backdrops, 360° strip)
@@ -72,6 +75,7 @@ tools/                     run by hand, not by the page
 
 docs/lesson-design.md      the lesson design
 docs/narration.md          every line the voice says, one per line (the script for recording)
+dist/                      made by tools/build.py; not in git, never edited by hand
 ```
 
 ## How it fits together
@@ -111,6 +115,22 @@ docs/narration.md          every line the voice says, one per line (the script f
   picture's size and where the lesson screen goes on its front wall, in picture pixels).
 - **The buttons' art:** replace the art in `tools/ui/polygon/` and run `python3 tools/ui/inline_pills.py`.
 - **The game link:** `GAME_URL` in `src/main.js`.
+
+## Put it online
+
+Pushing `main` to GitHub deploys https://zathura-lesson.vercel.app. Vercel runs `python3 tools/build.py`
+(set in `vercel.json`) and serves only what it makes, `dist/`:
+
+- `index.html`, `src/` and `assets/`, nothing else (no tools, docs or local server);
+- comments, indentation and blank lines taken out of the code, the styles and the page, and the
+  stylesheets joined into one, `src/styles/lesson.css`, in the order the page lists them. Nothing is
+  renamed or rewritten, so the lesson runs exactly as from the source (its code and styles download a
+  third smaller);
+- a check that every file the page, the code and the styles name is there: if one is missing, the
+  build stops, Vercel keeps the last good version online, and the build log names the file.
+
+To try the built copy: `python3 tools/build.py`, then `cd dist && python3 -m http.server 8130`.
+Only the Python standard library is needed.
 
 ## Credits
 

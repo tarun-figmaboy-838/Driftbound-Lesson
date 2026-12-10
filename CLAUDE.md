@@ -4,7 +4,10 @@ Start with the project map in README.md. The lesson content is `src/lesson/steps
 are in `src/engine/`; styles are split by area in `src/styles/`.
 
 - Run: `python3 serve.py` (port 8124), or `python3 serve.py 8191` for a second copy. `?step=N` opens
-  step N directly. There is no build step and no package manager.
+  step N directly. No package manager: the source runs as it is.
+- Deploy: Vercel runs `python3 tools/build.py` and serves only `dist/` (smaller code, one stylesheet;
+  tools, docs and this file are not served). Run it after adding, moving or renaming a file the page
+  loads: it stops if any file the page, code or styles name is missing. Never edit `dist/` (git ignores it).
 - Check changes in a real browser, Chrome and Safari (WebKit) both: the lesson leans on WebAudio,
   SVG and CSS that differ between them.
 - Narration text is keyed to its recording by a hash of the exact text (`assets/vo/manifest.json`).

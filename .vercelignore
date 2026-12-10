@@ -1,0 +1,9 @@
+# Vercel runs tools/build.py and serves only dist/. Not even uploaded: the local Blender install, the
+# voice tools, docs, local launchers and any local dist/.
+tools/Blender.app/
+tools/vo/
+tools/ui/
+docs/
+dist/
+start.command
+serve.py

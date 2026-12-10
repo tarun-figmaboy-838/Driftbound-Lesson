@@ -2,3 +2,5 @@
 # a local Blender install (large; not part of the lesson)
 tools/Blender.app/
 __pycache__/
+# made by python3 tools/build.py
+dist/

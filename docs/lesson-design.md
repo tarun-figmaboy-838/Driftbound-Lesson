@@ -208,4 +208,6 @@ Kept to what the interactions need:
 - The UI kit is in Figma (https://www.figma.com/design/tyeZIE8dPEVxyAIccfBrov). Its screens show an
   earlier layout.
 - Diagrams are SVG, drawn by `src/engine/figure.js`, so they stay sharp at any size.
-- No build step: plain HTML, CSS and JavaScript modules.
+- Plain HTML, CSS and JavaScript modules, no packages: the source runs as it is. For the web,
+  `tools/build.py` makes a smaller copy in `dist/` (comments and spaces out, the stylesheets joined in
+  order); Vercel serves only that.

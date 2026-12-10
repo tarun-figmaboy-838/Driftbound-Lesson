@@ -94,7 +94,6 @@
 .fig-svg .drag.is-hint .knob-arrow { animation: knob-pop .45s cubic-bezier(.3, 1.7, .5, 1) .2s both, knob-nudge 1.1s ease-in-out .65s infinite; }
 @keyframes knob-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
 @keyframes knob-nudge { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(var(--dx), var(--dy)); } }
-.fig-svg .dashy path:last-child { stroke-dasharray: 2 9; }
 
 /* ---------------------------------------------------------------- readout and the deck's label box (HUD, bottom of the screen) */
 /* under the drawing: the sum, and the name tag under it */
