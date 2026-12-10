@@ -130,7 +130,15 @@ function crossFig(b, s) {
 // slides over and turns onto the right one (sharing an arm). s.line: the outer arms as one line (they make
 // a straight line only if a1 + a2 = 180°); s.names: the points O and C; s.bare: no sizes by the arcs
 const JOIN_BOX = [-158, -38, 158, 140];
-const SEP_BOX = [-128, -22, 138, 104];                // the two angles apart (on a card), with their sizes: just round them, so they fill the card
+// the box round two angles apart (on a card), with their sizes: just round them, so they fill the card, and the same
+// for every pair of one question, so their drawings are the same size. The left angle's point is at -112 and the right
+// one's at 44, their arms 84 long: an angle over 90° reaches back to the left of its point (110°: to -141)
+function sepBox(pairs) {
+  const reach = (d) => 84 * Math.cos(d * RAD);
+  const x0 = Math.min(...pairs.map(([a1]) => -112 + Math.min(0, reach(a1)))) - 16;
+  const x1 = Math.max(...pairs.map(([, a2]) => 44 + Math.max(84, reach(a2)))) + 10;
+  return [x0, -22, x1, 104];
+}
 function joinFig(a1, a2) {
   return (b, s) => {
     const j = s.j || 0, len = lerp(84, 128, j);
@@ -1167,7 +1175,7 @@ export const STEPS = [
       c.caption('Which pair is complementary?');
       const PAIRS = { A: [30, 60], B: [45, 55], C: [35, 65] };
       const res = await c.cards({
-        items: Object.entries(PAIRS).map(([id, [a1, a2]]) => ({ id, label: `${a1}° and ${a2}°`, box: SEP_BOX, state: { j: 0 }, draw: joinFig(a1, a2) })),
+        items: Object.entries(PAIRS).map(([id, [a1, a2]]) => ({ id, label: `${a1}° and ${a2}°`, box: sepBox(Object.values(PAIRS)), state: { j: 0 }, draw: joinFig(a1, a2) })),
         answer: 'A',
         why: { B: ['45° + 55° = 100°.', 'We need a pair that adds up to 90°.'], C: ['35° + 65° = 100°.', 'We need a pair that adds up to 90°.'] },
       });
@@ -1205,7 +1213,7 @@ export const STEPS = [
       c.caption('Which pair is supplementary?');
       const PAIRS = { A: [110, 70], B: [85, 85], C: [100, 70] };
       const res = await c.cards({
-        items: Object.entries(PAIRS).map(([id, [a1, a2]]) => ({ id, label: `${a1}° and ${a2}°`, box: SEP_BOX, state: { j: 0 }, draw: joinFig(a1, a2) })),
+        items: Object.entries(PAIRS).map(([id, [a1, a2]]) => ({ id, label: `${a1}° and ${a2}°`, box: sepBox(Object.values(PAIRS)), state: { j: 0 }, draw: joinFig(a1, a2) })),
         answer: 'A',
         why: { B: ['85° + 85° = 170°.', 'We need a pair that adds up to 180°.'], C: ['100° + 70° = 170°.', 'We need a pair that adds up to 180°.'] },
       });
@@ -1614,7 +1622,7 @@ export const STEPS = [
       const pause = () => c.wait(700);
       c.caption('These two angles add up to 180°.');
       const res = await c.cards({
-        items: [{ id: 'A', label: '110° and 70°', box: SEP_BOX, fillBox: JOIN_BOX, state: { j: 0 }, draw: joinFig(110, 70) }],
+        items: [{ id: 'A', label: '110° and 70°', box: sepBox([[110, 70]]), fillBox: JOIN_BOX, state: { j: 0 }, draw: joinFig(110, 70) }],
         answer: 'A', given: true,
       });
       const view = res.view;
