@@ -1,9 +1,8 @@
-# Vercel runs tools/build.py and serves only dist/. Not even uploaded: the local Blender install, the
-# voice tools, docs, local launchers and any local dist/.
-tools/Blender.app/
-tools/vo/
-tools/ui/
+# Only what the lesson loads goes online. These stay in the repo and are never served:
+tools/
 docs/
-dist/
-start.command
+README.md
+CLAUDE.md
 serve.py
+start.command
+.gitignore
