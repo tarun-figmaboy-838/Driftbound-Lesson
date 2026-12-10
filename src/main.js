@@ -20,7 +20,7 @@ const $ = (id) => document.getElementById(id);
 const els = {
   caption: $('caption'), stage: $('view'), fig: $('fig'), custom: $('custom'),
   readout: $('readout'), tag: $('tag'), under: $('under'), controls: $('controls'), glassIn: $('glass-in'),
-  next: $('next'), nextWrap: $('next-wrap'), back: $('back'),
+  next: $('next'), nextWrap: $('next-wrap'), back: $('back'), mute: $('mute'),
 };
 
 const sound = new Sound();
@@ -36,6 +36,7 @@ window.addEventListener('pointerdown', warm, { once: true });
 window.addEventListener('keydown', warm, { once: true });
 const dialogue = new Dialogue($('narration'), {
   text: els.caption,
+  mouth: document.querySelector('#narration .voice'),
   speaker: vo,
   blip: () => sound.blip('crew'),
   sr: $('sr'),
@@ -482,7 +483,7 @@ function makeCtx(i, tk) {
           const card = h('<button type="button" class="qcard"><span class="qcard__mini"></span></button>');
           card.dataset.id = it.id;
           card.setAttribute('aria-label', `Option ${k + 1}: ${it.label}`);
-          const f = new Figure(card.querySelector('.qcard__mini'), { kMin: 0.55, kMax: 0.95, pad: 6, textMin: 20 });   // its sizes readable
+          const f = new Figure(card.querySelector('.qcard__mini'), { kMin: 0.55, kMax: 1.25, kRef: 1.2, pad: 6, textMin: 20 });   // bold arms and big sizes, read at a glance
           it.figure = f;
           later(() => f.destroy());
           f.box(...it.box);
@@ -580,7 +581,6 @@ async function go(i, { dir = 1 } = {}) {
       { opacity: 0.55, offset: 0.6 },
       { opacity: 1, clipPath: 'inset(0 0 0% 0)', filter: 'none' },
     ], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' });
-    $('screen').classList.remove('scan'); void $('screen').offsetWidth; $('screen').classList.add('scan');
   }
   try {
     await STEPS[i].run(c);
@@ -620,6 +620,12 @@ function back() { if (cur > 0) { sound.tap(); go(cur - 1, { dir: -1 }); } }
 
 els.next.addEventListener('click', next);
 els.back.addEventListener('click', back);
+els.mute.addEventListener('click', () => {
+  sound.muted = !sound.muted;
+  els.mute.setAttribute('aria-pressed', String(!sound.muted));
+  els.mute.setAttribute('aria-label', sound.muted ? 'Sound off' : 'Sound on');
+  if (sound.muted) dialogue.hush();
+});
 
 // only the tab in front talks: a lesson left open in another tab pauses its voice, and picks up where it was
 document.addEventListener('visibilitychange', () => {

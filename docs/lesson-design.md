@@ -38,14 +38,15 @@ Skip (or Escape) goes straight to the lesson; with reduced motion the intro is l
 
 The lesson plays in the command HQ inside the ship's satellite: a calm, domed hall with a window band
 onto the planet (a picture made with Figma AI). In front of it is one big, rectangular hologram
-screen that fills most of the window: a glowing edge, a faint honeycomb grid and a slow scan line. The
+screen that fills most of the window: a glowing edge and a faint honeycomb grid (no scan line). The
 whole lesson plays on that screen: the caption bar at the top, the diagram in the middle, the deck's
 sums and labels at the bottom. Back, the answers and Next sit in one row under the screen. On phones
 the answers sit above Back and Next.
 
-The narration is one line at the top of the screen, alone in a bar of light-blue frosted glass in white text (no voice indicator, no sound
-button). It is a recorded voice, the game's co-pilot (Kokoro's af_heart voice with a light robot sound). Each
-word lights up at the moment the voice says it. The line shows one sentence
+The narration is one line at the top of the screen, in big white text (left-aligned) in a HUD panel of navy-blue glass:
+its corners are cut at 45° and a 4px light-blue rim runs round it, thicker at both ends of its top. It sits beside the AI mouth (the voice orb at the bar's left) and with the sound button in the bar's right end. It is a
+recorded voice, the game's co-pilot (Kokoro's af_heart voice with a light robot sound). Each word lights up at the
+moment the voice says it, and the mouth's bars follow the voice. The line shows one sentence
 at a time: an instruction (for example "Drag B.") is said after the caption and then takes the line,
 so a question and a task never run together; a long line comes in short pieces, one after another (a
 piece that goes on with the sentence joins it); a wrong-answer hint takes the line while it is said,
@@ -81,25 +82,25 @@ and every drag task has a knob with arrows and also works with the arrow keys.
 | 20 | 31–33 | Which angle is opposite ∠1? / Which angle is opposite ∠2? / These are vertically opposite angle pairs. | Taps the opposite angle on the figure, twice ("Tap it on the diagram."). While they can be tapped, the three angles it could be pulse: each arc glows and dims and a ripple runs out from it, and the angle's light, exactly its shape under the lines, breathes with it; they also light up twice by themselves when the question is asked. The panel beside the figure writes each pair as [∠1] ↔ [?], a link, not an equals sign. A tap on the right angle lights it up in the pair's colour and its name flies into the ? slot: ∠1 ↔ ∠3. A wrong one turns red, its name shows red in the slot and shakes, and the arm it shares with the lit angle lights up while it is explained. The second pair comes in once the first is found; then the name tag "Vertically opposite" stamps in under the panel. The figure and the panel are centred together in the room, and the projector glides under the figure | yes |
 | 21 | 34–35 | Let's measure the angles. / What do you notice? / Vertically opposite angles are equal. | On the same figure as step 20 (not drawn again), watches the protractor measure all four angles, its needle always turning right to left from one angle to the next (each size takes the place of the angle's name: 55°, 125°, 55°, 125°); picks "Vertically opposite angles are equal" or "Adjacent angles are equal"; then a copy of one 55° angle turns half a turn round O and lands exactly on the other | yes |
 | 22 | 36 | Does that still happen if we rotate a line? / Yes: vertically opposite angles stay equal. | Drags the line; all four sizes update live (in the angles' places, the opposite pairs in one colour) | yes |
-| 23 | 37–41 | Let's see why it happens. / ∠1 and ∠2 form a linear pair. / ∠2 and ∠3 also form a linear pair. / As both sums are equal to 180°, they are equal to each other. / We can subtract ∠2 from both sides. / So ∠1 and ∠3 must be equal. | The figure on the left, the proof on the right, one equation per sentence, the = signs lined up: ∠1 + ∠2 = 180°, ∠2 + ∠3 = 180°, ∠1 + ∠2 = ∠2 + ∠3, ∠1 + ∠2 − ∠2 = ∠2 + ∠3 − ∠2 (the ∠2 terms are struck out), ∠1 = ∠3. Each line comes in as it is said (no box round it) and the figure acts it out, in the panel's colours (∠1 and ∠3 orange, ∠2 aqua, 180° green): as each angle is named it sweeps open, marked, and its name jumps into the line; on "linear pair" the line the two sit on lights up, their two arcs turn green and join into one half circle with "180°" just outside it, and that 180° jumps into the line. For "both sums are equal to 180°" both lines light up as both 180° light up in the panel. On "both sides" the ∠2 terms are struck out, and on the figure ∠2 closes, leaving ∠1 and ∠3. On "equal" a copy of ∠1 turns half a turn round O and lands exactly on ∠3, and the last line glows green |  |
+| 23 | 37–41 | Let's see why it happens. / ∠1 and ∠2 form a linear pair. / ∠2 and ∠3 also form a linear pair. / As both sums are equal to 180°, they are equal to each other. / We can subtract ∠2 from both sides. / So ∠1 and ∠3 must be equal. | The figure on the left, the proof on the right in big type: the proof is the focus, the figure takes the room left beside it, one equation per sentence, the = signs lined up: ∠1 + ∠2 = 180°, ∠2 + ∠3 = 180°, ∠1 + ∠2 = ∠2 + ∠3, ∠1 + ∠2 − ∠2 = ∠2 + ∠3 − ∠2 (the ∠2 terms are struck out), ∠1 = ∠3. Each line comes in as it is said (no box round it) and the figure acts it out, in the panel's colours (∠1 and ∠3 orange, ∠2 aqua, 180° green): as each angle is named it sweeps open, marked, and its name jumps into the line; on "linear pair" the line the two sit on lights up, their two arcs turn green and join into one half circle (lying exactly on the angles' arcs) with "180°" just outside it, and that 180° jumps into the line. For "both sums are equal to 180°" both lines light up as both 180° light up in the panel. On "both sides" the ∠2 terms are struck out, and on the figure ∠2 closes, leaving ∠1 and ∠3. On "equal" a copy of ∠1 turns half a turn round O and lands exactly on ∠3, and the last line glows green |  |
 | 24 | 42 | Can you find the other three angles if ∠1 is 68°? | The panel gives ∠1 = 68° and asks ∠2 = ? first; ∠3 = ? comes in once ∠2 is found, then ∠4 = ? (one at a time, no working given), as on the opposite-angles screen: the sizes it could be stand under the line in play, always in view, and a tap drops one into the ? slot. On the figure ∠1 shows only 68° and the others their names; the angle asked about is marked in the colour of its name in the panel, the ones still to come are not filled; each size found flies onto its angle and takes the name's place | yes |
 | 25 | 43 | Let's recall what we studied today. | For each of the seven cards (the five the deck lists, angles, adjacent angles, linear pair, linear pair converse, vertically opposite angles, and after the first, complementary angles, 52° + 38° = 90°, and supplementary angles, 120° + 60° = 180°, whose two angles are drawn shut and open as the name is said, whose sizes jump into the sum as "add up" is said and land as the total is said), its shape rises in the floor projector's light in the middle as a hologram (no card) and draws itself in, the diagram animates the idea while the voice says the lesson's sentence for it, then its card forms round it and flies to its place: the collected cards wait at the sides (three left, three right, level with the shape in the middle). When all seven are explained the cards grow into the collection (four over three), the line says "Amazing work! You know all about angles now!" and Launch mission arrives. The linear pair's sizes jump down into 115° + 65° = 180° as "add up" is said, and 180° pops in on "180°". Tapping a card brings its shape back into the light to explain it again. Next is Launch mission and opens the game | |
 
 ## Interactions and animations
 
 - Boards: the narration bar, the sum under the figure, the panel beside it and a list's tray are panes of
-  translucent light-blue glass, part of the hologram: frosted, so the hall shows through only faintly. As real glass,
-  it is lightest where it catches the light (a sheen across the top corner, a pale rim and a soft glow along the
-  edges) and calmer in the middle, so what is on it is the brightest thing there and the eye goes to it; a thin dark
-  line holds it apart from the hall. Words on them are white. Answer keys on them are gold (blue's opposite). A board never holds a
+  translucent navy-blue glass, part of the hologram, a little lighter than the hall and frosted, so the hall shows
+  through only faintly. Each is framed by a light-blue rim that glows softly, like the hologram's lines; the middle
+  is calm, so what is on it is the brightest thing there and the eye goes to it. Words on them are white. Answer keys on them are gold (blue's opposite). A board never holds a
   second box: the line in play is shown by its gold-rimmed ? and its choices. An angle's name or size on a board is
   in its own colour on the figure (gold, aqua; a total green).
 - Cards: the question cards (pick the pair, the angle types), the swipe cards and the recall cards are the same
-  glass, with no corner marks or glow; their drawings look as on the stage. The right card's rim turns green, a
-  wrong one's red. When the right card's drawing carries on onto the stage, its glass fades. The swipe holders are
+  glass, with a 4px light-blue rim and round corners; their drawings fill them, with bold arms and big sizes. The right card's rim turns green, a
+  wrong one's red. When the right card's drawing carries on onto the stage, its glass fades. The swipe cards are solid navy (the pile's cards never show through the top one). The swipe holders are
   translucent aqua and tangerine glass with their names in a deep shade, and a card in a holder is nearly solid
   blue, so the holder's colour does not turn it grey. On a card an angle's fill is more solid, so it keeps its colour
-  on the blue.
+  on the blue. On the pair cards each angle has its own colour (its fill and its size, in a strong shade:
+  aqua and orange); the aqua one's arms are aqua, the orange one turns from an aqua arm to a gold one.
 - Hint hand: wherever the student has something to do and nothing says how, a hand shows it (swipe the card, drag
   the point, tap the angle, open the list); it comes back after 6 seconds untouched.
 - Sync: every part of a screen comes in as the voice says its word, and the screen is laid out once (nothing pops
@@ -155,7 +156,7 @@ and every drag task has a knob with arrows and also works with the arrow keys.
   again the tag pops (steps 10 and 17), as each recall card's title does when its name is said.
 - Key words: in the narration line, the terms the lesson teaches and every angle size are gold.
 - Dragging: point C and the crossing line can be dragged; the numbers update live.
-- Each step materializes on the screen from top to bottom, and the scan line sweeps across it.
+- Each step materializes on the screen from top to bottom.
 - Ghost animation: words, buttons, cards and labels come in see-through and blurred, drift up and
   turn solid.
 - Drag knobs: a glowing ring with two curved arrows either side, along the way it turns. Until the
@@ -187,7 +188,7 @@ Kept to what the interactions need:
   every button. The two handles (C and the crossing line) take the arrow keys.
 - Screen readers: captions and instructions are announced; handles are sliders with their value.
 - Colour is never the only cue: every angle carries a name or a number.
-- Reduced motion turns off the screen effects, tweens and bursts.
+- Reduced motion turns off the screen effects, tweens and bursts. The sound button turns the voice off.
 
 ## Production notes
 

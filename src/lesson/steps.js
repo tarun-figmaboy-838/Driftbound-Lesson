@@ -25,6 +25,8 @@ const FILL = { orange: 'rgba(255, 159, 28, .5)', aqua: 'rgba(61, 220, 242, .46)'
 // an angle marked as the one the voice is talking about: a stronger colour (with a thick, glowing arc)
 const MARK = { orange: 'rgba(255, 159, 28, .78)', aqua: 'rgba(61, 220, 242, .7)' };
 const EDGE = { orange: C.orange, aqua: C.aqua, dim: null, white: '#ffffff', sun: '#ffe066', coral: C.coral };
+// the sizes on a card: the strong shades of its angles' colours (tokens.css: --card-aqua, --card-orange)
+const CARD_TXT = { aqua: '#5ee2f5', orange: '#ffab40' };
 const TXT = { orange: '#ffc46b', aqua: '#a8f6ff', dim: '#ffffff', white: '#ffffff', sun: '#fff3b0', coral: '#ffb4a6', green: '#d4ff7a' };
 const crew = (text, mood) => ({ who: 'crew', text, mood });
 const deg = (v) => `${Math.round(v)}°`;
@@ -96,10 +98,11 @@ function crossFig(b, s) {
   });
   // s.half: a half turn, made by two angles on one line: their two arcs turn green and join into one half circle
   // (on the angles' own arcs, under the lines), with 180° just outside its middle, beyond the angles' names: the
-  // 180° the panel writes for that pair
+  // 180° the panel writes for that pair. The green lies exactly over the angles' arcs: as wide as a marked angle's
+  // arc (so neither colour shows round it), with no dark outline, and its ends cut square on the lines
   s.half?.forEach((H, i) => {
     if (!H || H.b - H.a < 0.5) return;
-    b.arc(`h${i}`, O, H.a, H.b, 38, { color: C.lime, w: 4.5 });
+    b.arc(`h${i}`, O, H.a, H.b, 38, { color: C.lime, w: 6, ink: false, linecap: 'butt' });
     if (H.label) b.text(`hl${i}`, at(O, (H.a + H.b) / 2, 78), H.label, { size: 24, color: TXT.green });
   });
   // s.taps: the angles the student can tap: their arcs pulse (s.tapHint: they also light up twice, to show they can
@@ -122,11 +125,12 @@ function crossFig(b, s) {
   if (s.handle) b.handle('hp', 'p', at(O, t, 126), { label: 'The end of the line. Drag it, or use the arrow keys, to rotate the line.', now: t, min: 20, max: 160, hint: s.hint });
 }
 
-// two separate angles, a1 on the left (aqua) and a2 on the right (orange); as s.j goes to 1 the left one
+// two separate angles, a1 on the left (aqua) and a2 on the right (orange), each in its own colour: its fill and its
+// size; the left one's arms are aqua, the right one turns from an aqua arm to a gold one; as s.j goes to 1 the left one
 // slides over and turns onto the right one (sharing an arm). s.line: the outer arms as one line (they make
 // a straight line only if a1 + a2 = 180°); s.names: the points O and C; s.bare: no sizes by the arcs
 const JOIN_BOX = [-158, -38, 158, 140];
-const SEP_BOX = [-158, -22, 158, 104];                // the two angles apart (on a card), with their sizes
+const SEP_BOX = [-128, -22, 138, 104];                // the two angles apart (on a card), with their sizes: just round them, so they fill the card
 function joinFig(a1, a2) {
   return (b, s) => {
     const j = s.j || 0, len = lerp(84, 128, j);
@@ -140,13 +144,13 @@ function joinFig(a1, a2) {
       b.ray('p1', pv, pr + a1, len, { color: C.aqua });
       b.ray('q0', qv, 0, len, { color: C.aqua });
     }
-    b.ray('p0', pv, pr, len, { color: C.sun });
+    b.ray('p0', pv, pr, len, { color: C.aqua });
     b.ray('q1', qv, a2, len, { color: C.sun });
     b.dot('pv', pv, { r: 6 });
     if (j < 0.98) b.dot('qv', qv, { r: 6 });
     if (s.bare) return;                                // (a card whose sum says the sizes: the angles alone)
-    b.angleText('vp', pv, pr, pr + a1, 40, `${a1}°`, { size: 26, color: TXT.aqua });
-    b.angleText('vq', qv, 0, a2, 40, `${a2}°`, { size: 26, color: TXT.orange });
+    b.angleText('vp', pv, pr, pr + a1, 40, `${a1}°`, { size: 30, color: CARD_TXT.aqua });
+    b.angleText('vq', qv, 0, a2, 40, `${a2}°`, { size: 30, color: CARD_TXT.orange });
     if (s.names) {
       b.label('no', O, 'O', 270, 26); b.label('nc', at(O, a2, 128), 'C', a2, 25);
     }
@@ -178,8 +182,8 @@ function pairMini(b, a1, a2, s = {}) {
   if (s.ring) b.pulse('ring', o);
   if (j < 0.98) b.dot('o2', v2, { r: 4.5 });
   if (j < 0.4 || j > 0.92) {                          // (not while the two are moving together)
-    b.angleText('v1', o, 0, a1, R, `${a1}°`, { size: 20, color: TXT.orange });
-    b.angleText('v2', v2, rot, rot + a2, R, `${a2}°`, { size: 20, color: TXT.aqua });
+    b.angleText('v1', o, 0, a1, R, `${a1}°`, { size: 22, color: CARD_TXT.orange });
+    b.angleText('v2', v2, rot, rot + a2, R, `${a2}°`, { size: 22, color: CARD_TXT.aqua });
   }
 }
 
@@ -223,8 +227,8 @@ function lineMini(b, { t = 65, other = 180, right = '', left = '', mark = false,
   else { b.ray('oa', O, 0, 62, { color: C.aqua, w: 4.5 }); b.ray('ob', O, other, 62, { color: C.aqua, w: 4.5 }); }
   b.ray('oc', O, t, 56, { color: C.sun, w: 4.5 });
   b.dot('o', O, { r: 4.5 });
-  if (right) b.angleText('vr', O, 0, t, 24, right, { size: 17, color: TXT.orange });
-  if (left) b.angleText('vl', O, t, other, 24, left, { size: 17, color: TXT.aqua });
+  if (right) b.angleText('vr', O, 0, t, 24, right, { size: 20, color: CARD_TXT.orange });
+  if (left) b.angleText('vl', O, t, other, 24, left, { size: 20, color: CARD_TXT.aqua });
 }
 
 // ---------------------------------------------------------------- the recall (deck slide 43)
@@ -262,8 +266,8 @@ function pairCard(term, name, rule, [d1, d2, total]) {
       const spot = row.map(([, w]) => { const c = x + w * u / 2; x += w * u; return [c, -26]; });
       const hop = (p, q, e) => [lerp(p[0], q[0], e), lerp(p[1], q[1], e) + Math.sin(Math.PI * e) * 16];   // up, over and down
       const j = clamp(s.j, 0, 1), j2 = clamp(s.j * 1.25 - 0.25, 0, 1);   // the second one leaves a moment after the first
-      b.text('v0', hop(at(P[0], d1 / 2, 42), spot[0], j), deg(d1), { size, color: TXT.orange });
-      b.text('v1', hop(at(P[1], d2 / 2, 42), spot[2], j2), deg(d2), { size, color: TXT.aqua });
+      b.text('v0', hop(at(P[0], d1 / 2, 42), spot[0], j), deg(d1), { size, color: CARD_TXT.orange });
+      b.text('v1', hop(at(P[1], d2 / 2, 42), spot[2], j2), deg(d2), { size, color: CARD_TXT.aqua });
       if (s.j >= 1) b.text('plus', spot[1], '+', { size, color: '#ffffff' });
       if (s.tot) {
         b.text('eq', spot[3], '=', { size, color: '#ffffff' });
@@ -359,8 +363,8 @@ const RECALL = [
       const spot = row.map(([, w]) => { const c = x + w * u / 2; x += w * u; return [c, -30]; });
       const hop = (p, q, e) => [lerp(p[0], q[0], e), lerp(p[1], q[1], e) + Math.sin(Math.PI * e) * 20];   // up, over and down
       const j = clamp(s.j, 0, 1), j2 = clamp(s.j * 1.25 - 0.25, 0, 1);   // the second one leaves a moment after the first
-      b.text('v2', hop(at(O, 122.5, 42), spot[0], j), '115°', { size, color: TXT.aqua });
-      b.text('v1', hop(at(O, 32.5, 40), spot[2], j2), '65°', { size, color: TXT.orange });
+      b.text('v2', hop(at(O, 122.5, 42), spot[0], j), '115°', { size, color: CARD_TXT.aqua });
+      b.text('v1', hop(at(O, 32.5, 40), spot[2], j2), '65°', { size, color: CARD_TXT.orange });
       if (s.j >= 1) b.text('plus', spot[1], '+', { size, color: '#ffffff' });
       if (s.tot) {
         b.text('eq', spot[3], '=', { size, color: '#ffffff' });
@@ -398,8 +402,8 @@ const RECALL = [
       b.ray('q1', qv, 70, len, { color: C.sun, w: 4.5 });
       b.dot('pv', pv, { r: 4.5 });
       if (j < 0.98) b.dot('qv', qv, { r: 4.5 });
-      b.angleText('vp', pv, pr, pr + 110, 22, '110°', { size: 15, color: TXT.aqua });
-      b.angleText('vq', qv, 0, 70, 22, '70°', { size: 15, color: TXT.orange });
+      b.angleText('vp', pv, pr, pr + 110, 22, '110°', { size: 15, color: CARD_TXT.aqua });
+      b.angleText('vq', qv, 0, 70, 22, '70°', { size: 15, color: CARD_TXT.orange });
     },
     async play(v, c) {                       // 110° and 70° slide together: the outer arms make a straight line
       v.set({ j: 0, line: 0 });
@@ -421,8 +425,8 @@ const RECALL = [
       b.full('pq', O, 50, 66, { color: C.sun, w: 4.5 });
       if (s.sp >= 0) b.wedge('gc', O, s.sp, s.sp + 50, 34, { fill: 'rgba(255, 243, 176, .38)', edge: '#fff3b0' });
       if (s.eq) {
-        b.angleText('e1', O, 0, 50, 24, '50°', { size: 15, color: TXT.orange });
-        b.angleText('e3', O, 180, 230, 24, '50°', { size: 15, color: TXT.orange });
+        b.angleText('e1', O, 0, 50, 24, '50°', { size: 15, color: CARD_TXT.orange });
+        b.angleText('e3', O, 180, 230, 24, '50°', { size: 15, color: CARD_TXT.orange });
       }
       b.dot('o', O, { r: 4.5 });
     },

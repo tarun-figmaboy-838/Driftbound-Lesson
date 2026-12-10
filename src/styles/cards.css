@@ -8,7 +8,7 @@
 .cards { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); align-items: center; gap: clamp(12px, 1.8vw, 24px); padding: 4px; }
 .cards > span { display: grid; min-height: 0; aspect-ratio: 4 / 3; max-height: 100%; align-self: center; }
 .qcard-wrap { min-height: 0; display: grid; }
-.qcard, .tcard { isolation: isolate; border: 0; border-radius: 16px; background: none; box-shadow: var(--board-shadow); }
+.qcard, .tcard { isolation: isolate; border: 0; border-radius: 20px; background: none; box-shadow: var(--board-shadow); }
 .qcard::before, .tcard::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background: var(--board); -webkit-backdrop-filter: var(--board-blur); backdrop-filter: var(--board-blur); box-shadow: var(--board-edge); transition: opacity .4s ease, box-shadow .3s ease, filter .25s ease; }
 .qcard { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; padding: 10px; cursor: pointer;
@@ -19,9 +19,9 @@
 .qcard__mini { position: relative; min-height: 0; overflow: visible; }
 /* right: its rim turns green; wrong: its rim turns red and it fades */
 .qcard.is-right { cursor: default; animation: pop 420ms ease-out; }
-.qcard.is-right::before, .tcard.is-right::before { box-shadow: 0 0 0 2px rgba(10, 6, 40, .6), inset 0 0 0 4px #8ee35a, inset 0 2px 0 rgba(255, 255, 255, .55); }
+.qcard.is-right::before, .tcard.is-right::before { box-shadow: inset 0 0 0 4px #8ee35a, inset 0 0 18px rgba(142, 227, 90, .25), 0 0 12px rgba(142, 227, 90, .45); }
 .qcard.is-wrong { cursor: default; }
-.qcard.is-wrong::before { box-shadow: 0 0 0 2px rgba(10, 6, 40, .6), inset 0 0 0 4px #ff6b5e, inset 0 2px 0 rgba(255, 255, 255, .55); }
+.qcard.is-wrong::before { box-shadow: inset 0 0 0 4px #ff6b5e, inset 0 0 18px rgba(255, 107, 94, .25), 0 0 12px rgba(255, 107, 94, .45); }
 .qcard.is-off { cursor: default; }
 /* a card out of play steps back: its drawing fades and its glass turns a darker blue. The card itself never fades:
    faded, its glass would lose its frost and turn into a clear dark window */
@@ -30,7 +30,8 @@
 .qcard.is-wrong.is-showing > * { opacity: 1; }   /* while its mistake is shown on it (steps.js: adjacentQ) */
 .qcard.is-off::before, .tcard.is-dim::before { filter: saturate(.8) brightness(.8); }
 /* an angle's see-through orange would turn grey on the blue glass (orange and blue mix to grey): on a card its angles
-   are filled more solidly, so they keep their colour; off the card (its glass gone) they are as on the stage */
+   are filled more solidly, so they keep their colour; off the card (its glass gone) they are as on the stage. A
+   pair's sizes on a card are in the strong shades of their colours, as its angles are (steps.js: joinFig) */
 :is(.cards:not(.unframed) .qcard__mini, .tcard__mini, .swcard__fig, .rcard:not(.is-bare) .rcard__fig) [fill="rgba(255, 159, 28, .5)"] { fill: rgba(255, 166, 44, .88); }
 :is(.cards:not(.unframed) .qcard__mini, .tcard__mini, .swcard__fig, .rcard:not(.is-bare) .rcard__fig) [fill="rgba(255, 159, 28, .78)"] { fill: rgba(255, 166, 44, .96); }
 :is(.cards:not(.unframed) .qcard__mini, .tcard__mini, .swcard__fig, .rcard:not(.is-bare) .rcard__fig) [fill="rgba(61, 220, 242, .46)"] { fill: rgba(72, 226, 246, .66); }
@@ -123,9 +124,11 @@
    it). Each line comes in as it is said, and the lines before it stay as clear, so the whole proof can be read; the
    last line, the result, is underlined in green, as an answer (with no box round it) */
 .eqs.proof { grid-template-columns: max-content max-content max-content; }
-.proof .eqs__row { grid-template-columns: subgrid; column-gap: 14px; padding: 10px 20px; }
+/* the proof is what the screen is about, not the drawing: its lines are big, and the drawing takes the room left beside
+   it (a short window shrinks the whole panel to fit: main.js sidePad) */
+.proof .eqs__row { grid-template-columns: subgrid; column-gap: 18px; padding: 14px 28px; }
 .proof .eqs__l, .proof .eqs__r, .proof .eqs__is { display: flex; align-items: center; gap: .32em; white-space: nowrap;
-  font: 600 clamp(20px, .8rem + .8vw, 27px)/1.15 var(--font-math); }
+  font: 600 clamp(24px, 1rem + 1.75vw, 44px)/1.15 var(--font-math); }
 .proof .eqs__l { grid-column: 1; justify-self: end; }
 .proof .eqs__is { grid-column: 2; }
 .proof .eqs__r { grid-column: 3; justify-self: start; }
@@ -231,7 +234,8 @@
 .swipe__deck { position: relative; width: var(--cw); height: calc(var(--cw) / 1.348 + 34px); touch-action: none; }
 .swcard { container-type: inline-size; position: absolute; left: 0; top: 0; width: var(--cw); aspect-ratio: 840 / 623; display: grid; grid-template-rows: minmax(0, 1fr) auto;
   padding: 5% 6% 5.5%; color: var(--board-text); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none;
-  border-radius: 6% / 8.1%; background: var(--board); -webkit-backdrop-filter: var(--board-blur); backdrop-filter: var(--board-blur);   /* the glass of the narration bar */
+  border-radius: 6% / 8.1%;   /* the boards' navy with their sheen, but solid: the cards under the top one never show through it */
+  background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 45%), var(--board-solid);
   box-shadow: var(--board-edge), 0 16px 24px rgba(2, 6, 32, .5);
   transform: translateY(calc(var(--d, 0) * 12px)) rotate(var(--fan, 0deg)) scale(calc(1 - var(--d, 0) * .06)); transform-origin: 50% 100%;
   transition: transform .45s cubic-bezier(.34, 1.4, .64, 1), opacity .3s ease, filter .3s ease; }
@@ -250,15 +254,15 @@
 .swcard__fig { position: relative; min-height: 0; margin: 2% 4% 0; }
 .swcard__sum { display: flex; align-items: baseline; justify-content: center; gap: .26em; white-space: nowrap;
   font: 600 8.4cqw/1.1 var(--font-math); letter-spacing: .01em; }
-.swcard__sum .a { color: var(--on-aqua); }
-.swcard__sum .o { color: var(--on-orange); }
+.swcard__sum .a { color: var(--card-aqua); }
+.swcard__sum .o { color: var(--card-orange); }
 .swcard__sum .op { color: var(--board-soft); }
 .swcard__tot { display: none; gap: .26em; color: var(--on-green); }
 /* collected: it fills its place in the holder; its angles stay (without their sizes) and its total comes in. Its
-   blue is nearly solid there (the blue the glass shows over the hall), so the holder's colour does not show through
-   it (blue over the tangerine would turn it grey): the same blue card in both holders */
+   glass is not see-through there, so the holder's colour does not show through it (blue over the tangerine would
+   turn it grey): the same navy card in both holders */
 .swcard.is-kept { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; transition: none; cursor: default;
-  background: linear-gradient(155deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 40%), linear-gradient(180deg, rgb(66 112 166 / .96), rgb(42 90 156 / .96));
+  background: var(--board-solid);
   box-shadow: var(--board-edge), 0 4px 8px rgba(2, 6, 32, .35); }
 .swcard.is-kept .swcard__sum { font-size: 9.6cqw; }
 /* the hint hand on the top card (steps.js: sortPairs): it lands on the middle of the card, presses it, and goes

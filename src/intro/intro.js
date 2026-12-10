@@ -53,6 +53,7 @@ export async function playIntro({ banner, sound }) {
   const hq = document.querySelector('.hq');
   const screen = document.getElementById('screen');
   const bar = document.querySelector('.bar');
+  const mute = document.getElementById('mute');
   const pic = banner.querySelector('.start__pic');
 
   let skipped = false, done = false, endIntro;
@@ -120,9 +121,9 @@ export async function playIntro({ banner, sound }) {
     if (!projShown && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       proj.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.22, 1, .36, 1)' });
     }
-    [screen, bar].forEach((el) => { el.style.opacity = ''; });
+    [screen, bar, mute].forEach((el) => { el.style.opacity = ''; });
     room.style.transform = '';
-    [screen, bar].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    [screen, bar, mute].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
     body.classList.remove('intro-run');
     body.classList.add('is-on');
     endIntro();
@@ -331,7 +332,7 @@ export async function playIntro({ banner, sound }) {
     // rises from it; the lesson card forms in that light from the bottom up, flickering in
     // like a hologram, while the hall's lights go down; then the buttons rise in one after another
     skipBtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(() => skipBtn.remove(), () => {});
-    [screen, bar].forEach((el) => { el.style.opacity = '0'; });
+    [screen, bar, mute].forEach((el) => { el.style.opacity = '0'; });
     body.classList.remove('intro-run');
     projShown = true;
     const base = proj.querySelector('.projector__img'), column = proj.querySelector('.projector__beam'), lens = proj.querySelector('.projector__glow');
@@ -356,9 +357,9 @@ export async function playIntro({ banner, sound }) {
       { clipPath: 'inset(0% 0 0 0 round 16px)', opacity: 1, filter: 'none' },
     ], { duration: 1100, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'none' });
     if (skipped) throw new Skip();
-    const rise = [bar].map((el, i) => el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+    const rise = [mute, bar].map((el, i) => el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
       { duration: 520, delay: 150 + i * 160, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
-    bar.style.opacity = '';
+    [bar, mute].forEach((el) => { el.style.opacity = ''; });
     await Promise.all(rise.map((a) => a.finished.catch(() => {})));
     finish();
   } catch (e) {
