@@ -103,7 +103,7 @@ function crossFig(b, s) {
   s.half?.forEach((H, i) => {
     if (!H || H.b - H.a < 0.5) return;
     b.arc(`h${i}`, O, H.a, H.b, 38, { color: C.lime, w: 6, ink: false, linecap: 'butt' });
-    if (H.label) b.text(`hl${i}`, at(O, (H.a + H.b) / 2, 78), H.label, { size: 24, color: TXT.green });
+    if (H.label) b.text(`hl${i}`, at(O, (H.a + H.b) / 2, 92), H.label, { size: 24, color: TXT.green });   // (clear of the angles' names)
   });
   // s.taps: the angles the student can tap: their arcs pulse (s.tapHint: they also light up twice, to show they can
   // be). Their light is exactly the angle (the angles' radius, 38), under the lines, so the lines stay on top
@@ -197,6 +197,13 @@ function pairMini(b, a1, a2, s = {}) {
 
 // three or four rays from one vertex with two tinted angles (deck slide 13)
 const ADJ_BOX = [-64, -16, 66, 62];
+// a card's box: as big as ADJ_BOX (so the three cards' drawings are the same size), centred on its own rays (56 long),
+// so each drawing sits in the middle of its card
+function adjBox(o) {
+  const xs = [0, ...o.rays.map((d) => 56 * Math.cos(d * RAD))], mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const half = (ADJ_BOX[2] - ADJ_BOX[0]) / 2;
+  return [mid - half, ADJ_BOX[1], mid + half, ADJ_BOX[3]];
+}
 const ADJ = {
   A: { rays: [0, 45, 105], wedges: [[0, 105, 'orange', 30], [0, 45, 'aqua', 19]], ov: [0, 45], label: 'rays at 0°, 45° and 105°; one angle from 0° to 105°, the other from 0° to 45°' },
   B: { rays: [0, 50, 115], wedges: [[0, 50, 'orange', 26], [50, 115, 'aqua', 26]], label: 'rays at 0°, 50° and 115°; one angle from 0° to 50°, the other from 50° to 115°' },
@@ -1339,7 +1346,7 @@ export const STEPS = [
       c.caption('Which of these pairs are adjacent angles?');
       const HINT = { hint: true };                         // (the words of the explanation, not of the caption)
       const res = await c.cards({
-        items: ['A', 'B', 'C'].map((id) => ({ id, label: ADJ[id].label, box: ADJ_BOX, state: { a: 1, ov: false, gap: false, ring: false, arms: null }, draw: (b, s) => adjMini(b, ADJ[id], s) })),
+        items: ['A', 'B', 'C'].map((id) => ({ id, label: ADJ[id].label, box: adjBox(ADJ[id]), state: { a: 1, ov: false, gap: false, ring: false, arms: null }, draw: (b, s) => adjMini(b, ADJ[id], s) })),
         answer: 'B',
         praise: 'These two angles are adjacent.',
         why: {
