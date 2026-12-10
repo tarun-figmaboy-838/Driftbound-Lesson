@@ -242,7 +242,7 @@ function pairCard(term, name, rule, [d1, d2, total]) {
   const size = Math.ceil(2 * half * 0.106);               // its sizes as big for its card as the linear pair's sum
   return {
     term, name, rule,
-    box: [-half, -38, half, 50], start: { w: 1, j: 0, tot: 0 },
+    box: [-half, -38, half, 50], start: { w: 0, j: 0, tot: 0 },   // (it draws in shut: each angle's two arms together)
     draw(b, s) {
       const P = [[x1, 0], [x2, 0]], D = [d1, d2], F = ['orange', 'aqua'];
       P.forEach((o, k) => {                  // each angle sweeps open from its first arm
@@ -271,14 +271,13 @@ function pairCard(term, name, rule, [d1, d2, total]) {
       }
     },
     async play(v, c) {
-      v.set({ w: 1, j: 0, tot: 0 });
+      if (v.s.w || v.s.j) await v.to({ w: 0, j: 0, tot: 0 }, 300, 'inOut');   // (explained again: it shuts first, smoothly)
       await c.cue(name);
       const add = c.cue('add'), said = c.cue(total);     // the words still to come in the sentence
-      v.set({ w: 0 });
       await v.to({ w: 1 }, 700, 'out');      // the two angles open as their name is said
       await add;
       c.sound.zip();
-      await v.to({ j: 1 }, 900, 'inOut');    // as "add up" is said their sizes jump into the sum
+      await v.to({ j: 1 }, 480, 'inOut');    // as "add up" is said their sizes jump into the sum (landing as the total is said)
       await said;
       v.set({ tot: 1 });                     // and the total comes in as it is said
       c.sound.pop();
@@ -485,6 +484,20 @@ async function drawCross(c, v, word = null) {
   v.set({ open: end.open || [1, 1, 1, 1], names: end.names, vals: end.vals });
 }
 
+// ---------------------------------------------------------------- a label jumps as it is said
+// A label on the drawing (its key: an angle's size or name) swells, springs back and settles, in time with the
+// voice saying it, with a tick, so the student sees which one is meant
+function bump(c, key, root = c.fig.root) {
+  const el = root.querySelector(`[data-k="${key}"]`);
+  c.sound.tick(1);
+  if (!el || c.reduced) return;
+  const at0 = { transformBox: 'fill-box', transformOrigin: '50% 50%' };
+  el.animate([
+    { ...at0, transform: 'none' }, { ...at0, transform: 'translateY(-14%) scale(1.45)', offset: 0.35 },
+    { ...at0, transform: 'scale(.94)', offset: 0.7 }, { ...at0, transform: 'none' },
+  ], { duration: 560, easing: 'ease-out' });
+}
+
 // ---------------------------------------------------------------- the angles jump into a sum
 // Adding angles is shown, not just written: each angle's label (its name or size, the key of its text in the
 // figure) jumps out of the drawing into its place in the sum (the slots are hidden until it lands), one after the
@@ -643,8 +656,6 @@ function lightUp(c, el) {
 // "Not quite! Try again.", it is crossed out and the list can be opened again. The right one locks in (green); the two angles are marked one after the other and
 // their sizes jump into it, and it pops
 async function addUp(c, T, pair, ask, options, answer) {
-  c.fig.box(...T.box);
-  const v = c.view({ o1: 0, a1: 0, b1: 0, t1: 0, v1: 0, o2: 0, a2: 0, b2: 0, t2: 0, v2: 0 }, T.draw);
   let right;
   const chosen = new Promise((r) => { right = r; });
   const list = pickGroup(c).list({
@@ -652,6 +663,16 @@ async function addUp(c, T, pair, ask, options, answer) {
     why: Object.fromEntries(options.map((o) => [o, 'Not quite! Try again.'])),
     onRight: right,
   });
+  // the sum, and the room for its keys under it, are there from the start, unseen: the drawing is laid out once,
+  // at its final size, and does not shrink when the sum comes in
+  c.readout(twinSum(pair, '<span class="q"></span>'));
+  const sum = c.els.readout;
+  sum.querySelector('.q').replaceWith(list.el);
+  const [s1, s2] = ['.o', '.a'].map((x) => sum.querySelector(x));
+  sum.style.visibility = 'hidden';
+  c.later(() => { sum.style.visibility = ''; });
+  c.fig.box(...T.box);
+  const v = c.view({ o1: 0, a1: 0, b1: 0, t1: 0, v1: 0, o2: 0, a2: 0, b2: 0, t2: 0, v2: 0 }, T.draw);
   await c.cue();
   for (const i of [1, 2]) {
     v.set({ [`o${i}`]: 1 });                               // its point
@@ -664,12 +685,21 @@ async function addUp(c, T, pair, ask, options, answer) {
   }
   await c.said();
   c.caption(ask);
+  // each size jumps on the drawing as the voice says it ("What do 52° and 38° …"), so the student sees which is which
+  for (const [k, d] of [['v1', pair[0]], ['v2', pair[1]]]) {
+    await c.cue(deg(d));
+    bump(c, k);
+  }
   await c.cue('add');                                      // the sum is made as the voice says "add up to"
-  c.readout(twinSum(pair, '<span class="q"></span>'));
-  c.els.readout.querySelector('.q').replaceWith(list.el);
-  const [s1, s2] = ['.o', '.a'].map((x) => c.els.readout.querySelector(x));
   [s1, s2, list.el].forEach((el) => { el.style.visibility = 'hidden'; });   // (empty until the sizes land in it)
-  await c.wait(160);                                       // (the row settles in first)
+  sum.style.visibility = '';                               // its board comes in where it was kept, like a ghost
+  if (!c.reduced) {                                        // (out of a blur, as the lesson's words and sums do)
+    await c.until(sum.animate([
+      { opacity: 0, filter: 'blur(10px)', transform: 'translateY(12px) scale(.96)' },
+      { opacity: 0.65, filter: 'blur(2px)', offset: 0.5 },
+      { opacity: 1, filter: 'none', transform: 'none' },
+    ], { duration: 520, easing: 'cubic-bezier(.22, 1, .36, 1)' }).finished.catch(() => {}));
+  }
   await jumpIn(c, [['v1', s1, deg(pair[0]), 'o'], ['v2', s2, deg(pair[1]), 'a']]);
   list.el.style.visibility = '';                           // the total is a question, to be chosen right there
   c.sound.tick(2);
@@ -810,6 +840,7 @@ function sortPairs(c, { cards, why }) {
       const b = it.el.getBoundingClientRect(), sx = w0 / it.el.offsetWidth, sy = h0 / it.el.offsetHeight;
       const dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2;
       c.sound.whoosh();
+      H.el.classList.add('is-taking');                     // (it flies in front of the pile, seen whole)
       if (!c.reduced) {
         await c.until(it.el.animate([
           { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotate(${r0}deg)` },
@@ -817,10 +848,11 @@ function sortPairs(c, { cards, why }) {
           { transform: 'none' },
         ], { duration: 620, easing: 'cubic-bezier(.45, 0, .25, 1)' }).finished.catch(() => {}));
       }
+      H.el.classList.remove('is-taking');
       it.el.classList.add('is-in');                         // it lands: its total comes in
       c.sound.snap();
       c.burst(it.el, { count: 12, spread: 90 });
-      if (H.el.isConnected && !c.reduced) H.el.animate([{ scale: '1', filter: 'brightness(1)' }, { scale: '1.06', filter: 'brightness(1.35)', offset: 0.35 }, { scale: '1', filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' });
+      if (H.el.isConnected && !c.reduced) H.el.animate([{ scale: '1', filter: 'brightness(1)' }, { scale: '1.05', filter: 'brightness(1.1)', offset: 0.35 }, { scale: '1', filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' });
       if (keyed) top()?.el.focus({ preventScroll: true });   // (with the keyboard, the next card is ready for the arrows)
       if (!pile().length) { clearTimeout(idle); finish(); } else wake();
     } else {                                               // wrong: it swings over, shakes red and springs back
@@ -892,11 +924,42 @@ function sortPairs(c, { cards, why }) {
     });
   });
   stack();
-  // the game comes in as the sentence starts. How it is played is shown by a hand (the hint hand art): it lands on
-  // the top card, presses it and swipes it to one side and back, then to the other side and back, each side
-  // lighting up as the card heads for it, and lets go. It shows as the voice says "Swipe", and again each time the
-  // card has waited 6 seconds untouched; a touch puts it off (it stops after the swing it is in)
-  c.cue().then(() => { if (c.alive) c.stage(root); }).catch(() => {});
+  // the game comes in with the sentence, each part as it is said: as "pairs" is said the cards are dealt onto the
+  // pile one after another (they rise from below and settle, the bottom card first and the top one last), and each
+  // holder slides in from its own side as its name is said. Nothing pops in at once, and nothing moves or changes
+  // size once it is in (the empty places are kept from the start). The cards can be played once the second holder comes in
+  const show0 = (els, on) => els.forEach((el) => { el.style.visibility = on ? '' : 'hidden'; });
+  const parts = [...items.map((it) => it.el), ...Object.values(holders).map((H) => H.el)];
+  const enter = async () => {
+    await c.cue('Sort');
+    if (c.reduced) { c.stage(root); return; }
+    busy = true;
+    show0(parts, false);                                   // (the board is up, its parts not yet)
+    c.later(() => show0(parts, true));
+    c.stage(root);
+    await c.cue('pairs');
+    for (const it of [...items].reverse()) {
+      show0([it.el], true);
+      it.el.animate([{ opacity: 0, translate: '0px 90px', rotate: '-7deg' }, { translate: '0px 0px', rotate: '0deg' }],   // (to its own opacity: the
+        { duration: 480, easing: 'cubic-bezier(.34, 1.4, .64, 1)' });                                                    // deepest card stays unseen)
+      c.sound.tick(1);
+      await c.wait(130);
+    }
+    for (const kind of ['comp', 'supp']) {
+      await c.cue(BOXES[kind].name);
+      const H = holders[kind];
+      show0([H.el], true);
+      c.sound.whoosh();
+      H.el.animate([{ opacity: 0, translate: `${BOXES[kind].dir * 70}px 0px`, scale: '.92' }, { opacity: 1, translate: '0px 0px', scale: '1' }],
+        { duration: 560, easing: 'cubic-bezier(.34, 1.4, .64, 1)' });
+    }
+    busy = false;                                          // (in time for the hand, as "Swipe" is said)
+  };
+  c.spawn(enter);
+  // How it is played is shown by a hand (the hint hand art): it lands on the top card, presses it and swipes it to
+  // one side and back, then to the other side and back, each side lighting up as the card heads for it, and lets go.
+  // It shows as the voice says "Swipe", and again each time the card has waited 6 seconds untouched; a touch puts it
+  // off (it stops after the swing it is in)
   const hand = h('<img class="swhand" src="assets/ui/hint/hand.webp" alt="" aria-hidden="true">');
   let idle = 0, showing = false, stop = false;
   const wake = () => { clearTimeout(idle); idle = setTimeout(() => c.spawn(show), 6000); };

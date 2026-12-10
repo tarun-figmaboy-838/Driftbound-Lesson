@@ -1,31 +1,41 @@
 /* Question cards, the title, the hexagon bursts. */
 
-/* ---------------------------------------------------------------- question cards: hologram panels */
+/* ---------------------------------------------------------------- question cards: cream cards */
+/* A card is the lesson's cream board (as the narration bar and the swipe cards), with a dark rim and a shadow under
+   it: no corner marks, no glow. The cream is drawn behind the card (::before), so it can fade away on its own while
+   the drawing stays (the right card found, its drawing carries on onto the stage) */
 .cards { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); align-items: center; gap: clamp(12px, 1.8vw, 24px); padding: 4px; }
 .cards > span { display: grid; min-height: 0; aspect-ratio: 4 / 3; max-height: 100%; align-self: center; }
 .qcard-wrap { min-height: 0; display: grid; }
-.qcard { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; padding: 10px; border: 0; border-radius: 12px; cursor: pointer;
-  background: var(--glass); box-shadow: inset 0 0 0 1.5px var(--holo-line), 0 0 18px rgba(61, 220, 242, .18);
+.qcard, .tcard { isolation: isolate; border: 0; border-radius: 16px; background: none; box-shadow: 0 0 0 3px var(--ink), var(--board-shadow); }
+.qcard::before, .tcard::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--board); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .85), inset 0 -5px 0 #efcd8c; transition: opacity .4s ease; }
+.qcard { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; padding: 10px; cursor: pointer;
   transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s ease, opacity .2s ease; }
-.qcard::before, .qcard::after { content: ''; position: absolute; width: 16px; height: 16px; border: 0 solid var(--holo); pointer-events: none; }
-.qcard::before { left: 6px; top: 6px; border-width: 2.5px 0 0 2.5px; }
-.qcard::after { right: 6px; bottom: 6px; border-width: 0 2.5px 2.5px 0; }
-@media (hover: hover) { .qcard:hover:not(.is-right):not(.is-wrong):not(.is-off) { transform: translateY(-4px); box-shadow: inset 0 0 0 1.5px var(--holo), 0 0 28px rgba(61, 220, 242, .4); } }
+@media (hover: hover) { .qcard:hover:not(.is-right):not(.is-wrong):not(.is-off) { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--ink), 0 20px 30px rgba(8, 4, 32, .55); } }
 .qcard:active:not(.is-right):not(.is-wrong) { transform: translateY(2px) scale(.98); transition-duration: 60ms; }
-.qcard:focus-visible { outline: 3px solid var(--holo); outline-offset: 5px; }
+.qcard:focus-visible { outline: 3px solid #f0a800; outline-offset: 4px; }
 .qcard__mini { position: relative; min-height: 0; overflow: visible; }
-.qcard.is-right { box-shadow: inset 0 0 0 2.5px #a6ec3c, 0 0 32px rgba(166, 236, 60, .55); cursor: default; animation: pop 420ms ease-out; }
-.qcard.is-right::before, .qcard.is-right::after { border-color: #a6ec3c; }
-.qcard.is-wrong { box-shadow: inset 0 0 0 2.5px #ff7a6b, 0 0 20px rgba(255, 122, 107, .35); opacity: .5; cursor: default; }
-.qcard.is-wrong::before, .qcard.is-wrong::after { border-color: #ff7a6b; }
+/* right: ringed in green inside its dark rim; wrong: ringed in red and faded */
+.qcard.is-right { box-shadow: 0 0 0 3px var(--ink), var(--board-shadow); cursor: default; animation: pop 420ms ease-out; }
+.qcard.is-right::before { box-shadow: inset 0 0 0 5px #5cc21f, inset 0 -5px 0 #efcd8c; }
+.qcard.is-wrong { opacity: .6; cursor: default; }
+.qcard.is-wrong::before { box-shadow: inset 0 0 0 5px #e0453a, inset 0 -5px 0 #efcd8c; }
 .qcard.is-wrong.is-showing { opacity: 1; }   /* while its mistake is shown on it (steps.js: adjacentQ) */
-.qcard.is-off { opacity: .45; cursor: default; }
+.qcard.is-off { opacity: .55; cursor: default; }
+/* the drawing's sizes on the cream: the deep shades of their colours, outlined in white (as on the swipe cards);
+   once the card's cream has gone they are the stage's light colours again */
+.cards:not(.unframed) .qcard .t, .tcard .t { stroke: #ffffff; transition: fill .4s ease, stroke .4s ease; }
+.cards:not(.unframed) .qcard .t[fill="#ffc46b"], .tcard .t[fill="#ffc46b"] { fill: var(--on-orange); }
+.cards:not(.unframed) .qcard .t[fill="#a8f6ff"], .tcard .t[fill="#a8f6ff"] { fill: var(--on-aqua); }
+.cards:not(.unframed) .qcard .t[fill="#d4ff7a"], .tcard .t[fill="#d4ff7a"] { fill: var(--on-green); }
+.cards:not(.unframed) .qcard .t[fill="#ffffff"], .tcard .t[fill="#ffffff"] { fill: var(--ink); }
 /* the right card found: the others are gone and it sits in the middle of the row */
 .cards.solved > span:not(.kept) { visibility: hidden; }
 .cards.solved > span.kept { grid-column: 2; grid-row: 1; }
-/* its frame fades (the figure stays), then it fills the stage: the figure carries on into the next idea */
-.cards.unframed .qcard.is-right { background: transparent; box-shadow: none; animation: none; transition: background .4s ease, box-shadow .4s ease; }
-.cards.unframed .qcard.is-right::before, .cards.unframed .qcard.is-right::after { opacity: 0; transition: opacity .3s ease; }
+/* its cream and rim fade (the figure stays), then it fills the stage: the figure carries on into the next idea */
+.cards.unframed .qcard.is-right { box-shadow: none; animation: none; transition: box-shadow .4s ease; }
+.cards.unframed .qcard.is-right::before { opacity: 0; }
 .cards.unframed .qcard:focus-visible { outline: none; }
 .cards.fill { grid-template-columns: minmax(0, 1fr); padding: 0; }
 .cards.fill > span:not(.kept) { display: none; }
@@ -35,17 +45,13 @@
 /* ---------------------------------------------------------------- angle types: three angles, each with a list of types */
 .tcards { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: clamp(12px, 1.8vw, 24px); padding: 4px; }
 .tcards > span { display: grid; min-height: 0; }
-.tcard { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 10px; min-height: 0; padding: 10px 10px 66px; border-radius: 12px;   /* room under the list for its options */
-  background: var(--glass); box-shadow: inset 0 0 0 1.5px var(--holo-line), 0 0 18px rgba(61, 220, 242, .18); transition: box-shadow .25s ease; }
-.tcard::before, .tcard::after { content: ''; position: absolute; width: 16px; height: 16px; border: 0 solid var(--holo); pointer-events: none; }
-.tcard::before { left: 6px; top: 6px; border-width: 2.5px 0 0 2.5px; }
-.tcard::after { right: 6px; bottom: 6px; border-width: 0 2.5px 2.5px 0; }
-.tcard.is-right { box-shadow: inset 0 0 0 2.5px #a6ec3c, 0 0 32px rgba(166, 236, 60, .5); }
-.tcard.is-right::before, .tcard.is-right::after { border-color: #a6ec3c; }
+.tcard { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 10px; min-height: 0; padding: 10px 10px 66px;   /* room under the list for its options */
+  transition: box-shadow .25s ease, opacity .25s ease, transform .3s ease; }
+.tcard.is-right { box-shadow: 0 0 0 3px var(--ink), var(--board-shadow); }
+.tcard.is-right::before { box-shadow: inset 0 0 0 5px #5cc21f, inset 0 -5px 0 #efcd8c; }
 .tcard__mini { position: relative; min-height: 0; }
 /* while a list is open its card is in focus: the other cards step back */
-.tcard { transition: box-shadow .25s ease, opacity .25s ease; }
-.tcard.is-dim { opacity: .38; }
+.tcard.is-dim { opacity: .6; transform: scale(.96); }
 /* while the angles are drawn, their lists wait out of sight (they keep their room, so nothing moves when they come) */
 .tcards .pick { transition: opacity .45s ease, transform .5s cubic-bezier(.34, 1.56, .64, 1); }
 .tcards.is-forming .pick { visibility: hidden; opacity: 0; transform: translateY(10px) scale(.9); }
@@ -113,7 +119,7 @@
 
 /* the proof: each line an equation, the = signs lined up (the left side ends at the =, the right side starts after
    it). Each line comes in as it is said, and the lines before it stay as clear, so the whole proof can be read; the
-   last line, the result, glows green, as an answer does (with no box round it) */
+   last line, the result, is underlined in green, as an answer (with no box round it) */
 .eqs.proof { grid-template-columns: max-content max-content max-content; }
 .proof .eqs__row { grid-template-columns: subgrid; column-gap: 14px; padding: 10px 20px; }
 .proof .eqs__l, .proof .eqs__r, .proof .eqs__is { display: flex; align-items: center; gap: .32em; white-space: nowrap;
@@ -121,13 +127,12 @@
 .proof .eqs__l { grid-column: 1; justify-self: end; }
 .proof .eqs__is { grid-column: 2; }
 .proof .eqs__r { grid-column: 3; justify-self: start; }
-.proof .eqs__row.is-right { text-shadow: 0 0 14px rgba(120, 210, 40, .55); }
 .proof .eqs__row.is-right .eqs__is { color: var(--on-green); }
+.proof .eqs__row.is-right .eqs__l, .proof .eqs__row.is-right .eqs__r { text-decoration: underline var(--on-green) .12em; text-underline-offset: .24em; text-decoration-skip-ink: none; }
 .proof .eqs__row.is-right .eqs__l, .proof .eqs__row.is-right .eqs__r { animation: proved .6s ease-out both; }
 @keyframes proved { 40% { transform: scale(1.12); } }
-/* a total that both lines share lights up */
-.eqs .lit { text-shadow: 0 0 12px rgba(120, 210, 40, .85); animation: lit 1s ease-in-out infinite alternate; }
-@keyframes lit { to { text-shadow: 0 0 4px rgba(212, 255, 122, .5); } }
+/* a total that both lines share is marked: a thick line in its colour under it (crisp, no glow) */
+.eqs .lit { text-decoration: underline currentColor .13em; text-underline-offset: .2em; text-decoration-skip-ink: none; }
 /* a term that cancels is struck out */
 .eqs .cut { position: relative; opacity: .75; transition: opacity .3s ease .2s; }      /* struck out, still readable */
 .eqs .faint { opacity: .75; transition: opacity .4s ease .3s; }   /* a sign that goes with a cancelled term */
@@ -265,20 +270,22 @@
   .swcard.is-kept .swcard__sum { font-size: 11cqw; align-self: center; }
   .swcard { grid-template-rows: auto; align-content: center; }
 }
-/* a holder: a light board in its side's own colour (pale aqua for complementary, light apricot for supplementary:
-   the lesson's aqua and orange, the cool one and the warm one), so each side reads as its own place and the cream
-   cards stand out on it by their dark rim. Its name is written across its top in a deep shade of that colour, as open text with no
+/* a holder: a board in its side's own colour (aqua for complementary, tangerine for supplementary: the lesson's
+   cool colour and its warm one, opposite each other on the colour wheel, both stronger than the pale cream of the
+   cards and as strong as each other), so each side reads as its own place and the cream cards stand out on it. Its name is written across its top in a deep shade of that colour, as open text with no
    band behind it, and it has room for two cards, one under the other. Its empty places are not drawn (no ghost
-   cards): the cards fill them as they come */
-.sholder { display: grid; justify-items: center; align-content: start; row-gap: 10px; padding: 0 12px 14px; border-radius: 22px; overflow: hidden; cursor: pointer; outline: none;
+   cards): the cards fill them as they come. Nothing in it is cut off at its edge: a card flying in is seen whole */
+.sholder { display: grid; justify-items: center; align-content: start; row-gap: 10px; padding: 0 12px 14px; border-radius: 22px; cursor: pointer; outline: none;
   background: linear-gradient(180deg, var(--h1), var(--h2));
   box-shadow: 0 0 0 3px var(--ink), inset 0 3px 0 rgba(255, 255, 255, .7), inset 0 -5px 0 var(--h3), var(--board-shadow);
   transition: box-shadow .25s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1); }
-.sholder.a { --h1: #e3f9fd; --h2: #c4eef7; --h3: #9fdcea; --hd: #0b6f84; }
-.sholder.o { --h1: #ffd9b0; --h2: #ffc283; --h3: #eda358; --hd: #9c3f08; }
-.sholder__head { justify-self: stretch; display: grid; justify-items: center; padding: 14px 0 4px; font-family: var(--font-display); letter-spacing: .06em;
+.sholder.a { --h1: #cdf4fc; --h2: #9fe4f3; --h3: #72cde2; --hd: #034a5a; }
+.sholder.o { --h1: #ffc36e; --h2: #ffa53d; --h3: #e0801a; --hd: #5a1d00; }
+/* its name: flat letters (no outline, no shadow), big and solid, in a deep shade of the holder's colour, dark enough to
+   read at a glance; as big as the holder's width allows */
+.sholder__head { justify-self: stretch; display: grid; justify-items: center; padding: 12px 0 6px; font-family: var(--font-display); letter-spacing: .05em;
   text-transform: uppercase; color: var(--hd); }
-.sholder__name { font-size: clamp(19px, 2.3cqw, 30px); line-height: 1.1; }   /* big enough to read at a glance */
+.sholder__name { font-size: clamp(16px, calc(var(--sw) * .1), 34px); line-height: 1.1; }
 .sholder__slots { display: grid; row-gap: 10px; }
 /* a place as big as the holder's room allows, the card's shape: the two one under the other, or side by side when
    the room is short (a laptop screen at 125 % or 150 %) */
@@ -286,8 +293,11 @@
 @container (max-height: 470px) {
   .sholder { --sw: clamp(110px, min(calc((100cqh - 104px) * 1.348), calc(((100cqw - var(--cw)) / 2 - 84px) / 2)), 300px); }
   .sholder__slots { grid-template-columns: auto auto; column-gap: 10px; }
+  .sholder__name { font-size: clamp(16px, calc(var(--sw) * .2), 30px); }   /* (the holder is two places wide) */
 }
 .sholder__slot { position: relative; width: var(--sw); height: var(--sh); }
+/* while a card flies into it, the holder is in front of the pile, so the card passes over everything on its way */
+.sholder.is-taking { z-index: 20; }
 /* the side a card is pulled to (and a holder in focus) is ringed in its own colour and leans in */
 .sholder.is-over, .sholder:focus-visible { transform: scale(1.03); box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 5px var(--hd), var(--board-shadow); }
 .sholder.is-wrong { box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 5px #ff6b5e, var(--board-shadow); }

@@ -21,7 +21,8 @@
 @keyframes holo-flicker { 0%, 40%, 42%, 76%, 79%, 100% { opacity: 1; } 41% { opacity: .9; } 77% { opacity: .94; } 78% { opacity: .98; } }
 /* the glow sits on the box that holds a drawing, not on the drawing (<svg>): there it would be cut off at the
    drawing's edge */
-.screen .fig, .screen .qcard__mini, .screen .tcard__mini, .screen .rcard__fig { filter: drop-shadow(0 0 7px rgba(127, 243, 255, .35)); }
+/* (a drawing on a cream card does not glow: only once the card's cream has gone and it is on the stage again) */
+.screen .fig, .screen .cards.unframed .qcard__mini, .screen .rcard__fig { filter: drop-shadow(0 0 7px rgba(127, 243, 255, .35)); }
 .screen .fig { animation: holo-float 6s ease-in-out infinite; }
 @keyframes holo-float { 50% { transform: translateY(-4px); } }
 

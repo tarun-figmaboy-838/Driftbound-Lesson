@@ -59,7 +59,7 @@
 .is-tall .sholder { grid-row: 2; padding: 0 8px 8px; row-gap: 6px; border-radius: 16px; }
 .is-tall .sholder__head { padding: 9px 0 0; }
 .is-tall .sholder__slots { row-gap: 6px; }
-.is-tall .sholder__name { font-size: 16px; letter-spacing: .04em; }
+.is-tall .sholder__name { font-size: 17px; letter-spacing: .03em; }
 .is-tall .swipe.is-done { grid-template-columns: auto auto; grid-template-rows: auto; }
 /* the total of a sum chosen in the sum: its slot keeps its own width (not a list's) */
 .is-tall .pick--slot .pick__btn { min-width: 2.6em; }

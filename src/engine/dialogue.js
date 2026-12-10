@@ -16,6 +16,7 @@
 const PACE = 17;           // characters a second the line fills in without a voice
 const BACK = 2.4;          // seconds a hint stays after it has been said
 const START_WAIT = 2;      // seconds to wait for a recording to start before filling in without it
+const BREATH = 0.3;        // seconds, after a line's last word has been read without a voice, before the next line
 
 import { esc, angles } from './ui.js';
 
@@ -171,6 +172,7 @@ export class Dialogue {
     if (p.k < p.words.length) { this.reveal(p, Infinity); return; }
     p.hold = 0;
     p.ended = true;
+    p.read = true;
     this.hush();
   }
 
@@ -340,7 +342,7 @@ export class Dialogue {
       this.lineWords = words.length;
       if (p.kind !== 'hint') this.base = p.text;
     }
-    Object.assign(p, { words, from, k: 0, t: 0, age: 0, waited: 0, started: false, heard: false, timing: null, ended: false, voiced: false });
+    Object.assign(p, { words, from, k: 0, t: 0, age: 0, waited: 0, started: false, heard: false, timing: null, ended: false, voiced: false, tail: 0, read: false });
     this.root.dataset.mood = p.kind === 'hint' ? (p.mood === 'praise' ? 'praise' : 'hint') : '';
     if (this.sr) this.sr.textContent = p.text;
     if (this.reduced()) this.reveal(p, Infinity);
@@ -440,8 +442,12 @@ export class Dialogue {
       this.reveal(p, p.t * PACE);
     }
     const allShown = p.k >= p.words.length;
-    // done when the voice has finished; or it never started (no voice); or after 20 s at most
-    const voiceDone = !p.voiced || p.ended || (!p.heard && allShown) || p.age > 20;
+    // without a voice the last word is read too (as long as reading pace takes over it, and a breath) before the next
+    // line takes over: it is not gone the moment it shows ("…and supplementary." stays while its holder comes in)
+    if (allShown && !p.heard) p.tail += dt;
+    const read = p.heard || p.read || p.tail >= (p.words.at(-1)?.el.textContent.length ?? 0) / PACE + BREATH;
+    // done when the voice has finished; or it never started (no voice) and has been read; or after 20 s at most
+    const voiceDone = p.age > 20 || (read && (!p.voiced || p.ended || (!p.heard && allShown)));
     if (!allShown || !voiceDone) return true;
     // said: a hint stays a moment, then the line goes back to the caption
     if (p.kind === 'hint') {
