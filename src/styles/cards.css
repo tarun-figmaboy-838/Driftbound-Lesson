@@ -163,37 +163,78 @@
 .pick--up .pick__menu { top: auto; bottom: calc(100% + 14px); transform: translate(-50%, 10px) scale(.8); transform-origin: 50% 100%; }
 .pick--up.is-open .pick__menu { transform: translate(-50%, 0) scale(1); }
 .pick--up .pick__menu::before { top: auto; bottom: -11px; rotate: 225deg; }
-/* the total of a sum chosen in the sum itself, 52° + 38° = [? ▾] (steps.js: addUp): a capsule the height of the
-   sum's row, so the row does not grow; its ? and the total chosen as big as the sum's numbers */
-.readout .pick__btn.pill { --cap: 21px; height: 42px; min-width: 104px; padding: 0 calc(var(--cap) + 2px) 3px; font: 600 1em/1 var(--font-math); }
-.readout .pick__opt.pill { font-family: var(--font-math); font-weight: 600; }
+/* the total of a sum chosen in the sum itself, 52° + 38° = [? ▾] (steps.js: addUp, pickGroup slot). The ? is a slot
+   sunk into the sum's panel, lit gold, as tall as the row; it glows softly while it waits for a tap. Tapped, it turns
+   aqua and the totals open in a row of keys under the sum, centred under the whole sum, the keys as big as its
+   numbers. A wrong total: the slot shakes red and the key is crossed out. The right one: the slot melts into the sum, its total in the sum's green, as the next
+   screen shows it */
+/* the keys are placed under the whole sum, in room kept for them under it from the start (the drawing is laid out
+   above that room, so nothing moves when they open and they are never cut off by the screen's edge) */
+.readout:has(> .pick--slot) { position: relative; margin-bottom: calc(1.5em + 40px); }
+.pick--slot { position: static; justify-self: auto; }
+.pick--slot .pick__btn { display: inline-flex; align-items: center; justify-content: center; gap: .18em; min-width: 2.8em; height: 1.42em; padding: 0 .38em 0 .5em;
+  border: 0; border-radius: .34em; cursor: pointer; font: 600 1.06em/1 var(--font-math); color: #ffd23f; text-shadow: 0 0 10px rgba(255, 210, 63, .55);
+  background: linear-gradient(180deg, #050d33, #10276a);
+  box-shadow: inset 0 0 0 2.5px #ffd23f, inset 0 5px 9px rgba(0, 0, 0, .55), 0 0 16px rgba(255, 210, 63, .4);
+  transition: color .2s ease, background .3s ease, box-shadow .3s ease, padding .3s ease, min-width .3s ease;
+  animation: slot-wait 1.8s ease-in-out infinite; }
+@keyframes slot-wait { 50% { box-shadow: inset 0 0 0 2.5px #ffe27a, inset 0 5px 9px rgba(0, 0, 0, .55), 0 0 26px rgba(255, 210, 63, .7); } }
+.pick--slot .pick__btn .v { font-size: 1.12em; }
+.pick--slot .pick__btn.is-right .v { font-size: 1em; }
+.pick--slot .pick__btn .ico { width: .56em; height: .56em; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .pick--slot .pick__btn:hover:not(:disabled) { color: #ffe27a; background: linear-gradient(180deg, #08164a, #16348a); } }
+.pick--slot .pick__btn:active:not(:disabled) { scale: .96; }
+.pick--slot .pick__btn:focus-visible { outline: 3px solid var(--holo); outline-offset: 4px; }
+.pick--slot.is-open .pick__btn { animation: none; color: var(--holo); text-shadow: 0 0 10px rgba(127, 243, 255, .6);
+  box-shadow: inset 0 0 0 2.5px var(--holo), inset 0 5px 9px rgba(0, 0, 0, .55), 0 0 22px rgba(127, 243, 255, .55); }
+.pick--slot .pick__btn.is-wrong { animation: shake .4s ease; color: #ff8f80; text-shadow: none;
+  box-shadow: inset 0 0 0 2.5px #ff7a6b, inset 0 5px 9px rgba(0, 0, 0, .55), 0 0 18px rgba(255, 122, 107, .55); }
+.pick--slot .pick__btn.is-right { animation: none; min-width: 0; padding: 0 .08em; cursor: default; color: #d4ff7a; text-shadow: 0 0 14px rgba(212, 255, 122, .7);
+  background: transparent; box-shadow: none; }
+/* the totals: a row of keys under the sum, centred under it (no pointer), each a chunky blue key that sinks as it
+   is pressed */
+.pick--slot .pick__menu { top: calc(100% + 10px); gap: 12px; padding: 12px; border-radius: 20px; }
+.pick--slot .pick__menu::before { display: none; }
+.pick--slot .pick__opt { min-width: 2.6em; height: 1.5em; padding: 0 .42em 3px; border: 0; border-radius: .34em; cursor: pointer;
+  font: 600 1em/1 var(--font-math); color: #fff; text-shadow: 0 0 2px var(--ink), 0 0 2px var(--ink), 0 2px 0 var(--ink);
+  background: linear-gradient(180deg, #56b0ff, #2369ec 55%, #1b52cc);
+  box-shadow: 0 0 0 2.5px var(--ink), inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -4px 0 rgba(8, 24, 90, .45), 0 5px 0 #0b1d5c, 0 9px 14px rgba(2, 6, 32, .45);
+  transition: translate .12s ease, box-shadow .12s ease, filter .12s ease; }
+@media (hover: hover) { .pick--slot .pick__opt:hover:not(:disabled) { translate: 0 -2px; filter: brightness(1.1); } }
+.pick--slot .pick__opt:active:not(:disabled) { translate: 0 4px; box-shadow: 0 0 0 2.5px var(--ink), inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -4px 0 rgba(8, 24, 90, .45), 0 1px 0 #0b1d5c, 0 3px 6px rgba(2, 6, 32, .45); }
+.pick--slot .pick__opt:focus-visible { outline: 3px solid var(--holo); outline-offset: 3px; }
+.pick--slot .pick__opt.is-wrong { cursor: default; text-decoration: none; opacity: .85; color: #ffe3de;
+  background: linear-gradient(180deg, #e8685b, #b8362e); box-shadow: 0 0 0 2.5px var(--ink), inset 0 2px 0 rgba(255, 255, 255, .3), 0 1px 0 #5a130f; translate: 0 4px; }
+/* crossed out by one clean stroke (a line through the outlined numbers would blur them) */
+.pick--slot .pick__opt .v { position: relative; }
+.pick--slot .pick__opt.is-wrong .v::after { content: ''; position: absolute; left: -.12em; right: -.12em; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px;
+  background: #fff; box-shadow: 0 0 0 1.5px var(--ink); rotate: -8deg; }
 
 /* ---------------------------------------------------------------- swiping pairs to their side (steps.js: sortPairs)
    A card game: the pile of cards in the middle, the two holders at the sides (complementary on the left in aqua,
    supplementary on the right in gold), each with two places for its cards. A card is the Figma AI card art
-   (assets/ui/cards/card.webp, 840 x 623: every card keeps that shape) with the pair on it: its letter, its two angles
-   and its sum; an arrow at each side in the colour of the side it leads to. Everything is as big as the room allows
+   (assets/ui/cards/card.webp, 840 x 623: every card keeps that shape) with the pair on it: its two angles and its
+   sum, and nothing else. Everything is as big as the room allows
    (container units): the card takes the middle, the holders the rest, and a card in a holder is the same card made
    smaller (its contents are sized by its own width) */
 .swipe { container-type: size; height: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; column-gap: clamp(12px, 2cqw, 36px); padding: 4px;
   --cw: min(38cqw, calc((100cqh - 40px) * 1.348), 540px); }
-/* the pile: the top card in front, the cards under it a little lower and smaller (--d: how deep), only three seen */
+/* the pile: the top card in front, the cards under it fanned out, a little lower, smaller and turned (--d: how deep,
+   --fan: how far turned), only three seen */
 .swipe__deck { position: relative; width: var(--cw); height: calc(var(--cw) / 1.348 + 34px); touch-action: none; }
 .swcard { container-type: inline-size; position: absolute; left: 0; top: 0; width: var(--cw); aspect-ratio: 840 / 623; display: grid; grid-template-rows: minmax(0, 1fr) auto;
   padding: 7% 8% 6.5%; color: #fff; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none;
   background: url(../../assets/ui/cards/card.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 12px 16px rgba(2, 6, 32, .55));
-  transform: translateY(calc(var(--d, 0) * 15px)) scale(calc(1 - var(--d, 0) * .06)); transform-origin: 50% 100%;
+  transform: translateY(calc(var(--d, 0) * 12px)) rotate(var(--fan, 0deg)) scale(calc(1 - var(--d, 0) * .06)); transform-origin: 50% 100%;
   transition: transform .45s cubic-bezier(.34, 1.4, .64, 1), opacity .3s ease, filter .3s ease; }
 .swcard > * { pointer-events: none; }
-/* its ring: lit in focus (aqua), wrong (red), collected (green) */
-.swcard::after { content: ''; position: absolute; inset: 1.6% 1.3%; border-radius: 6% / 8.2%; pointer-events: none; transition: box-shadow .25s ease;
-  box-shadow: inset 0 0 0 3px var(--ring, transparent), 0 0 20px var(--glow, transparent); }
+/* it glows round its own rounded edge (a glow of the card's shape, not a ring of its own): aqua when it has the
+   keyboard's focus, red when it went to the wrong side */
 .swcard:not(.is-top):not(.is-kept) { filter: drop-shadow(0 8px 12px rgba(2, 6, 32, .5)) brightness(calc(1 - var(--d, 0) * .18)); }
 .swcard[style*="--d: 3"], .swcard[style*="--d: 4"] { opacity: 0; }
-.swcard.is-top:focus-visible { --ring: var(--holo); --glow: rgba(127, 243, 255, .6); }
+.swcard.is-top:focus-visible { filter: drop-shadow(0 12px 16px rgba(2, 6, 32, .55)) drop-shadow(0 0 3px var(--holo)) drop-shadow(0 0 14px rgba(127, 243, 255, .7)); }
 .swcard.is-drag { cursor: grabbing; transition: opacity .3s ease; }
-.swcard.is-wrong { --ring: #ff7a6b; --glow: rgba(255, 122, 107, .7); }
-.swcard__id { position: absolute; left: 6.5%; top: 6%; font: 400 6.2cqw/1 var(--font-display); color: #ffc531; letter-spacing: .02em; text-shadow: 0 2px 0 var(--ink), 0 0 2px var(--ink); }
+.swcard.is-wrong { filter: drop-shadow(0 12px 16px rgba(2, 6, 32, .55)) drop-shadow(0 0 4px #ff7a6b) drop-shadow(0 0 18px rgba(255, 122, 107, .8)); }
 .swcard__fig { position: relative; min-height: 0; margin: 2% 4% 0; }
 .swcard__sum { display: flex; align-items: baseline; justify-content: center; gap: .26em; white-space: nowrap;
   font: 600 8.4cqw/1.1 var(--font-math); letter-spacing: .01em; text-shadow: 0 0 2px var(--ink), 0 0 2px var(--ink), 0 2px 0 var(--ink); }
@@ -201,15 +242,6 @@
 .swcard__sum .o { color: #ffc46b; }
 .swcard__sum .op { color: rgba(255, 255, 255, .8); }
 .swcard__tot { display: none; gap: .26em; color: #d4ff7a; }
-/* the arrows: left to complementary (aqua), right to supplementary (gold); they nudge outwards on the top card */
-.swcard__chev { position: absolute; top: 44%; width: 6.5cqw; height: 6.5cqw; fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; opacity: .9;
-  filter: drop-shadow(0 0 4px currentColor); }
-.swcard__chev--l { left: 3.4%; stroke: var(--holo); color: var(--holo); }
-.swcard__chev--r { right: 3.4%; stroke: #ffc531; color: #ffc531; }
-.swcard.is-top:not(.is-drag) .swcard__chev--l { animation: chev-l 1.6s ease-in-out infinite; }
-.swcard.is-top:not(.is-drag) .swcard__chev--r { animation: chev-r 1.6s ease-in-out infinite; }
-@keyframes chev-l { 50% { translate: -5px 0; } }
-@keyframes chev-r { 50% { translate: 5px 0; } }
 /* pulled to a side, the side's total is stamped on the card (--pl, --pr: how far, 0 to 1) */
 .swcard__stamp { position: absolute; top: 9%; padding: .12em .45em .16em; border: 3px solid currentColor; border-radius: .35em; font: 400 7cqw/1 var(--font-display);
   letter-spacing: .04em; background: rgba(4, 12, 44, .6); text-shadow: 0 0 10px currentColor; pointer-events: none; }
@@ -217,9 +249,19 @@
 .swcard__stamp--supp { left: 15%; color: #ffc531; rotate: -12deg; opacity: var(--pr, 0); }
 /* collected: it fills its place in the holder; its angles stay (without their sizes) and its total comes in */
 .swcard.is-kept { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; transition: none; cursor: default; filter: drop-shadow(0 4px 8px rgba(2, 6, 32, .5)); }
-.swcard.is-kept .swcard__chev, .swcard.is-kept .swcard__stamp { display: none; }
+.swcard.is-kept .swcard__stamp { display: none; }
 .swcard.is-kept .swcard__sum { font-size: 9.6cqw; }
-.swcard.is-in { --ring: #a6ec3c; --glow: rgba(166, 236, 60, .45); }
+/* the hint hand on the top card (steps.js: sortPairs): it lands on the middle of the card, presses it, and goes
+   with the card as it is swiped to one side and the other */
+.swhand { position: absolute; z-index: 3; left: 50%; top: 44%; width: 12cqw; height: auto; translate: -20.7% 0; pointer-events: none;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); opacity: 0; scale: 1.3; transition: opacity .25s ease, scale .32s cubic-bezier(.34, 1.56, .64, 1); }
+.swhand.is-on { opacity: 1; scale: .92; }
+/* it lands: a green glow round it fades out (no ring stays) and its total comes in */
+.swcard.is-in { animation: kept-glow 1s ease-out; }
+@keyframes kept-glow {
+  from { filter: drop-shadow(0 4px 8px rgba(2, 6, 32, .5)) drop-shadow(0 0 16px rgba(166, 236, 60, .95)); }
+  to { filter: drop-shadow(0 4px 8px rgba(2, 6, 32, .5)) drop-shadow(0 0 0 rgba(166, 236, 60, 0)); }
+}
 .swcard.is-in .swcard__tot { display: inline-flex; animation: chip-in .45s cubic-bezier(.34, 1.56, .64, 1); }
 /* a place too small for the drawing to read: the card shows its sum alone, bigger */
 @container (max-width: 210px) {
@@ -230,11 +272,13 @@
 /* a holder: a board with its name and total, and its two places sunk into it, one under the other */
 .sholder { display: grid; justify-items: center; row-gap: 10px; padding: 12px 12px 14px; border-radius: 22px; cursor: pointer; outline: none;
   background: linear-gradient(180deg, #1f4a9e, #143380 46%, #10296a);
-  box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 2px rgba(127, 243, 255, .4), inset 0 2px 0 rgba(255, 255, 255, .18), 0 18px 36px rgba(2, 6, 32, .5);
-  transition: box-shadow .25s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+  box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 2px rgba(127, 243, 255, .4), inset 0 2px 0 rgba(255, 255, 255, .18), 0 18px 36px rgba(2, 6, 32, .5), 0 0 26px rgba(var(--hc), .2);
+  transition: box-shadow .25s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1); }   /* (a soft glow in its colour: a place to send cards) */
 .sholder__head { display: grid; justify-items: center; row-gap: 2px; font-family: var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
 .sholder__name { font-size: clamp(14px, 1.6cqw, 22px); }
 .sholder__deg { font: 600 clamp(22px, 2.8cqw, 36px)/1 var(--font-math); letter-spacing: .01em; }
+.sholder.a { --hc: 127, 243, 255; }
+.sholder.o { --hc: 255, 197, 49; }
 .sholder.a .sholder__head { color: var(--holo); text-shadow: 0 0 12px rgba(127, 243, 255, .6); }
 .sholder.o .sholder__head { color: #ffc531; text-shadow: 0 0 12px rgba(255, 197, 49, .5); }
 .sholder__slots { display: grid; row-gap: 10px; }
@@ -246,15 +290,18 @@
   .sholder__slots { grid-template-columns: auto auto; column-gap: 10px; }
 }
 .sholder__slot { position: relative; width: var(--sw); height: var(--sh); border-radius: 16px;
-  background: rgba(2, 8, 32, .5); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 1.5px rgba(127, 243, 255, .18); }
-.sholder__slot:has(.swcard) { background: none; box-shadow: none; }
-/* the side a card is pulled to lights up (and a holder in focus) */
-.sholder.is-over, .sholder:focus-visible { transform: scale(1.03); box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 3px #ffd23f, inset 0 2px 0 rgba(255, 255, 255, .18), 0 18px 36px rgba(2, 6, 32, .5), 0 0 30px rgba(255, 210, 63, .45); }
+  background: rgba(2, 8, 32, .5); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .5);
+  outline: 2px dashed rgba(var(--hc), .38); outline-offset: -9px; transition: outline-color .2s ease, background-color .2s ease; }
+.sholder__slot:has(.swcard) { background: none; box-shadow: none; outline: none; }
+/* the side a card is pulled to lights up in its own colour (and a holder in focus); the place the card would go
+   lights up in it */
+.sholder.is-over, .sholder:focus-visible { transform: scale(1.03); box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 3px rgb(var(--hc)), inset 0 2px 0 rgba(255, 255, 255, .18), 0 18px 36px rgba(2, 6, 32, .5), 0 0 30px rgba(var(--hc), .45); }
+.sholder.is-over .sholder__slot.is-next { background-color: rgba(var(--hc), .16); outline: 3px dashed rgb(var(--hc)); }
 .sholder.is-wrong { box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 3px #ff7a6b, 0 18px 36px rgba(2, 6, 32, .5), 0 0 24px rgba(255, 122, 107, .4); }
-/* all four collected: the empty middle goes, the two holders stand together and light up green */
+/* all four collected: the empty middle goes, the two holders stand together and glow, each in its own colour */
 .swipe.is-done { grid-template-columns: auto auto; justify-content: center; column-gap: clamp(28px, 5cqw, 72px); }
 .swipe.is-done .swipe__deck { display: none; }
-.swipe.is-done .sholder { cursor: default; box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 3px #a6ec3c, inset 0 2px 0 rgba(255, 255, 255, .18), 0 18px 36px rgba(2, 6, 32, .5), 0 0 32px rgba(166, 236, 60, .45); animation: pop 420ms ease-out; }
+.swipe.is-done .sholder { cursor: default; box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 2px rgba(var(--hc), .6), inset 0 2px 0 rgba(255, 255, 255, .18), 0 18px 36px rgba(2, 6, 32, .5), 0 0 34px rgba(var(--hc), .4); animation: pop 420ms ease-out; }
 
 /* ---------------------------------------------------------------- title (deck slide 1) */
 
