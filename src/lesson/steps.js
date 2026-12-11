@@ -1006,7 +1006,8 @@ function sortPairs(c, { cards, why }) {
   // a drone flies in from its side (from beyond the screen's edge), slows to a hover over its place and switches its
   // light on: the light unfolds down from its lens, and the side's name flickers in, in the light
   const droneIn = async (H) => {
-    await c.until(H.drone.querySelector('img').decode().catch(() => {}));   // (its picture is there before it flies)
+    const pic = H.drone.querySelector('img');           // its picture is there before it flies (a second and a half
+    await c.until(Promise.race([pic.decode().catch(() => {}), c.wait(1500)]));   // at most: it never holds the game up)
     const dir = BOXES[H.kind].dir, o = { duration: 0, fill: 'backwards' };
     c.sound.whoosh();
     const fly = H.drone.animate([{ transform: `translate(${dir * 50}vw, -40px) rotate(${-dir * 16}deg)` }, { transform: 'none' }],
