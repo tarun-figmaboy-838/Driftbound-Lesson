@@ -70,7 +70,6 @@ the two adjacent angles formed add up to 180°.
 This is called the linear pair axiom.
 Find the missing angle in this linear pair.
 Not quite!
-A linear pair always adds to 180°.
 A linear pair always adds up to 180°.
 Pick the missing angle to go on.
 These two angles add up to 180°.
@@ -85,7 +84,6 @@ Which pair must form a linear pair?
 but they aren’t adjacent: no shared vertex, no shared arm.
 They’re adjacent, but 65° + 95° = 160°,
 so the outer arms don’t make a straight line.
-Adjacent angles that add to 180° form a linear pair.
 Tap the pair that must form a linear pair.
 What if two straight lines cross each other?
 Four different angles are formed.

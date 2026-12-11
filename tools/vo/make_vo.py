@@ -65,6 +65,7 @@ def lines():
     if m:
         out += [m.group(1).replace('${id}', f'∠{k}') for k in range(1, 5)]
     out += re.findall(r"\{\s*text:\s*" + Q + r",\s*mood:\s*'hint'\s*\}", src)   # a hint piece given as { text, mood }
+    out += re.findall(r"\baddUp\(c,[^\n]*?\],\s*" + Q, src)            # the question of a sum (What do 52° and 38° add up to?)
     main = (ROOT / 'src' / 'main.js').read_text()
     out += re.findall(r"s\.lockHint \|\| " + Q, main)
     p = main.index('const PRAISE = [')                                # the praise words

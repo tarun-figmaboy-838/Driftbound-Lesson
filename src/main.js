@@ -593,7 +593,7 @@ async function go(i, { dir = 1 } = {}) {
 
 function next() {
   const s = STEPS[cur];
-  if (s.next === null) return;
+  if (!s || s.next === null) return;                     // no step yet (the start banner or the intro): → and Enter wait
   if (s.nextAfter && !memory[cur].done) return;          // not there yet (the keyboard cannot reach it either)
   if (s.gate && !memory[cur].done) {
     sound.locked();

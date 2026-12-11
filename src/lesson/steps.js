@@ -1594,8 +1594,8 @@ export const STEPS = [
       await c.choose({
         options: [118, 128, 138], answer: 128, fmt: deg, praise: 'A linear pair always adds up to 180°.',
         why: {
-          118: ['Not quite!', 'A linear pair always adds to 180°.'],
-          138: ['Not quite!', 'A linear pair always adds to 180°.'],
+          118: ['Not quite!', 'A linear pair always adds up to 180°.'],
+          138: ['Not quite!', 'A linear pair always adds up to 180°.'],
         },
         onWrong: () => { if (!hinted) { hinted = true; hint('x'); } },
       });
@@ -1697,7 +1697,7 @@ export const STEPS = [
           B: ['65° + 115° = 180°,', 'but they aren’t adjacent: no shared vertex, no shared arm.'],
           C: ['They’re adjacent, but 65° + 95° = 160°,', 'so the outer arms don’t make a straight line.'],
         },
-        praise: 'Adjacent angles that add to 180° form a linear pair.',
+        praise: 'Adjacent angles that add up to 180° form a linear pair.',
       });
       // why, as the praise says it: the two angles open again like doors and stay marked ("Adjacent angles"), and
       // the straight line they stand on is traced and lit up ("form a linear pair")
