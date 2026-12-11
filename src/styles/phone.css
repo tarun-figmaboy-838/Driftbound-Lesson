@@ -51,13 +51,17 @@
 .is-tall .cards.fill { grid-auto-rows: none; grid-template-rows: minmax(0, 1fr); }
 .is-tall .cards.fill > span.kept { grid-row: 1; }
 /* the swipe game: the pile of cards on top, the two holders under it, side by side (left and right still); their
-   places are short, the cards in them show their sums alone */
+   places are short, the cards in them show their sums alone. The drones over them are small */
 .is-tall .swipe { grid-template-columns: auto auto; grid-template-rows: auto auto; justify-content: center; align-content: center; row-gap: clamp(12px, 3cqh, 24px); column-gap: 10px;
-  --cw: min(86cqw, calc((100cqh - 250px) * 1.348), 360px); }
-.is-tall .sholder { --sw: min(calc(50cqw - 30px), 180px); --sh: 54px; }
+  --cw: min(86cqw, calc((100cqh - 290px) * 1.348), 360px); }
+.is-tall .sside { --sw: min(calc(50cqw - 30px), 180px); --sh: 54px; --dw: 52px; --gap: 6px; grid-row: 2; }
+.is-tall .sbeam { bottom: -10px; }
+.is-tall .swcard.is-kept .swcard__fig { display: none; }          /* (its place is short: its sum alone) */
+.is-tall .swcard.is-kept { grid-template-rows: auto; align-content: center; }
+.is-tall .swcard.is-kept .swcard__sum { font-size: 11cqw; align-self: center; }
 .is-tall .sholder__slots { grid-template-columns: auto; }
 .is-tall .swipe__deck { grid-column: 1 / -1; grid-row: 1; }
-.is-tall .sholder { grid-row: 2; padding: 0 8px 8px; row-gap: 6px; border-radius: 16px; }
+.is-tall .sholder { padding: 0 8px 8px; row-gap: 6px; border-radius: 16px; }
 .is-tall .sholder__head { padding: 9px 0 0; }
 .is-tall .sholder__slots { row-gap: 6px; }
 .is-tall .sholder__name { font-size: 17px; letter-spacing: .03em; }

@@ -21,8 +21,8 @@ mapping to the deck and to the game) is in [docs/lesson-design.md](docs/lesson-d
 On a Mac, double-click `start.command`: it starts a local server and opens the lesson in your browser.
 Or run `python3 serve.py` and open http://127.0.0.1:8124.
 
-It must be served (opened from `file://`, the browser blocks the modules; Play then says so). The
-fonts load from Google Fonts. `?step=12` opens a given step directly, skipping the banner and intro.
+It must be served (opened from `file://`, the browser blocks the modules; Play then says so). It needs
+no internet: the fonts are in `assets/fonts/`. `?step=12` opens a given step directly, skipping the banner and intro.
 `?dev=1` adds a jump list in the top corner to open any step (past locked Next); a reload stays on it.
 
 ## Project map
@@ -46,6 +46,7 @@ src/
     scene.js               fits the HQ picture to the window, places the lesson screen (--sx --sy --sw --sh)
     ui.js                  shared helpers: DOM, text, lerp / clamp / easing, bursts
   styles/                  the stylesheet, one file per area, loaded in this order by index.html:
+    fonts.css              the fonts, from assets/fonts/ (no internet needed)
     tokens.css             shared colours, fonts, the hologram pattern, the screen's place
     base.css               reset and page-wide rules
     hq.css                 the HQ picture and the digital screen
@@ -60,6 +61,7 @@ src/
 
 assets/                    only what the page loads
   ui/<area>/*.webp         pictures (Figma AI), WebP: one file each, shown by every browser
+  fonts/*.woff2            Fredoka, Lilita One and the angle sign (Noto Sans Math), Latin set only
   vo/<hash>.m4a            the voice, one file per line (AAC: every browser plays it, Safari included)
   vo/manifest.json         every line's text, length and the time each word starts
 

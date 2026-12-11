@@ -128,7 +128,10 @@ function crossFig(b, s) {
 // two separate angles, a1 on the left (aqua) and a2 on the right (orange), each in its own colour: its fill and its
 // size; the left one's arms are aqua, the right one turns from an aqua arm to a gold one; as s.j goes to 1 the left one
 // slides over and turns onto the right one (sharing an arm). s.line: the outer arms as one line (they make
-// a straight line only if a1 + a2 = 180°); s.names: the points O and C; s.bare: no sizes by the arcs
+// a straight line only if a1 + a2 = 180°); s.names: the points O and C; s.bare: no sizes by the arcs.
+// Drawn on the screen from the start (step 16): the arms draw out from their points as s.d goes to 1, the points
+// come in with s.o, and each angle sweeps open from its first arm (s.open: [left, right]), its size coming in once
+// it is open. Left out (as on the cards) the drawing is whole
 const JOIN_BOX = [-158, -38, 158, 140];
 // the box round two angles apart (on a card), with their sizes: just round them, so they fill the card, and the same
 // for every pair of one question, so their drawings are the same size. The left angle's point is at -112 and the right
@@ -141,24 +144,27 @@ function sepBox(pairs) {
 }
 function joinFig(a1, a2) {
   return (b, s) => {
-    const j = s.j || 0, len = lerp(84, 128, j);
+    const j = s.j || 0, len = lerp(84, 128, j) * (s.d ?? 1);
+    const [op, oq] = s.open ?? [1, 1];
     const pv = [lerp(-112, 0, j), 0], pr = a2 * j;
     const qv = [lerp(44, 0, j), 0];
-    b.wedge('wp', pv, pr, pr + a1, 40, { fill: FILL.aqua, edge: C.aqua });
-    b.wedge('wq', qv, 0, a2, 40, { fill: FILL.orange, edge: C.orange });
+    if (op > 0.01) b.wedge('wp', pv, pr, pr + a1 * op, 40, { fill: FILL.aqua, edge: C.aqua });
+    if (oq > 0.01) b.wedge('wq', qv, 0, a2 * oq, 40, { fill: FILL.orange, edge: C.orange });
     // the outer arms lit up as one straight line: tip to tip just as long as the two arms, so it does not grow
     if (s.line) b.line('ab', [-len, 0], [len, 0], { color: C.aqua, start: true, end: true, cls: 'glow' });
     else {
-      b.ray('p1', pv, pr + a1, len, { color: C.aqua });
+      b.ray('p1', pv, pr + a1 * op, len, { color: C.aqua });
       b.ray('q0', qv, 0, len, { color: C.aqua });
     }
     b.ray('p0', pv, pr, len, { color: C.aqua });
-    b.ray('q1', qv, a2, len, { color: C.sun });
-    b.dot('pv', pv, { r: 6 });
-    if (j < 0.98) b.dot('qv', qv, { r: 6 });
+    b.ray('q1', qv, a2 * oq, len, { color: C.sun });
+    if (s.o ?? 1) {
+      b.dot('pv', pv, { r: 6 });
+      if (j < 0.98) b.dot('qv', qv, { r: 6 });
+    }
     if (s.bare) return;                                // (a card whose sum says the sizes: the angles alone)
-    b.angleText('vp', pv, pr, pr + a1, 40, `${a1}°`, { size: 30, color: CARD_TXT.aqua });
-    b.angleText('vq', qv, 0, a2, 40, `${a2}°`, { size: 30, color: CARD_TXT.orange });
+    if (op >= 1) b.angleText('vp', pv, pr, pr + a1, 40, `${a1}°`, { size: 30, color: CARD_TXT.aqua });
+    if (oq >= 1) b.angleText('vq', qv, 0, a2, 40, `${a2}°`, { size: 30, color: CARD_TXT.orange });
     if (s.names) {
       b.label('no', O, 'O', 270, 26); b.label('nc', at(O, a2, 128), 'C', a2, 25);
     }
@@ -679,9 +685,8 @@ const TWIN_DONE = { v1: 1, v2: 1, mark1: false, mark2: false };
 // the sum of the two angles under the figure, its total given (html)
 const twinSum = ([d1, d2], total) => `${S('o', deg(d1))}${OP('+')}${S('a', deg(d2))}${OP('=')}${total}`;
 
-// a part of a sum lights up as the voice names it (it glows and swells a little)
+// a part of a sum pops as the voice names it (it swells a little and settles back)
 function lightUp(c, el) {
-  el.classList.add('lit');
   if (!c.reduced) el.animate([{ transform: 'none' }, { transform: 'scale(1.22)', offset: 0.4 }, { transform: 'none' }], { duration: 480, easing: 'ease-out' });
 }
 
@@ -775,7 +780,6 @@ async function nameThem(c, v, pair, total, word, tag) {
   await c.said();
   await c.wait(700);
   v.set({ mark1: false, mark2: false });
-  [s1, s2, tot].forEach((el) => el.classList.remove('lit'));
 }
 
 // the right pair of a card question: its two sizes jump out of the card into the sum under it, and the total pops in
@@ -792,7 +796,11 @@ async function pairSum(c, card, [d1, d2], total) {
 // on the right the SUPPLEMENTARY holder, named only (which total each side needs is for the student to know: no
 // 90° or 180° is shown). The top card is swiped: it follows the finger (or the mouse) and tilts, and the side it
 // heads for lights up. Let go past the line and it is sent there; short of it, it springs back. A tap on a holder, or the arrow keys on the card, send it too.
-// Each card (a light, solid card) shows the pair: its two angles drawn apart,
+// Each holder is the light of a helper drone (Figma AI art, assets/ui/drone/), with no box: as the side's name is said
+// its drone flies in from its own side, hovers, and shines a column of light down in which the name appears. A card
+// sent to the right side is beamed into the light: the drone leans to it, its light brightens, and it gives a little
+// hop as the card lands; a card sent to the wrong side turns the light red and the drone shakes its head.
+// Each card shows the pair: its two angles drawn apart,
 // with their sizes, and their sum under them. Sent to the right side, the card flies into the holder's next free
 // place and shrinks into it: there it keeps its two angles (their sizes are in its sum) and its total comes in
 // (30° + 60° = 90°). Sent to the wrong side, it swings over, shakes red, the voice says its sum and what that side
@@ -800,19 +808,38 @@ async function pairSum(c, card, [d1, d2], total) {
 // Resolves once all four are collected.
 // cards: [{ id, a, b, box }], box: 'comp' (left) or 'supp' (right); why: what is said for a card sent to the wrong
 // side (its sum, by its id) and the side's rule (by the side)
-const BOXES = { comp: { name: 'Complementary', total: 90, cls: 'a', dir: -1 }, supp: { name: 'Supplementary', total: 180, cls: 'o', dir: 1 } };
+const BOXES = { comp: { name: 'Complementary', total: 90, cls: 'a', dir: -1, drone: 'aqua' }, supp: { name: 'Supplementary', total: 180, cls: 'o', dir: 1, drone: 'tangerine' } };
 function sortPairs(c, { cards, why }) {
   const root = h('<div class="swipe"><div class="swipe__deck" data-drag></div></div>');
   const deck = root.querySelector('.swipe__deck');
   const holders = {};
   Object.entries(BOXES).forEach(([kind, B]) => {
-    const el = h(`<div class="sholder ${B.cls}" role="button" tabindex="0" aria-label="${B.name}">
-      <div class="sholder__head"><span class="sholder__name">${B.name}</span></div>
-      <div class="sholder__slots"><span class="sholder__slot"></span><span class="sholder__slot"></span></div>
+    // a side of the game: the holder, its drone over it (its name sliding across the drone's eye) and the drone's
+    // beam down to it
+    const side = h(`<div class="sside ${B.cls}">
+      <span class="sbeam" aria-hidden="true"></span>
+      <span class="sdrone" aria-hidden="true"><span class="sdrone__body"><img src="assets/ui/drone/${B.drone}.webp" alt="" draggable="false"><span
+        class="sdrone__eye"><span class="sdrone__tick"><span>${B.name}</span><span>${B.name}</span></span></span></span></span>
+      <div class="sholder ${B.cls}" role="button" tabindex="0" aria-label="${B.name}">
+        <div class="sholder__head"><span class="sholder__name">${B.name}</span></div>
+        <div class="sholder__slots"><span class="sholder__slot"></span><span class="sholder__slot"></span></div>
+      </div>
     </div>`);
-    holders[kind] = { kind, el, slots: [...el.querySelectorAll('.sholder__slot')], n: 0 };
-    if (B.dir < 0) root.prepend(el); else root.append(el);
+    const el = side.querySelector('.sholder');
+    holders[kind] = { kind, side, el, drone: side.querySelector('.sdrone'), beam: side.querySelector('.sbeam'), slots: [...el.querySelectorAll('.sholder__slot')], n: 0 };
+    if (B.dir < 0) root.prepend(side); else root.append(side);
   });
+  // the drones' moves (each on the drone, never on its picture, which bobs on its own)
+  const act = (H, frames, ms, easing = 'ease-in-out') => (c.reduced ? null : H.drone.animate(frames, { duration: ms, easing }));
+  // the card is beamed in: the drone leans towards it and dips, and its beam brightens
+  const pullIn = (H) => {
+    const lean = -BOXES[H.kind].dir * 9;
+    act(H, [{ transform: 'none' }, { transform: `translateY(5px) rotate(${lean}deg)`, offset: 0.4 }, { transform: 'none' }], 620);
+    if (!c.reduced) H.beam.animate([{ opacity: 0.85 }, { opacity: 1, transform: 'scaleX(1.06)', offset: 0.4 }, { opacity: 0.85 }], { duration: 620, easing: 'ease-in-out' });
+  };
+  const hop = (H) => act(H, [{ transform: 'none' }, { transform: 'translateY(-12px) scale(1.06)', offset: 0.4 }, { transform: 'none' }], 460, 'cubic-bezier(.34, 1.56, .64, 1)');
+  const shake = (H) => act(H, [{ transform: 'none' }, { transform: 'rotate(-11deg)', offset: 0.2 }, { transform: 'rotate(10deg)', offset: 0.45 },
+    { transform: 'rotate(-6deg)', offset: 0.7 }, { transform: 'none' }], 560);
   const items = cards.map((it) => {
     const el = h(`<div class="swcard" aria-label="${it.a}° + ${it.b}°. Left: complementary. Right: supplementary.">
       <span class="swcard__fig" aria-hidden="true"></span>
@@ -845,7 +872,7 @@ function sortPairs(c, { cards, why }) {
   };
   // how far the card is pulled to a side, -1 (left) to 1 (right): that holder lights up
   const pull = (it, p) => {
-    Object.values(holders).forEach((H) => H.el.classList.toggle('is-over', BOXES[H.kind].dir * p > 0.6));
+    Object.values(holders).forEach((H) => H.side.classList.toggle('is-over', BOXES[H.kind].dir * p > 0.6));
   };
   const pos = (it) => ({ x: parseFloat(it.el.style.translate) || 0, r: parseFloat(it.el.style.rotate) || 0 });
   // the card follows the finger sideways only, and tilts a little (at most 8°) the way it goes
@@ -878,6 +905,7 @@ function sortPairs(c, { cards, why }) {
       const b = it.el.getBoundingClientRect(), sx = w0 / it.el.offsetWidth, sy = h0 / it.el.offsetHeight;
       const dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2;
       c.sound.whoosh();
+      pullIn(H);                                           // its drone beams it in
       H.el.classList.add('is-taking');                     // (it flies in front of the pile, seen whole)
       if (!c.reduced) {
         await c.until(it.el.animate([
@@ -890,6 +918,7 @@ function sortPairs(c, { cards, why }) {
       it.el.classList.add('is-in');                         // it lands: its total comes in
       c.sound.snap();
       c.burst(it.el, { count: 12, spread: 90 });
+      hop(H);
       if (H.el.isConnected && !c.reduced) H.el.animate([{ scale: '1', filter: 'brightness(1)' }, { scale: '1.05', filter: 'brightness(1.1)', offset: 0.35 }, { scale: '1', filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' });
       if (keyed) top()?.el.focus({ preventScroll: true });   // (with the keyboard, the next card is ready for the arrows)
       if (!pile().length) { clearTimeout(idle); finish(); } else wake();
@@ -897,13 +926,14 @@ function sortPairs(c, { cards, why }) {
       if (!swiped && !c.reduced) {
         await c.tween(320, (e) => { move(it, dir * 150 * e); pull(it, dir * e); }, 'out');
       }
-      H.el.classList.add('is-wrong');
+      H.side.classList.add('is-wrong');
+      shake(H);                                            // its drone shakes its head
       it.el.classList.remove('shake'); void it.el.offsetWidth;
       it.el.classList.add('shake', 'is-wrong');
       c.sound.wrong();
       c.talk([why[it.id], why[kind]]);
       await c.wait(900);
-      H.el.classList.remove('is-wrong', 'is-over');
+      H.side.classList.remove('is-wrong', 'is-over');
       await back(it);
       it.el.classList.remove('is-wrong');
     }
@@ -963,11 +993,25 @@ function sortPairs(c, { cards, why }) {
   });
   stack();
   // the game comes in with the sentence, each part as it is said: as "pairs" is said the cards are dealt onto the
-  // pile one after another (they rise from below and settle, the bottom card first and the top one last), and each
-  // holder slides in from its own side as its name is said. Nothing pops in at once, and nothing moves or changes
-  // size once it is in (the empty places are kept from the start). The cards can be played once the second holder comes in
+  // pile one after another (they rise from below and settle, the bottom card first and the top one last), and as each
+  // holder's name is said its drone flies in from its own side and projects it. Nothing pops in at once, and nothing
+  // moves or changes size once it is in (the empty places are kept from the start). The cards can be played once the
+  // second holder is in
   const show0 = (els, on) => els.forEach((el) => { el.style.visibility = on ? '' : 'hidden'; });
-  const parts = [...items.map((it) => it.el), ...Object.values(holders).map((H) => H.el)];
+  const parts = [...items.map((it) => it.el), ...Object.values(holders).map((H) => H.side)];
+  // a drone flies in from its side (from beyond the screen's edge), slows to a hover over its place and switches its
+  // light on: the light unfolds down from its lens, and the side's name flickers in, in the light
+  const droneIn = (H) => {
+    const dir = BOXES[H.kind].dir, o = { duration: 0, fill: 'backwards' };
+    c.sound.whoosh();
+    const fly = H.drone.animate([{ transform: `translate(${dir * 50}vw, -40px) rotate(${-dir * 16}deg)` }, { transform: 'none' }],
+      { duration: 700, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    H.beam.animate([{ opacity: 0, transform: 'scaleY(0)' }, { opacity: 0.85, transform: 'none' }], { ...o, duration: 380, delay: 600, easing: 'ease-out' });
+    const form = H.el.animate([{ opacity: 0 }, { opacity: 0.8, offset: 0.45 }, { opacity: 0.35, offset: 0.62 }, { opacity: 1 }],
+      { ...o, duration: 460, delay: 820, easing: 'ease-out' });
+    c.wait(760).then(() => c.sound.pop()).catch(() => {});
+    return c.until(Promise.all([fly.finished, form.finished]).catch(() => {}));
+  };
   const enter = async () => {
     await c.cue('Sort');
     if (c.reduced) { c.stage(root); return; }
@@ -983,14 +1027,14 @@ function sortPairs(c, { cards, why }) {
       c.sound.tick(1);
       await c.wait(130);
     }
+    const arrivals = [];
     for (const kind of ['comp', 'supp']) {
       await c.cue(BOXES[kind].name);
       const H = holders[kind];
-      show0([H.el], true);
-      c.sound.whoosh();
-      H.el.animate([{ opacity: 0, translate: `${BOXES[kind].dir * 70}px 0px`, scale: '.92' }, { opacity: 1, translate: '0px 0px', scale: '1' }],
-        { duration: 560, easing: 'cubic-bezier(.34, 1.4, .64, 1)' });
+      show0([H.side], true);
+      arrivals.push(droneIn(H));
     }
+    await Promise.all(arrivals);
     busy = false;                                          // (in time for the hand, as "Swipe" is said)
   };
   c.spawn(enter);
@@ -1026,16 +1070,16 @@ function sortPairs(c, { cards, why }) {
   // all four collected: the empty middle goes, the two holders glide together and glow
   return c.until(done).then(async () => {
     await c.wait(450);
-    const hs = Object.values(holders), was = hs.map((H) => H.el.getBoundingClientRect());
+    const hs = Object.values(holders), was = hs.map((H) => H.side.getBoundingClientRect());
     root.classList.add('is-done');
     if (!c.reduced) {
       hs.forEach((H, i) => {
-        const now = H.el.getBoundingClientRect();
-        H.el.animate([{ translate: `${was[i].left - now.left}px ${was[i].top - now.top}px` }, { translate: '0px 0px' }], { duration: 650, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+        const now = H.side.getBoundingClientRect();
+        H.side.animate([{ translate: `${was[i].left - now.left}px ${was[i].top - now.top}px` }, { translate: '0px 0px' }], { duration: 650, easing: 'cubic-bezier(.22, 1, .36, 1)' });
       });
       await c.wait(450);
     }
-    hs.forEach((H, i) => c.wait(i * 160).then(() => c.burst(H.el, { count: 16, spread: 150 })).catch(() => {}));
+    hs.forEach((H, i) => c.wait(i * 160).then(() => { c.burst(H.el, { count: 16, spread: 150 }); hop(H); }).catch(() => {}));
   });
 }
 
@@ -1621,21 +1665,27 @@ export const STEPS = [
   // deck slides 24-27: the pair that adds up to 180° becomes adjacent: the two angles slide together; their
   // non-common arms make a straight line, so they form a linear pair: the converse of the linear pair axiom.
   // The question that finds the pair (110° and 70°) is asked earlier, as "Which pair is supplementary?" (suppQ),
-  // so it is not asked twice: the card found there comes back, alone and marked right, then its frame goes and
-  // its two angles fill the screen
+  // so it is not asked twice: here the two angles are drawn again on the screen, from the start, as they are named
   {
     id: 'supp', quiet: true, ch: 4, title: 'A pair that adds up to 180°',
     async run(c) {
       const pause = () => c.wait(700);
+      c.fig.box(...JOIN_BOX);
+      const view = c.view({ j: 0, d: 0, o: 0, open: [0, 0] }, joinFig(110, 70));
       c.caption('These two angles add up to 180°.');
-      const res = await c.cards({
-        items: [{ id: 'A', label: '110° and 70°', box: sepBox([[110, 70]]), fillBox: JOIN_BOX, state: { j: 0 }, draw: joinFig(110, 70) }],
-        answer: 'A', given: true,
-      });
-      const view = res.view;
+      await c.cue();
+      await view.to({ d: 1 }, 650, 'out');                 // the arms draw out from their points (each angle shut)
+      view.set({ o: 1 });                                  // the two points
+      c.sound.pop();
+      await c.wait(200);
+      for (let k = 0; k < 2; k++) {                        // each angle sweeps open, then its size pops in
+        c.sound.tick(k);
+        await c.tween(450, (e) => { view.s.open[k] = e; view.draw(); }, 'out');
+        view.s.open[k] = 1;
+        view.draw();
+      }
       await c.said();
-      await c.wait(300);
-      await res.unframe();                                 // the card goes; 110° and 70° stay and fill the screen
+      await c.wait(500);
       c.caption('What if these two angles were adjacent?');
       await c.said();
       await c.wait(400);
@@ -1650,7 +1700,7 @@ export const STEPS = [
       await c.cue('straight');
       view.set({ line: true });                            // the outer arms light up as one line as it is said
       c.sound.snap();
-      c.burst(res.card.querySelector('[data-k="ab"]') || res.card, { count: 18 });
+      c.burst(c.fig.root.querySelector('[data-k="ab"]'), { count: 18 });
       await c.said();
       await pause();
       c.caption('So, the angles form a linear pair.');
@@ -1667,7 +1717,7 @@ export const STEPS = [
       // side (110° is the left angle, 70° the right one, so their paths never cross), then the total pops in
       const [s110, s70, s180] = ['.a', '.o', '.g'].map((x) => c.els.readout.querySelector(x));
       [s70, s110, s180].forEach((el) => { el.style.visibility = 'hidden'; });
-      const label = (k) => res.card.querySelector(`[data-k="${k}"] text`);
+      const label = (k) => c.fig.root.querySelector(`[data-k="${k}"] text`);
       await Promise.all([
         c.fly(label('vp'), s110, '110°', { cls: 'a' }).then(() => { s110.style.visibility = ''; }),
         c.fly(label('vq'), s70, '70°', { cls: 'o', delay: 240 }).then(() => { s70.style.visibility = ''; }),
@@ -2089,9 +2139,9 @@ export const STEPS = [
       show({ mark: [], glow: null, half: [] });
       await c.cue('180°');
       show({ glow: 'ab pq' });
-      rows.slice(0, 2).forEach((r) => r.querySelector('.g').classList.add('lit'));
+      rows.slice(0, 2).forEach((r) => lightUp(c, r.querySelector('.g')));
+      c.sound.pop();
       await c.cue('each');
-      rows.slice(0, 2).forEach((r) => r.querySelector('.g').classList.remove('lit'));
       show({ glow: null });
       await reveal(c, panel, rows[2]);
       await c.said();

@@ -1,7 +1,7 @@
 /* The recall: the shapes, their cards, the side places and the collection. */
 
 /* ---------------------------------------------------------------- the recall: each shape rises in the floor
-   projector's light in the middle and is explained; its square card (a pane of the lesson's glass) forms round it and it flies to
+   projector's light in the middle and is explained; its square card (Figma AI art) forms round it and it flies to
    its place; at the end the cards open into the collection. --top: room above the middle card; --big: the card in
    the middle; --tray: a slot */
 .recall { position: relative; height: 100%; container-type: size;
@@ -34,14 +34,12 @@
 .rcard { position: absolute; inset: 0; isolation: isolate; display: grid; grid-template-rows: 24.6% minmax(0, 1fr); padding: 0 8% 8%; border: 0; border-radius: 12px;
   container-type: inline-size; color: #fff; font: inherit; text-align: center; cursor: pointer; opacity: 0; background: none;
   transition: filter .3s, transform .3s; }
-/* the card itself, a pane of the lesson's frosted glass (as the narration bar and the question cards), behind the
-   title and the shape: it fades away while the shape is explained */
+/* the card itself (Figma AI art), behind the title and the shape: it fades away while the shape is explained */
 .rcard::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: var(--board); -webkit-backdrop-filter: var(--board-blur); backdrop-filter: var(--board-blur);
-  box-shadow: var(--board-edge), var(--board-shadow); transition: opacity .5s ease; }
+  background: url(../../assets/ui/recall/card.webp) center / 100% 100% no-repeat; transition: opacity .5s ease; }
 .rcard:disabled { cursor: default; }
-/* the title across the card's top, in white */
-.rcard b { align-self: center; padding-top: 3%; text-wrap: balance; font: 700 clamp(9px, 7.4cqi, 20px)/1.1 var(--font-ui); color: var(--board-text); }
+/* the title sits in the card's header band */
+.rcard b { align-self: center; padding-top: 3%; text-wrap: balance; font: 700 clamp(9px, 7.4cqi, 20px)/1.1 var(--font-ui); color: var(--holo); text-shadow: 0 0 10px rgba(127, 243, 255, .45); }
 .recall.is-done .rcard b { font-size: clamp(13px, 7.4cqi, 20px); }   /* the collection at the end: titles a readable size */
 /* a card shrunk to a thumbnail (a phone's row of collected cards) shows just its shape: a title that small could
    not be read */
