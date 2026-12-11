@@ -808,6 +808,9 @@ async function pairSum(c, card, [d1, d2], total) {
 // Resolves once all four are collected.
 // cards: [{ id, a, b, box }], box: 'comp' (left) or 'supp' (right); why: what is said for a card sent to the wrong
 // side (its sum, by its id) and the side's rule (by the side)
+// the helper drones' pictures are asked for as the lesson opens, so they are there when the game comes (on a slow
+// connection a drone flew in empty, its picture still on its way)
+const DRONES = ['aqua', 'tangerine'].map((n) => Object.assign(new Image(), { src: `assets/ui/drone/${n}.webp` }));
 const BOXES = { comp: { name: 'Complementary', total: 90, cls: 'a', dir: -1, drone: 'aqua' }, supp: { name: 'Supplementary', total: 180, cls: 'o', dir: 1, drone: 'tangerine' } };
 function sortPairs(c, { cards, why }) {
   const root = h('<div class="swipe"><div class="swipe__deck" data-drag></div></div>');
@@ -818,7 +821,7 @@ function sortPairs(c, { cards, why }) {
     // beam down to it
     const side = h(`<div class="sside ${B.cls}">
       <span class="sbeam" aria-hidden="true"></span>
-      <span class="sdrone" aria-hidden="true"><span class="sdrone__body"><img src="assets/ui/drone/${B.drone}.webp" alt="" draggable="false"><span
+      <span class="sdrone" aria-hidden="true"><span class="sdrone__body"><img src="assets/ui/drone/${B.drone}.webp" width="360" height="217" alt="" draggable="false"><span
         class="sdrone__eye"><span class="sdrone__tick"><span>${B.name}</span><span>${B.name}</span></span></span></span></span>
       <div class="sholder ${B.cls}" role="button" tabindex="0" aria-label="${B.name}">
         <div class="sholder__head"><span class="sholder__name">${B.name}</span></div>
@@ -992,8 +995,9 @@ function sortPairs(c, { cards, why }) {
     });
   });
   stack();
-  // the game comes in with the sentence, each part as it is said: as "pairs" is said the cards are dealt onto the
-  // pile one after another (they rise from below and settle, the bottom card first and the top one last), and as each
+  // the game comes in with the sentence, each part as it is said: as "pairs" is said the cards come up out of the
+  // projector on the floor one after another (each rises from its lens, small, and grows to its place on the pile,
+  // the lens flaring as it goes; the bottom card first and the top one last), and as each
   // holder's name is said its drone flies in from its own side and projects it. Nothing pops in at once, and nothing
   // moves or changes size once it is in (the empty places are kept from the start). The cards can be played once the
   // second holder is in
@@ -1001,7 +1005,8 @@ function sortPairs(c, { cards, why }) {
   const parts = [...items.map((it) => it.el), ...Object.values(holders).map((H) => H.side)];
   // a drone flies in from its side (from beyond the screen's edge), slows to a hover over its place and switches its
   // light on: the light unfolds down from its lens, and the side's name flickers in, in the light
-  const droneIn = (H) => {
+  const droneIn = async (H) => {
+    await c.until(H.drone.querySelector('img').decode().catch(() => {}));   // (its picture is there before it flies)
     const dir = BOXES[H.kind].dir, o = { duration: 0, fill: 'backwards' };
     c.sound.whoosh();
     const fly = H.drone.animate([{ transform: `translate(${dir * 50}vw, -40px) rotate(${-dir * 16}deg)` }, { transform: 'none' }],
@@ -1020,12 +1025,16 @@ function sortPairs(c, { cards, why }) {
     c.later(() => show0(parts, true));
     c.stage(root);
     await c.cue('pairs');
+    const glow = document.querySelector('.projector__glow'), lens = glow?.getBoundingClientRect();
     for (const it of [...items].reverse()) {
       show0([it.el], true);
-      it.el.animate([{ opacity: 0, translate: '0px 90px', rotate: '-7deg' }, { translate: '0px 0px', rotate: '0deg' }],   // (to its own opacity: the
-        { duration: 480, easing: 'cubic-bezier(.34, 1.4, .64, 1)' });                                                    // deepest card stays unseen)
+      const r = it.el.getBoundingClientRect(), own = getComputedStyle(it.el).opacity;   // (the deepest card stays unseen)
+      const dx = lens ? lens.left + lens.width / 2 - r.left - r.width / 2 : 0, dy = lens ? lens.top + lens.height / 2 - r.top - r.height / 2 : 90;
+      it.el.animate([{ opacity: 0, translate: `${dx}px ${dy}px`, scale: '0.08' }, { opacity: own, offset: 0.3 }, { translate: '0px 0px', scale: '1' }],
+        { duration: 640, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      glow?.animate([{ scale: '1' }, { scale: '1.4', offset: 0.3 }, { scale: '1' }], { duration: 480, easing: 'ease-out' });
       c.sound.tick(1);
-      await c.wait(130);
+      await c.wait(170);
     }
     const arrivals = [];
     for (const kind of ['comp', 'supp']) {
@@ -1080,7 +1089,38 @@ function sortPairs(c, { cards, why }) {
       await c.wait(450);
     }
     hs.forEach((H, i) => c.wait(i * 160).then(() => { c.burst(H.el, { count: 16, spread: 150 }); hop(H); }).catch(() => {}));
+    return { leave: () => leave(hs) };
   });
+  // the game is over and has been praised: each drone takes its cards back up (they shrink up its light into its
+  // lens, the top one first), its name goes out, its light folds up into it, and it flies off out of the screen,
+  // up and away on its own side. With less motion the two sides simply fade out
+  async function leave(hs) {
+    if (c.reduced) {
+      await c.until(Promise.all(hs.map((H) => H.side.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).finished)).catch(() => {}));
+      return;
+    }
+    const go = async (H, i) => {
+      await c.wait(i * 260);
+      const dir = BOXES[H.kind].dir, d = H.drone.getBoundingClientRect();
+      const lx = d.left + d.width / 2, ly = d.top + d.height * 0.9;               // its lens
+      const out = { fill: 'forwards', easing: 'cubic-bezier(.55, 0, 1, .45)' };   // (going: it speeds up as it goes)
+      c.sound.zip();
+      H.beam.animate([{ opacity: 0.85 }, { opacity: 1, offset: 0.25 }, { opacity: 1 }], { duration: 700, fill: 'forwards' });
+      act(H, [{ transform: 'none' }, { transform: 'translateY(6px)', offset: 0.5 }, { transform: 'none' }], 700);
+      H.slots.map((sl) => sl.firstElementChild).filter(Boolean).forEach((el, k) => {
+        const r = el.getBoundingClientRect();
+        el.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${lx - r.left - r.width / 2}px, ${ly - r.top - r.height / 2}px) scale(.06)`, opacity: 0 }],
+          { ...out, duration: 560, delay: k * 150 });
+      });
+      H.el.querySelector('.sholder__head').animate([{ opacity: 1 }, { opacity: 0 }], { ...out, duration: 300, delay: 360 });
+      await c.wait(760);
+      await c.until(H.beam.animate([{ transform: 'none' }, { transform: 'scaleY(0)', opacity: 0 }], { ...out, duration: 320 }).finished.catch(() => {}));
+      c.sound.whoosh();
+      await c.until(H.drone.animate([{ transform: 'none' }, { transform: 'translateY(8px)', offset: 0.18 },
+        { transform: `translate(${dir * 42}vw, -75vh) rotate(${dir * 18}deg)` }], { ...out, duration: 820 }).finished.catch(() => {}));
+    };
+    await Promise.all(hs.map(go));
+  }
 }
 
 // ---------------------------------------------------------------- the steps
@@ -1280,7 +1320,7 @@ export const STEPS = [
     async run(c) {
       c.caption('Sort the pairs into complementary and supplementary.');
       c.talk(crew('Swipe each card to its side.'));
-      await sortPairs(c, {
+      const game = await sortPairs(c, {
         cards: [{ id: 'A', a: 30, b: 60, box: 'comp' }, { id: 'B', a: 125, b: 55, box: 'supp' }, { id: 'C', a: 42, b: 48, box: 'comp' }, { id: 'D', a: 110, b: 70, box: 'supp' }],
         why: {
           A: '30° + 60° = 90°.', B: '125° + 55° = 180°.', C: '42° + 48° = 90°.', D: '110° + 70° = 180°.',
@@ -1290,6 +1330,8 @@ export const STEPS = [
       c.unlock();
       c.sound.right();
       c.praise();                                          // the word of praise alone
+      await c.said();                                      // once it is said, the drones take the cards and fly off
+      await game.leave();
     },
   },
 
