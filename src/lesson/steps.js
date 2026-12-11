@@ -467,14 +467,15 @@ const RECALL = [
 // ---------------------------------------------------------------- a panel's lines, one after another
 // A panel beside the figure (c.side) can bring its lines in one at a time: a line still to come holds no room
 // (it still sets the panel's width, so the panel never changes width and the drawing beside it never moves).
-// reveal() brings the next one in: the panel grows smoothly to make room and the line drops into it
+// reveal() brings the next one in: the panel grows smoothly to make room and the line flickers into the drone's
+// light, as a projection comes on
 function toCome(row) { row.classList.add('is-later'); return row; }
 async function reveal(c, panel, row) {
   const h0 = panel.getBoundingClientRect().height;
   row.classList.remove('is-later');
   if (c.reduced || !panel.isConnected) return;
   const h1 = panel.getBoundingClientRect().height;
-  row.animate([{ opacity: 0, transform: 'translateY(-12px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 120, easing: 'cubic-bezier(.34, 1.56, .64, 1)', fill: 'backwards' });
+  row.animate([{ opacity: 0 }, { opacity: 0.8, offset: 0.45 }, { opacity: 0.35, offset: 0.62 }, { opacity: 1 }], { duration: 460, delay: 160, easing: 'ease-out', fill: 'backwards' });
   if (Math.abs(h1 - h0) > 1) {
     await c.until(panel.animate([{ height: `${h0}px`, overflow: 'hidden' }, { height: `${h1}px`, overflow: 'hidden' }], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' }).finished.catch(() => {}));
   }

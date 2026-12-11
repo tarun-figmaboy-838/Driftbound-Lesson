@@ -194,6 +194,15 @@ function sidePad() {
   const spare = v.clientWidth - panel.offsetWidth * fit - gap - drawing;
   v.style.setProperty('--side-pad', `${Math.max(0, Math.floor(spare / 2))}px`);
 }
+// the panel in a helper drone's light: the drone (the swipe game's aqua one) over it, its light down behind it, no
+// box round the lines (stage.css: .dpanel)
+function dronePanel(node) {
+  const w = h(`<div class="dpanel"><span class="dpanel__beam" aria-hidden="true"></span><span class="dpanel__drone" aria-hidden="true"><span
+    class="sdrone__body"><img src="assets/ui/drone/aqua.webp" width="360" height="217" alt="" draggable="false"></span></span></div>`);
+  w.appendChild(node);
+  return w;
+}
+
 // (on the next frame: sidePad can resize the panel itself, which a ResizeObserver must not do while it reports)
 let sideAsk = 0;
 const sideRO = new ResizeObserver(() => { cancelAnimationFrame(sideAsk); sideAsk = requestAnimationFrame(sidePad); });
@@ -414,9 +423,16 @@ function makeCtx(i, tk) {
       els.stage.classList.toggle('is-custom', !!node);
     },
     // a panel beside the figure (the figure stays): on the right, or under it on phones. The figure glides over
-    // to make room (figure.js), the panel slides in, and its lines drop in one after another
+    // to make room (figure.js). A helper drone brings it, as in the swipe game: it flies in from the right, hovers
+    // over the panel and shines its light down, and the panel's lines flicker into the light one after another
     side(node) {
+      if (node && !node.classList.contains('dpanel')) node = dronePanel(node);
       node?.querySelectorAll('.eqs__row').forEach((r, k) => r.style.setProperty('--i', k));
+      if (node && !reduced()) {
+        sound.whoosh();
+        const pop = setTimeout(() => sound.pop(), 760);   // (as its light comes on)
+        later(() => clearTimeout(pop));
+      }
       fig.glideNext = true;                                // (only this change: it lapses if none comes)
       const t = setTimeout(() => { fig.glideNext = false; }, 900);
       later(() => { clearTimeout(t); fig.glideNext = false; });

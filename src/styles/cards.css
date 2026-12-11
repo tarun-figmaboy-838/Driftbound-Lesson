@@ -89,6 +89,34 @@
 .eqs .g { color: var(--on-green); }
 .eqs .op { color: var(--board-soft); }
 
+/* the panel in a helper drone's light (main.js dronePanel), as the swipe game's sides: the drone hovers over the
+   panel (it takes its own room at the top, --top) and its light falls behind the lines, wider than them, as bright
+   as the game's. No box: the board's glass and rim go; the lines get a dark
+   outline so they read on the light. It comes in as in the game: the drone flies in from the right, its light
+   unfolds down from its lens, then the lines flicker in one after another */
+.dpanel { --hc: 92 226 248; --dw: clamp(64px, 7.5vw, 112px); --gap: 14px; --top: calc(var(--dw) * .603 + var(--gap));
+  position: relative; display: grid; justify-items: center; padding-top: var(--top); }
+.dpanel > :not(.dpanel__beam):not(.dpanel__drone) { position: relative; z-index: 1; }
+.dpanel .eqs { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.dpanel .eqs__row { text-shadow: 0 0 2px var(--ink), 0 0 2px var(--ink), 0 2px 0 var(--ink); }
+.dpanel .eqs__row + .eqs__row::before { background: rgba(127, 243, 255, .14); }
+.dpanel__drone { position: absolute; left: 50%; top: 0; z-index: 2; width: var(--dw); margin-left: calc(var(--dw) / -2); pointer-events: none;
+  animation: dpanel-fly .7s cubic-bezier(.22, 1, .36, 1) both; }
+.dpanel__drone img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 10px rgba(2, 6, 32, .5)); }
+@keyframes dpanel-fly { from { transform: translate(50vw, -40px) rotate(-16deg); } }
+.dpanel__beam { position: absolute; left: -10%; right: -10%; top: calc(var(--top) - var(--gap) - 4px); bottom: -18px; z-index: 0; pointer-events: none;
+  opacity: .85; transform-origin: 50% 0; mix-blend-mode: screen; filter: blur(5px); animation: dpanel-beam .38s ease-out .6s backwards; }
+.dpanel__beam::before { content: ''; position: absolute; inset: 0;
+  clip-path: polygon(calc(50% - var(--dw) * .1) 0, calc(50% + var(--dw) * .1) 0, 100% 100%, 0 100%);
+  background: radial-gradient(ellipse 42% 5% at 50% 100%, rgb(var(--hc) / .6), transparent),
+    radial-gradient(ellipse 62% 100% at 50% 0, rgb(var(--hc) / .62), rgb(var(--hc) / .22) 45%, rgb(var(--hc) / .07)); }
+@keyframes dpanel-beam { from { opacity: 0; transform: scaleY(0); } }
+.view.is-side > .custom:has(> .dpanel) { animation: none; }       /* (the drone brings it: the panel does not slide in) */
+.view.is-side .dpanel .eqs__row { animation: dpanel-row .46s ease-out backwards; animation-delay: calc(var(--i, 0) * 90ms + 900ms); }
+@keyframes dpanel-row { 0% { opacity: 0; } 45% { opacity: .8; } 62% { opacity: .35; } 100% { opacity: 1; } }
+.is-tall .dpanel { --dw: 52px; --gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .dpanel__drone, .dpanel__beam, .view.is-side .dpanel .eqs__row { animation: none; } }
+
 /* an angle's name as a game piece: a rounded tile in the angle's colour, lit from the top (a light face, a darker lip
    under it, a dark ring), its name in ink */
 .chip { display: inline-flex; align-items: center; justify-content: center; min-width: 2.7em; height: 1.62em; padding: 0 .45em .08em; border-radius: .45em;
@@ -128,13 +156,13 @@
 .eqs.pairs .eqs__row.pair:not(.is-focus) .pair__opts { visibility: hidden; max-height: 0; margin-top: 0; overflow: hidden; }   /* only the row in play shows its choices (the others' still set the panel's width, so it never changes) */
 .eqs__row.pair.is-given { padding-bottom: 12px; }
 
-/* the proof: each line an equation, the = signs lined up (the left side ends at the =, the right side starts after
-   it). Each line comes in as it is said, and the lines before it stay as clear, so the whole proof can be read; the
-   last line, the result, turns green and pops, as an answer (with no box round it and no line under it) */
-.eqs.proof { grid-template-columns: max-content max-content max-content; }
+/* the proof: each line an equation, centred under the drone, in the middle of its light. Each line comes in as it is
+   said, and the lines before it stay as clear, so the whole proof can be read; the last line, the result, turns
+   green and pops, as an answer (with no box round it and no line under it) */
+.eqs.proof { grid-template-columns: max-content; }
 /* the proof is what the screen is about, not the drawing: its lines are big, and the drawing takes the room left beside
    it (a short window shrinks the whole panel to fit: main.js sidePad) */
-.proof .eqs__row { grid-template-columns: subgrid; column-gap: 18px; padding: 14px 28px; }
+.proof .eqs__row { display: flex; justify-content: center; column-gap: 18px; padding: 14px 28px; }
 .proof .eqs__l, .proof .eqs__r, .proof .eqs__is { display: flex; align-items: center; gap: .32em; white-space: nowrap;
   font: 600 clamp(24px, 1rem + 1.75vw, 44px)/1.15 var(--font-math); }
 .proof .eqs__l { grid-column: 1; justify-self: end; }
