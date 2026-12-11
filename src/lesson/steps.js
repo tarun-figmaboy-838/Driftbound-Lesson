@@ -1343,7 +1343,7 @@ export const STEPS = [
   {
     id: 'adjacentQ', ch: 2, gate: true, title: 'Which pair is adjacent?', lockHint: 'Tap the adjacent pair to go on.', readout: false,
     async run(c) {
-      c.caption('Which of these pairs are adjacent angles?');
+      c.caption('Which pair shows adjacent angles?');
       const HINT = { hint: true };                         // (the words of the explanation, not of the caption)
       const res = await c.cards({
         items: ['A', 'B', 'C'].map((id) => ({ id, label: ADJ[id].label, box: adjBox(ADJ[id]), state: { a: 1, ov: false, gap: false, ring: false, arms: null }, draw: (b, s) => adjMini(b, ADJ[id], s) })),
@@ -1423,7 +1423,7 @@ export const STEPS = [
       v.set({ glow: true });                               // the two outer arms: one straight line, lit up
       await c.said();
       await pause();
-      c.caption('So, we call these angles a linear pair of angles.');
+      c.caption('So, we call these angles a linear pair.');
       await c.cue('linear');
       c.stamp('Linear pair');
     },

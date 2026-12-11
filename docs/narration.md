@@ -47,7 +47,7 @@ They have a common arm.
 And they do not overlap.
 We call them adjacent angles.
 Two angles which share the same vertex and a common arm without any overlap are called adjacent angles.
-Which of these pairs are adjacent angles?
+Which pair shows adjacent angles?
 They share a vertex and an arm,
 but the orange angle covers the blue one: they overlap.
 Same vertex, but no common arm: there’s a gap between the two angles.
@@ -56,7 +56,7 @@ Tap the adjacent pair to go on.
 What happens if a ray starts from a point on a straight line?
 We get a pair of adjacent angles.
 The non-common arms of these angles lie on a straight line.
-So, we call these angles a linear pair of angles.
+So, we call these angles a linear pair.
 Let’s measure both angles.
 What do the two angles add up to?
 The angles add up to 180°.
